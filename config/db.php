@@ -2,9 +2,9 @@
 
 return [
     'class' => 'yii\db\Connection',
-    'dsn' => 'mysql:host=127.0.0.1;dbname=ppid_kab_semarang',
-    'username' => 'ppid_new',
-    'password' => 'ppid2025db',
+    'dsn' => 'mysql:host=10.130.51.101;dbname=ppid_kab_semarang',
+    'username' => 'basic',
+    'password' => 'basic123',
     'charset' => 'utf8',
 
     // Schema cache options (for production environment)

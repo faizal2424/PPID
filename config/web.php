@@ -27,10 +27,11 @@ $config = [
             'class' => Da\User\Module::class,
             'viewPath' => '@app/views/user',
             'controllerMap' => [
-                'login' => 'app\controllers\Controller'
+                'security' => 'app\controllers\LoginController',
             ],
             'classMap' => [
                 'Profile' => 'app\models\Profile',
+                'LoginForm' => app\models\form\LoginFormCustom::class,
             ],
             // ...other configs from here: [Configuration Options](installation/configuration-options.md), e.g.
             'administrators' => ['admin'], // this is required for accessing administrative actions
