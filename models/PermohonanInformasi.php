@@ -1,0 +1,458 @@
+<?php
+
+namespace app\models;
+
+use Yii;
+use yii\db\Expression;
+use yii\db\Transaction;
+use Ramsey\Uuid\Uuid;
+
+/**
+ * This is the model class for table "permohonan_informasi".
+ *
+ * @property int $id
+ * @property string $uuid
+ * @property string $metode
+ * @property string $kategori_permintaan
+ * @property string $nik
+ * @property string $nama_lengkap
+ * @property string $ktp_pribadi
+ * @property string $alamat
+ * @property string $email
+ * @property string $telepon
+ * @property string $pekerjaan
+ * @property string $rincian_informasi
+ * @property string $tujuan_penggunaan
+ * @property string $cara_memperoleh
+ * @property string $salinan_informasi
+ * @property string $cara_mendapatkan
+ * @property string $status_verifikasi
+ * @property int|null $verified_by
+ * @property string|null $verified_at
+ * @property int|null $opd_id
+ * @property int|null $created_by
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ *
+ * @property User $createdBy
+ * @property Opd $opd
+ * @property User $verifiedBy
+ */
+class PermohonanInformasi extends \yii\db\ActiveRecord
+{
+
+    /**
+     * ENUM field values
+     */
+    const METODE_ONLINE = 'Online';
+    const METODE_OFFLINE = 'Offline';
+    const KATEGORI_PERMINTAAN_PERORANGAN = 'Perorangan';
+    const KATEGORI_PERMINTAAN_BADAN_HUKUM = 'Lembaga / Organisasi';
+    const KATEGORI_PERMINTAAN_ORGANISASI = 'Kelompok Orang';
+    const SALINAN_INFORMASI_SOFTCOPY = 'Softcopy';
+    const SALINAN_INFORMASI_HARDCOPY = 'Hardcopy';
+    const STATUS_VERIFIKASI_MENUNGGU = 'Menunggu';
+    const STATUS_VERIFIKASI_DISETUJUI = 'Disetujui';
+    const STATUS_VERIFIKASI_DITOLAK = 'Ditolak';
+    const SCENARIO_CREATE = 'create';
+    const SCENARIO_UPDATE = 'update';
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'permohonan_informasi';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['verified_by', 'verified_at', 'opd_id', 'created_by'], 'default', 'value' => null],
+            [['metode'], 'default', 'value' => 'Online'],
+            [['status_verifikasi'], 'default', 'value' => 'Menunggu'],
+            [['tanggal_permohonan','tahun','nomor_urut','jenis_kelamin','uuid','kode_permohonan', 'kategori_permintaan', 'nik', 'nama_lengkap', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan'], 'required'],
+            [['nomor_pendaftaran','metode', 'kategori_permintaan', 'alamat', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan','status_verifikasi'], 'string'],
+            [['verified_by', 'opd_id', 'created_by'], 'integer'],
+            [['verified_at', 'created_at', 'updated_at'], 'safe'],
+            [['uuid','kode_permohonan'], 'string', 'max' => 36],
+            [['nik', 'telepon'], 'string', 'max' => 20],
+            [['nama_lengkap',  'email'], 'string', 'max' => 255],
+            ['email', 'email'],
+            ['telepon', 'match', 'pattern' => '/^\d+$/', 'message' => 'Hanya boleh angka.'],
+            ['nik', 'match', 'pattern' => '/^\d+$/', 'message' => 'Hanya boleh angka.'],
+            [['nama_lembaga', 'akta_notaris'], 'required', 'when' => function ($model) {
+                return $model->kategori_permintaan === 'Lembaga / Organisasi';
+            }, 'whenClient' => "function (attribute, value) {
+                return $('#kategori-permintaan').val() === 'Lembaga / Organisasi';
+            }"],
+            [['ktp_pribadi'], 'required', 'on' => self::SCENARIO_CREATE],
+            [['ktp_pribadi'], 'file', 
+                'skipOnEmpty' => true, 
+                'extensions' => ['pdf', 'jpg', 'jpeg', 'png'], 
+                'maxSize' => 2 * 1024 * 1024, // 2MB
+                'tooBig' => 'Ukuran file maksimal 2MB.',
+                'wrongExtension' => 'Format harus pdf, jpg, jpeg, atau png.',
+            ],
+            // Validasi ukuran file akta notaris
+            [['akta_notaris'], 'file', 
+                'skipOnEmpty' => true, 
+                'extensions' => ['pdf', 'jpg', 'jpeg', 'png'], 
+                'maxSize' => 2 * 1024 * 1024, // 2MB
+                'tooBig' => 'Ukuran file maksimal 2MB.',
+                'wrongExtension' => 'Format harus pdf, jpg, jpeg, atau png.',
+            ],
+            [['nama_kelompok', 'surat_kuasa'], 'required', 'when' => function($model) {
+                return $model->kategori_permintaan === 'Kelompok Orang';
+            }, 'whenClient' => "function (attribute, value) {
+                return $('#kategori-permintaan').val() === 'Kelompok Orang';
+            }"],
+            
+            [['pekerjaan'], 'string', 'max' => 100],
+            ['metode', 'in', 'range' => array_keys(self::optsMetode())],
+            ['kategori_permintaan', 'in', 'range' => array_keys(self::optsKategoriPermintaan())],
+            ['salinan_informasi', 'in', 'range' => array_keys(self::optsSalinanInformasi())],
+            ['status_verifikasi', 'in', 'range' => array_keys(self::optsStatusVerifikasi())],
+            [['opd_id'], 'exist', 'skipOnError' => true, 'targetClass' => Opd::class, 'targetAttribute' => ['opd_id' => 'id']],
+            [['created_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['created_by' => 'id']],
+            [['verified_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['verified_by' => 'id']],
+        ];
+    }
+
+    public function beforeSave($insert)
+    {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+
+        $tahun = (int) date('Y');
+        $this->tahun = $tahun;
+
+        $db = Yii::$app->db;
+
+        if ($this->isNewRecord) {
+            $this->uuid = $this->uuid ?? \Ramsey\Uuid\Uuid::uuid4()->toString();
+
+            $transaction = $db->beginTransaction(Transaction::SERIALIZABLE);
+            try {
+                $maxUrut = $db->createCommand("
+                    SELECT MAX(nomor_urut) FROM permohonan_informasi WHERE tahun = :tahun FOR UPDATE
+                ", [':tahun' => $tahun])->queryScalar();
+
+                $this->nomor_urut = ($maxUrut ?? 0) + 1;
+
+                // Generate kode_permohonan: YY-0001
+                $tahun2Digit = substr($tahun, -2);
+                $noUrutFormatted = str_pad($this->nomor_urut, 4, '0', STR_PAD_LEFT);
+                $this->kode_permohonan = "{$tahun2Digit}-{$noUrutFormatted}";
+
+                $transaction->commit();
+            } catch (\Throwable $e) {
+                $transaction->rollBack();
+                throw $e;
+            }
+        }
+
+        // Jika status berubah menjadi 'disetujui' dan nomor_pendaftaran belum ada
+        if ($this->status_verifikasi === 'disetujui' && empty($this->nomor_pendaftaran)) {
+            $bulanRomawi = $this->getRomanMonth((int) date('m'));
+
+            $kodeKlasifikasi = '500.12.18.1';
+            $kodePI = 'PI';
+            $noUrutFormatted = $this->nomor_urut < 1000
+                ? str_pad($this->nomor_urut, 3, '0', STR_PAD_LEFT)
+                : (string) $this->nomor_urut;
+
+            $this->nomor_pendaftaran = "{$kodeKlasifikasi}/{$kodePI}/{$bulanRomawi}/{$noUrutFormatted}/{$tahun}";
+        }
+
+        return true;
+    }
+
+
+    protected function getRomanMonth($month)
+    {
+        $romans = [
+            1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI',
+            7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'
+        ];
+        return $romans[$month] ?? '';
+    }
+    
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'ID',
+            'uuid' => 'Uuid',
+            'metode' => 'Metode',
+            'kategori_permintaan' => 'Kategori Permintaan',
+            'nik' => 'NIK',
+            'nama_lengkap' => 'Nama Lengkap',
+            'ktp_pribadi' => 'Upload KTP',
+            'alamat' => 'Alamat',
+            'email' => 'Email',
+            'telepon' => 'Telp / Nomor WA',
+            'pekerjaan' => 'Pekerjaan',
+            'rincian_informasi' => 'Rincian Informasi',
+            'tujuan_penggunaan' => 'Tujuan Penggunaan',
+            'cara_memperoleh' => 'Cara Memperoleh Informasi',
+            'salinan_informasi' => 'Salinan Informasi',
+            'cara_mendapatkan' => 'Cara Mendapatkan Informasi',
+            'status_verifikasi' => 'Status',
+            'verified_by' => 'Verified By',
+            'verified_at' => 'Verified At',
+            'opd_id' => 'Nama OPD',
+            'created_by' => 'Created By',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+        ];
+    }
+
+    /**
+     * Gets query for [[CreatedBy]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCreatedBy()
+    {
+        return $this->hasOne(User::class, ['id' => 'created_by']);
+    }
+
+    /**
+     * Gets query for [[Opd]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getOpd()
+    {
+        return $this->hasOne(Opd::class, ['id' => 'opd_id']);
+    }
+
+    /**
+     * Gets query for [[VerifiedBy]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getVerifiedBy()
+    {
+        return $this->hasOne(User::class, ['id' => 'verified_by']);
+    }
+
+
+    /**
+     * column metode ENUM value labels
+     * @return string[]
+     */
+    public static function optsMetode()
+    {
+        return [
+            self::METODE_ONLINE => 'Online',
+            self::METODE_OFFLINE => 'Offline',
+        ];
+    }
+
+    /**
+     * column kategori_permintaan ENUM value labels
+     * @return string[]
+     */
+    public static function optsKategoriPermintaan()
+    {
+        return [
+            self::KATEGORI_PERMINTAAN_PERORANGAN => 'Perorangan',
+            self::KATEGORI_PERMINTAAN_BADAN_HUKUM => 'Lembaga / Organisasi',
+            self::KATEGORI_PERMINTAAN_ORGANISASI => 'Kelompok Orang',
+        ];
+    }
+
+    /**
+     * column salinan_informasi ENUM value labels
+     * @return string[]
+     */
+    public static function optsSalinanInformasi()
+    {
+        return [
+            self::SALINAN_INFORMASI_SOFTCOPY => 'Softcopy',
+            self::SALINAN_INFORMASI_HARDCOPY => 'Hardcopy',
+        ];
+    }
+
+    /**
+     * column status_verifikasi ENUM value labels
+     * @return string[]
+     */
+    public static function optsStatusVerifikasi()
+    {
+        return [
+            self::STATUS_VERIFIKASI_MENUNGGU => 'Menunggu',
+            self::STATUS_VERIFIKASI_DISETUJUI => 'Disetujui',
+            self::STATUS_VERIFIKASI_DITOLAK => 'Ditolak',
+        ];
+    }
+
+    /**
+     * @return string
+     */
+    public function displayMetode()
+    {
+        return self::optsMetode()[$this->metode];
+    }
+
+    /**
+     * @return bool
+     */
+    public function isMetodeOnline()
+    {
+        return $this->metode === self::METODE_ONLINE;
+    }
+
+    public function setMetodeToOnline()
+    {
+        $this->metode = self::METODE_ONLINE;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isMetodeOffline()
+    {
+        return $this->metode === self::METODE_OFFLINE;
+    }
+
+    public function setMetodeToOffline()
+    {
+        $this->metode = self::METODE_OFFLINE;
+    }
+
+    /**
+     * @return string
+     */
+    public function displayKategoriPermintaan()
+    {
+        return self::optsKategoriPermintaan()[$this->kategori_permintaan];
+    }
+
+    /**
+     * @return bool
+     */
+    public function isKategoriPermintaanPerorangan()
+    {
+        return $this->kategori_permintaan === self::KATEGORI_PERMINTAAN_PERORANGAN;
+    }
+
+    public function setKategoriPermintaanToPerorangan()
+    {
+        $this->kategori_permintaan = self::KATEGORI_PERMINTAAN_PERORANGAN;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isKategoriPermintaanBadanHukum()
+    {
+        return $this->kategori_permintaan === self::KATEGORI_PERMINTAAN_BADAN_HUKUM;
+    }
+
+    public function setKategoriPermintaanToBadanHukum()
+    {
+        $this->kategori_permintaan = self::KATEGORI_PERMINTAAN_BADAN_HUKUM;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isKategoriPermintaanOrganisasi()
+    {
+        return $this->kategori_permintaan === self::KATEGORI_PERMINTAAN_ORGANISASI;
+    }
+
+    public function setKategoriPermintaanToOrganisasi()
+    {
+        $this->kategori_permintaan = self::KATEGORI_PERMINTAAN_ORGANISASI;
+    }
+
+    /**
+     * @return string
+     */
+    public function displaySalinanInformasi()
+    {
+        return self::optsSalinanInformasi()[$this->salinan_informasi];
+    }
+
+    /**
+     * @return bool
+     */
+    public function isSalinanInformasiSoftcopy()
+    {
+        return $this->salinan_informasi === self::SALINAN_INFORMASI_SOFTCOPY;
+    }
+
+    public function setSalinanInformasiToSoftcopy()
+    {
+        $this->salinan_informasi = self::SALINAN_INFORMASI_SOFTCOPY;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isSalinanInformasiHardcopy()
+    {
+        return $this->salinan_informasi === self::SALINAN_INFORMASI_HARDCOPY;
+    }
+
+    public function setSalinanInformasiToHardcopy()
+    {
+        $this->salinan_informasi = self::SALINAN_INFORMASI_HARDCOPY;
+    }
+
+    /**
+     * @return string
+     */
+    public function displayStatusVerifikasi()
+    {
+        return self::optsStatusVerifikasi()[$this->status_verifikasi];
+    }
+
+    /**
+     * @return bool
+     */
+    public function isStatusVerifikasiMenunggu()
+    {
+        return $this->status_verifikasi === self::STATUS_VERIFIKASI_MENUNGGU;
+    }
+
+    public function setStatusVerifikasiToMenunggu()
+    {
+        $this->status_verifikasi = self::STATUS_VERIFIKASI_MENUNGGU;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isStatusVerifikasiDisetujui()
+    {
+        return $this->status_verifikasi === self::STATUS_VERIFIKASI_DISETUJUI;
+    }
+
+    public function setStatusVerifikasiToDisetujui()
+    {
+        $this->status_verifikasi = self::STATUS_VERIFIKASI_DISETUJUI;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isStatusVerifikasiDitolak()
+    {
+        return $this->status_verifikasi === self::STATUS_VERIFIKASI_DITOLAK;
+    }
+
+    public function setStatusVerifikasiToDitolak()
+    {
+        $this->status_verifikasi = self::STATUS_VERIFIKASI_DITOLAK;
+    }
+}

@@ -1,0 +1,239 @@
+<?php
+
+namespace app\controllers;
+use Yii;
+use app\models\PermohonanInformasi;
+use app\models\search\PermohonanInformasi as PermohonanInformasiSearch;
+use yii\web\Controller;
+use yii\filters\AccessControl;
+use yii\web\Response;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+use yii\web\UploadedFile;
+
+/**
+ * PermohonanInformasiController implements the CRUD actions for PermohonanInformasi model.
+ */
+class PermohonanInformasiController extends Controller
+{
+    /**
+     * @inheritDoc
+     */
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => \yii\filters\AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete','preview-ktp'],
+                'rules' => [
+                    // Akses umum (selain delete): hanya yang punya permission 'manajemen-dok-ip'
+                    [
+                        'actions' => ['index', 'view', 'create', 'update','preview-ktp'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            return Yii::$app->user->can('manajemen-permohonan');
+                        },
+                    ],
+                    // Akses delete: hanya superadmin dan ppid-utama
+                    [
+                        'actions' => ['delete'],
+                        'allow' => true,
+                        'roles' => ['admin', 'ppid-utama'],
+                    ],
+                ],
+            ],
+            'verbs' => [
+                'class' => \yii\filters\VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Lists all PermohonanInformasi models.
+     *
+     * @return string
+     */
+    public function actionIndex()
+    {
+        $searchModel = new PermohonanInformasiSearch();
+        $dataProvider = $searchModel->search($this->request->queryParams);
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+    /**
+     * Displays a single PermohonanInformasi model.
+     * @param int $id ID
+     * @return string
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    public function actionView($uuid)
+    {
+        return $this->render('view', [
+            'model' => $this->findModel($uuid),
+        ]);
+    }
+
+    /**
+     * Creates a new PermohonanInformasi model.
+     * If creation is successful, the browser will be redirected to the 'view' page.
+     * @return string|\yii\web\Response
+     */
+    public function actionCreate()
+    {
+        $model = new PermohonanInformasi();
+
+        if ($this->request->isPost) {
+                $model->load($this->request->post());
+                $uploadedFile = UploadedFile::getInstance($model, 'ktp_pribadi');
+
+                // Handle upload KTP
+                $uploadedKtp = UploadedFile::getInstance($model, 'ktp_pribadi');
+                if ($uploadedKtp) {
+                    $model->ktp_pribadi = file_get_contents($uploadedKtp->tempName);
+                }
+
+                // Handle upload Akta Notaris (hanya untuk lembaga)
+                if ($model->kategori_permintaan === 'Lembaga / Organisasi') {
+                    $uploadedAkta = UploadedFile::getInstance($model, 'akta_notaris');
+                    if ($uploadedAkta) {
+                        $model->akta_notaris = file_get_contents($uploadedAkta->tempName);
+                    }
+                }
+                // set property lainnya
+                $model->metode = 'Offline'; //karen langsung dari admin panel
+                $model->created_by = Yii::$app->user->id;
+                // jika role ppid-dinas maka 
+                if(Yii::$app->user->can("ppid-dinas")){
+                $model->opd_id = $profile = Yii::$app->user->identity->profile->opd_id;
+                }
+            if ($model->save(false)) { // skip validation jika perlu, atau gunakan $model->save()
+                Yii::$app->session->setFlash('success', 'Permohonan berhasil ditambahkan.');
+                // return $this->redirect(Yii::$app->request->referrer);
+                return $this->redirect(['index']);
+            }
+        } else {
+            $model->loadDefaultValues();
+        }
+
+        return $this->render('create', [
+            'model' => $model,
+        ]);
+    }
+
+    /**
+     * Updates an existing PermohonanInformasi model.
+     * If update is successful, the browser will be redirected to the 'view' page.
+     * @param int $id ID
+     * @return string|\yii\web\Response
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    public function actionUpdate($uuid)
+    {
+        $model = $this->findModel($uuid);
+
+        if (!$model) {
+            throw new NotFoundHttpException("Permohonan tidak ditemukan.");
+        }
+
+        if ($this->request->isPost) {
+            $oldKtp = $model->ktp_pribadi; // simpan KTP sebelumnya
+            $model->load($this->request->post());
+
+            $uploadedFile = UploadedFile::getInstance($model, 'ktp_pribadi');
+            if ($uploadedFile) {
+                // Simpan file baru
+                $model->ktp_pribadi = file_get_contents($uploadedFile->tempName);
+            } else {
+                // Jika tidak upload ulang, pakai yang lama
+                $model->ktp_pribadi = $oldKtp;
+            }
+
+
+            if ($model->save(false)) {
+                Yii::$app->session->setFlash('success', 'Permohonan berhasil diperbarui.');
+                return $this->redirect(['index']);
+            }
+        }
+
+        return $this->render('update', [
+            'model' => $model,
+        ]);
+    }
+
+
+    /**
+     * Deletes an existing PermohonanInformasi model.
+     * If deletion is successful, the browser will be redirected to the 'index' page.
+     * @param int $id ID
+     * @return \yii\web\Response
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    public function actionDelete($uuid)
+    {
+        if (!Yii::$app->user->can('admin') && !Yii::$app->user->can('ppid-utama')) {
+            throw new ForbiddenHttpException('Anda tidak memiliki izin untuk menghapus data.');
+        }
+    
+        $this->findModel($uuid)->delete();
+        Yii::$app->session->setFlash('delete', 'Data berhasil dihapus.');
+        return $this->redirect(Yii::$app->request->referrer);
+    }
+
+    /**
+     * Finds the PermohonanInformasi model based on its primary key value.
+     * If the model is not found, a 404 HTTP exception will be thrown.
+     * @param int $id ID
+     * @return PermohonanInformasi the loaded model
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    protected function findModel($uuid)
+    {
+        if (($model = PermohonanInformasi::findOne(['uuid' => $uuid])) !== null) {
+            return $model;
+        }
+
+        throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
+    }
+
+    public function actionPreviewKtp($uuid)
+    {
+        $model = $this->findModel($uuid);
+
+        if ($model && $model->ktp_pribadi) {
+            // Deteksi MIME type secara canggih
+            $data = $model->ktp_pribadi;
+
+            // 1. Gunakan finfo untuk deteksi awal
+            $finfo = new \finfo(FILEINFO_MIME_TYPE);
+            $mimeType = $finfo->buffer($data);
+
+            // 2. (Opsional) Periksa magic bytes untuk PDF dan gambar jika perlu
+            if (strncmp($data, '%PDF', 4) === 0) {
+                $mimeType = 'application/pdf';
+            } elseif (substr($data, 0, 4) === "\x89PNG") {
+                $mimeType = 'image/png';
+            } elseif (substr($data, 0, 2) === "\xFF\xD8") {
+                $mimeType = 'image/jpeg';
+            } elseif (substr($data, 0, 2) === "BM") {
+                $mimeType = 'image/bmp';
+            }
+
+            Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
+            Yii::$app->response->headers->add('Content-Type', $mimeType);
+            Yii::$app->response->headers->add('Content-Disposition', 'inline; filename="preview.' . explode('/', $mimeType)[1] . '"');
+
+            return $data;
+        }
+
+        throw new \yii\web\NotFoundHttpException('File tidak ditemukan.');
+    }
+
+}

@@ -1,0 +1,4 @@
+/* CSS global untuk mengganti warna teks error menjadi merah */
+.has-error .help-block {
+    color: red; /* Ganti dengan warna yang Anda inginkan */
+}
