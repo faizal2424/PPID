@@ -109,42 +109,59 @@ $config = [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
-                'organisasi-perangkat-daerah' => 'opd/index', // Custom rule for the URL
-                // Dynamic rule for all dip-dop actions
-                'daftar-informasi-publik-opd' => 'dip-opd/index', // Maps to index action
-                'daftar-informasi-publik-opd/<action:\w+>' => 'dip-opd/<action>', // Maps to any action
-                'daftar-informasi-publik-opd/<action:\w+>/<uuid:\w+>' => 'dip-opd/<action>', // Maps actions with UUID
-                // Dynamic rule for all dip-instansi actions
-                'daftar-informasi-publik-instansi' => 'dip-instansi/index', // Maps to index action
-                'daftar-informasi-publik-instansi/<action:\w+>' => 'dip-instansi/<action>', // Maps to any action
-                'daftar-informasi-publik-instansi/<action:\w+>/<uuid:\w+>' => 'dip-instansi/<action>', // Maps actions with UUID
-                // Dynamic rule for all dip-instansi actions
-                'dokumen-informasi-publik' => 'dokumen-ip/index', // Maps to index action
-                'dokumen-informasi-publik/<action:\w+>' => 'dokumen-ip/<action>', // Maps to any action
-                'dokumen-informasi-publik/<action:\w+>/<uuid:\w+>' => 'dokumen-ip/<action>', // Maps actions with UUID
-                // Routing universal untuk download
-                // Dynamic rule for all permohonan-informasi actions
-                'permohonan-informasi' => 'permohonan-informasi/index', // Maps to index action
-                'permohonan-informasi/<action:\w+>' => 'permohonan-informasi/<action>', // Maps to any action
-                'permohonan-informasi/<action:\w+>/<uuid:\w+>' => 'permohonan-informasi/<action>', // Maps actions with UUID
-                'download/<controller>/<uuid>' => '<controller>/download',
-                // Routing universal untuk view, pakai slug atau UUID
-                'view/<controller>/<uuid>' => '<controller>/view',
-                // Routing universal untuk delete, pakai slug atau UUID
-                'update/<controller>/<uuid>' => '<controller>/update',
-                // Routing universal untuk delete, pakai slug atau UUID
-                'delete/<controller>/<uuid>' => '<controller>/update',
-                // handle api
-                [
-                    'class' => 'yii\rest\UrlRule',
-                    'controller' => ['api/opd'], // Sesuaikan dengan struktur tanpa "v1" di URL
-                    'prefix' => 'api',
-                    'tokens' => [
-                        '{id}' => '<id:\\w+>',
+                    'organisasi-perangkat-daerah' => 'opd/index', // Custom rule for the URL
+                    // Dynamic rule for all dip-dop actions
+                    'daftar-informasi-publik-opd' => 'dip-opd/index', // Maps to index action
+                    'daftar-informasi-publik-opd/<action:\w+>' => 'dip-opd/<action>', // Maps to any action
+                    'daftar-informasi-publik-opd/<action:\w+>/<uuid:\w+>' => 'dip-opd/<action>', // Maps actions with UUID
+                    // Dynamic rule for all dip-instansi actions
+                    'daftar-informasi-publik-instansi' => 'dip-instansi/index', // Maps to index action
+                    'daftar-informasi-publik-instansi/<action:\w+>' => 'dip-instansi/<action>', // Maps to any action
+                    'daftar-informasi-publik-instansi/<action:\w+>/<uuid:\w+>' => 'dip-instansi/<action>', // Maps actions with UUID
+                    // Dynamic rule for all dip-instansi actions
+                    'dokumen-informasi-publik' => 'dokumen-ip/index', // Maps to index action
+                    'dokumen-informasi-publik/<action:\w+>' => 'dokumen-ip/<action>', // Maps to any action
+                    'dokumen-informasi-publik/<action:\w+>/<uuid:\w+>' => 'dokumen-ip/<action>', // Maps actions with UUID
+                    // Routing universal untuk download
+                    // Dynamic rule for all permohonan-informasi actions
+                    'permohonan-informasi' => 'permohonan-informasi/index', // Maps to index action
+                    'permohonan-informasi/<action:\w+>' => 'permohonan-informasi/<action>', // Maps to any action
+                    'permohonan-informasi/<action:\w+>/<uuid:\w+>' => 'permohonan-informasi/<action>', // Maps actions with UUID
+                    'download/<controller>/<uuid>' => '<controller>/download',
+                    // Routing universal untuk view, pakai slug atau UUID
+                    'view/<controller>/<uuid>' => '<controller>/view',
+                    // Routing universal untuk delete, pakai slug atau UUID
+                    'update/<controller>/<uuid>' => '<controller>/update',
+                    // Routing universal untuk delete, pakai slug atau UUID
+                    'delete/<controller>/<uuid>' => '<controller>/update',
+                    // handle api
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/opd'], // Sesuaikan dengan struktur tanpa "v1" di URL
+                        'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:\\w+>',
+                        ],
+                    ],
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/daftar-informasi-publik-instansi'],
+                        'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:\\w+>',
+                        ],
+                    ],
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/daftar-informasi-publik-opd'],
+                        'pluralize' => false,
+                        // 'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                        ],
                     ],
                 ],
-                ],
-        ],
+        ],  
 
         'i18n' => [
             'translations' => [

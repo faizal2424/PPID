@@ -80,7 +80,7 @@ class OpdController extends ActiveController
     
         // Format data
         $data = array_map(fn($model) => [
-            'id' => $model->id,
+            // 'id' =>time(),
             'jenis_opd' => $model->jenis,
             'nama_opd' => $model->jenis === 'KECAMATAN' ? 'KEC. ' . $model->nama_opd : $model->nama_opd,
             'alamat' => $model->alamat,
