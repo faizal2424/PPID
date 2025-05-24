@@ -51,6 +51,14 @@ class SiteController extends Controller
         if (!parent::beforeAction($action)) {
             return false;
         }
+
+        // if ($action->id === 'error') {
+        //     if (Yii::$app->user->isGuest) {
+        //         $this->layout = '@app/views/layouts/anonymous/main-webpage';
+        //     } else {
+        //         $this->layout = 'main'; // atau layout default yang Anda pakai
+        //     }
+        // }
         \Yii::$app->visitorTracker->track();
     
     
@@ -63,7 +71,7 @@ class SiteController extends Controller
     {
         return [
             'error' => [
-                'layout' => '@app/views/layouts/anonymous/main-webpage', // jika ingin layout homepage
+                'layout' => (Yii::$app->user->isGuest) ? '@app/views/layouts/anonymous/main-webpage' : 'main', // jika ingin layout homepage
                 'class' => 'yii\web\ErrorAction',
             ],
             'captcha' => [

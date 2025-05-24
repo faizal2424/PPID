@@ -15,6 +15,12 @@ $config = [
         '@organisasiPerangkatDaerah' => '/opd', // Alias for the OpdController
     ],
     'modules' => [
+        'redactor' => [
+            'class' => 'yii\redactor\RedactorModule',
+            'uploadDir' => '@webroot/uploads/redactor',
+            'uploadUrl' => '@web/uploads/redactor',
+            'imageAllowExtensions' => ['jpg', 'png', 'gif', 'jpeg'],
+        ],
         'gridview' =>  [
                 'class' => '\kartik\grid\Module'
                 // enter optional module parameters below - only if you need to  
@@ -128,6 +134,12 @@ $config = [
                     'permohonan-informasi/<action:\w+>' => 'permohonan-informasi/<action>', // Maps to any action
                     'permohonan-informasi/<action:\w+>/<uuid:\w+>' => 'permohonan-informasi/<action>', // Maps actions with UUID
                     'download/<controller>/<uuid>' => '<controller>/download',
+
+                    // Dynamic rule for all berita actions
+                    'berita' => 'berita/index', // Maps to index action
+                    'berita/<action:\w+>' => 'berita/<action>', // Maps to any action
+                    'berita/<action:\w+>/<uuid:\w+>' => 'berita/<action>', // Maps actions with UUID
+
                     // Routing universal untuk view, pakai slug atau UUID
                     'view/<controller>/<uuid>' => '<controller>/view',
                     // Routing universal untuk delete, pakai slug atau UUID
@@ -154,6 +166,15 @@ $config = [
                     [
                         'class' => 'yii\rest\UrlRule',
                         'controller' => ['api/daftar-informasi-publik-opd'],
+                        'pluralize' => false,
+                        // 'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                        ],
+                    ],
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/dokumen-informasi-publik'],
                         'pluralize' => false,
                         // 'prefix' => 'api',
                         'tokens' => [

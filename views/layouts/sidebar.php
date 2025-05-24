@@ -186,6 +186,22 @@ use app\helpers\PermohonanStatHelper;
                             'onclick' => 'Swal.fire("Info", "Masih dalam pengembangan !", "info")'
                         ]
                     ],
+
+                    ['label' => 'Webpages', 'header' => true],
+                    [
+                        'label' => 'Kategori Berita',
+                        'icon' => 'file-alt',
+                        'url' => ['/kategori-berita'],
+                        'active' => Yii::$app->controller->id == 'kategori-berita' && Yii::$app->controller->action->id == 'index',
+                        'visible' => Yii::$app->user->can("manajemen-berita"),
+                    ],
+                    [
+                        'label' => 'Berita',
+                        'icon' => 'file-alt',
+                        'url' => ['/berita'],
+                        'active' => Yii::$app->controller->id == 'berita' && Yii::$app->controller->action->id == 'index',
+                        'visible' => Yii::$app->user->can("manajemen-berita"),
+                    ],
                 ],
             ]);
             ?>

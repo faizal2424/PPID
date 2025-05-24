@@ -34,7 +34,12 @@
         "kartik-v/yii2-widget-depdrop": "^1.0",
         "wbraganca/yii2-dynamicform": "*",
         "kartik-v/yii2-detail-view": "dev-master",
-        "kartik-v/yii2-date-range": "^1.7"
+        "kartik-v/yii2-date-range": "^1.7",
+        "yiidoc/yii2-redactor": "^2.0",
+        "kartik-v/yii2-widget-datetimepicker": "^1.5",
+        "kartik-v/yii2-tree-manager": "^1.1",
+        "yiisoft/yii2-imagine": "^2.3",
+        "yiisoft/yii2-queue": "^2.3"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",
