@@ -170,6 +170,19 @@ class Berita extends ActiveRecord
             }
         }
     }
+    public function getAuthorProfile()
+    {
+        return $this->hasOne(Profile::class, ['user_id' => 'penulis']);
+    }
 
+    public function getAuthor()
+    {
+        return $this->hasOne(User::class, ['id' => 'penulis']);
+    }
+
+    public function getThumbnailUrl()
+    {
+        return Yii::$app->request->hostInfo . Yii::getAlias('@web') . $this->thumbnail;
+    }
 
 }

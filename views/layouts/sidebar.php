@@ -115,6 +115,35 @@ use app\helpers\PermohonanStatHelper;
                         'badge' => '<span class="right badge badge-warning">76</span>',
                         'visible' => Yii::$app->user->can("layanan-ppid") || Yii::$app->user->can('layanan-ppid-dinas'),
                     ],
+                    ['label' => 'Webpages', 'header' => true],
+                    [
+                        'label' => 'Kategori Berita',
+                        'icon' => 'file-alt',
+                        'url' => ['/kategori-berita'],
+                        'active' => Yii::$app->controller->id == 'kategori-berita',
+                        'visible' => Yii::$app->user->can("manajemen-berita"),
+                    ],
+                    [
+                        'label' => 'Berita',
+                        'icon' => 'file-alt',
+                        'url' => ['/berita'],
+                        'active' => Yii::$app->controller->id == 'berita',
+                        'visible' => Yii::$app->user->can("manajemen-berita"),
+                    ],
+                    [
+                        'label' => 'Agenda Kegiatan',
+                        'icon' => 'file-alt',
+                        'url' => ['/agenda-kegiatan'],
+                        'active' => Yii::$app->controller->id == 'agenda-kegiatan',
+                        'visible' => Yii::$app->user->can("manajemen-galeri"),
+                    ],
+                    [
+                        'label' => 'Hero Slider',
+                        'icon' => 'file-alt',
+                        'url' => ['/hero-slider'],
+                        'active' => Yii::$app->controller->id == 'hero-slider' ,
+                        'visible' => Yii::$app->user->can("manajemen-slider"),
+                    ],
                     [
                         'label' => 'Laporan', 
                         'header' => true,
@@ -187,21 +216,7 @@ use app\helpers\PermohonanStatHelper;
                         ]
                     ],
 
-                    ['label' => 'Webpages', 'header' => true],
-                    [
-                        'label' => 'Kategori Berita',
-                        'icon' => 'file-alt',
-                        'url' => ['/kategori-berita'],
-                        'active' => Yii::$app->controller->id == 'kategori-berita' && Yii::$app->controller->action->id == 'index',
-                        'visible' => Yii::$app->user->can("manajemen-berita"),
-                    ],
-                    [
-                        'label' => 'Berita',
-                        'icon' => 'file-alt',
-                        'url' => ['/berita'],
-                        'active' => Yii::$app->controller->id == 'berita' && Yii::$app->controller->action->id == 'index',
-                        'visible' => Yii::$app->user->can("manajemen-berita"),
-                    ],
+                    
                 ],
             ]);
             ?>

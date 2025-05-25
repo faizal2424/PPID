@@ -50,6 +50,11 @@ $config = [
     ],
         
     'components' => [
+        'formatter' => [
+            'class' => 'yii\i18n\Formatter',
+            'locale' => 'id-ID',
+            'dateFormat' => 'php:d M Y',
+        ],
         'assetManager' => [
             'bundles' => [
                 'kartik\form\ActiveFormAsset' => [
@@ -175,6 +180,27 @@ $config = [
                     [
                         'class' => 'yii\rest\UrlRule',
                         'controller' => ['api/dokumen-informasi-publik'],
+                        'pluralize' => false,
+                        // 'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                        ],
+                    ],
+                    // Aliaskan controller v1 ke /api/berita
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/berita'],
+                        'pluralize' => false,
+                        // 'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                        ],
+                    ],
+
+                    // Aliaskan controller v1 ke /api/slider
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/slider'],
                         'pluralize' => false,
                         // 'prefix' => 'api',
                         'tokens' => [

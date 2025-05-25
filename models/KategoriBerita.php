@@ -53,4 +53,18 @@ class KategoriBerita extends ActiveRecord
     {
         return $this->hasMany(self::class, ['parent_id' => 'id']);
     }
+
+   public function getFullPath()
+    {
+        $paths = [$this->nama];
+        $parent = $this->parent;
+
+        while ($parent) {
+            array_unshift($paths, $parent->nama);
+            $parent = $parent->parent;
+        }
+
+        return implode(" > ", $paths);
+    }
+
 }
