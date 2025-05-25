@@ -74,7 +74,7 @@ class SliderController extends ActiveController
         $data = array_map(fn($model) => [
             'id' => $model->id,
             'title' => $model->judul,
-            'image_source' => Yii::$app->request->hostInfo . Yii::getAlias('@web') . $model->image_path,
+            'image_source' => Yii::$app->request->hostInfo . Yii::getAlias('@web') .'/' .$model->image_path,
             'urutan' => $model->sort_order,
 
             
