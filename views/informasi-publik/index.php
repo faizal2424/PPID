@@ -1,0 +1,141 @@
+<?php
+
+use yii\helpers\Html;
+use yii\helpers\Url;
+use kartik\grid\GridView;
+use yii\widgets\Pjax;
+use app\models\InformasiPublik;
+use kartik\grid\ExpandRowColumn;
+/* @var $this yii\web\View */
+/* @var $searchModel app\models\search\InformasiPublik */
+/* @var $dataProvider yii\data\ActiveDataProvider */
+
+$this->title = 'Informasi Publik';
+$this->params['breadcrumbs'][] = $this->title;
+?>
+<div class="container-fluid">
+
+                    <?php Pjax::begin(
+                    [
+                    'id' => 'informasi-publik-pjax',
+                    'enablePushState' => false,
+                    'enableReplaceState' => false,
+                    ]
+                    ); ?>
+
+                    <?= GridView::widget([
+                        'dataProvider' => $dataProvider,
+                        'filterModel' => $searchModel,
+                        'hover' => true,
+                        'condensed' => false,
+                        'bordered' => true,
+                        'responsive' => true,
+                        'summary' => 'Menampilkan {begin} - {end} dari {totalCount} data',
+                         'toolbar' => [
+                            '{export}',
+                            '{toggleData}',
+                        ],
+                        'export' => [
+                        'fontAwesome' => true,
+                        'target' => GridView::TARGET_BLANK,
+                        'label' => '<i class="far fa-file-alt"></i> Export',
+                        'menuOptions' => ['class' => 'dropdown-menu dropdown-menu-right'],
+                        'filename' => $this->title.'_'. date('Y-m-d'),
+                        'showConfirmAlert' => false,
+                        ],
+                        'exportConfig' => [
+                            GridView::PDF => [
+                                'filename' => $this->title.'_' . date('Y-m-d'),
+                                'config' => [
+                                    'methods' => [
+                                        'SetHeader' => [''], // kosongkan header
+                                        'SetFooter' => [''], // kosongkan footer
+                                    ],
+                                ],
+                            ],
+                            GridView::EXCEL => [
+                                'filename' => $this->title.'_' . date('Y-m-d'),
+                            ],
+                        ],
+                        'panel' => [
+                            'type' => 'danger',
+                            'heading' => '<i class="fas fa-folder-open"></i> '.$this->title,
+                            'before' => Html::a('<i class="fas fa-plus"></i> Tambah Informasi Publik', Url::to(['create']), [
+                                // 'value' => Url::to(['create']),
+                                'class' => 'btn btn-success', //tidak menggunakan modal
+                                'data-title' => 'Tambah '.$this->title,
+                            ]),
+                            'after' => false,
+                        ],
+                        'columns' => [
+                            ['class' => 'kartik\grid\SerialColumn'],
+                            [
+                                'class' => ExpandRowColumn::class,
+                                'width' => '50px',
+                                'value' => function ($model, $key, $index, $column) {
+                                    return GridView::ROW_COLLAPSED;
+                                },
+                                'detail' => function ($model, $key, $index, $column) {
+                                    return Yii::$app->controller->renderPartial('_grid_detail', ['model' => $model]);
+                                },
+                                'expandOneOnly' => true
+                            ],
+                           [
+                                'attribute' => 'kategori_enum',
+                                'filter' => [
+                                    'Berkala' => 'Berkala',
+                                    'Serta Merta' => 'Serta Merta',
+                                    'Setiap Saat' => 'Setiap Saat',
+                                    'Dikecualikan' => 'Dikecualikan',
+                                ],
+                                'label' => 'Kategori',
+                                'format' => 'raw',
+                                'value' => fn($model) => match ($model->kategori_enum) {
+                                    'Berkala' => '<span class="badge bg-info">Berkala</span>',
+                                    'Serta Merta' => '<span class="badge bg-warning text-dark">Serta Merta</span>',
+                                    'Setiap Saat' => '<span class="badge bg-primary">Setiap Saat</span>',
+                                    'Dikecualikan' => '<span class="badge bg-danger">Dikecualikan</span>',
+                                    default => '<span class="badge bg-light text-dark">-</span>',
+                                },
+                                'group' => true, // 👈 Aktifkan grouping
+                                'groupedRow' => false, // tampilkan satu baris khusus untuk grup
+                            ],
+
+                            [
+                                'attribute' => 'parent_id',
+                                'label' => 'Induk',
+                                'value' => fn($model) => $model->parent ? $model->parent->judul : '-',
+                                'group' => true, // 👈 Grouping berdasarkan induk
+                                'groupedRow' => false, // tetap tampil di baris biasa
+                            ],
+
+                            [
+                                'attribute' => 'judul',
+                                'label' => 'Judul Informasi',
+                                'format' => 'text',
+                            ],
+                            [
+                                'attribute' => 'is_aktif',
+                                'format' => 'raw',
+                                'label' => 'Status',
+                                'value' => function ($model) {
+                                    return $model->is_aktif
+                                        ? '<span class="badge bg-success">Aktif</span>'
+                                        : '<span class="badge bg-secondary">Tidak Aktif</span>';
+                                },
+                                'filter' => [1 => 'Aktif', 0 => 'Tidak Aktif'],
+                            ],
+
+                            [
+                                'class' => 'kartik\grid\ActionColumn',
+                                'template' => '{view} {update} {delete}',
+                                'header' => 'Aksi',
+                            ],
+                        ],
+                        'pager' => [
+                            'class' => '\yii\bootstrap4\LinkPager',
+                        ],
+                    ]); ?>
+
+                    <?php Pjax::end(); ?>
+</div>

@@ -72,6 +72,13 @@ use app\helpers\PermohonanStatHelper;
                         'visible' => Yii::$app->user->can("layanan-ppid") || Yii::$app->user->can('layanan-ppid-dinas'),
                     ],
                     [
+                        'label' => 'Informasi Publik',
+                        'icon' => 'fas fa-folder', // ikon untuk dokumen terbuka
+                        'url' => ['/informasi-publik'],
+                        'active' => Yii::$app->controller->id == 'informasi-publik',
+                        'visible' => Yii::$app->user->can("layanan-ppid") || Yii::$app->user->can('layanan-ppid-dinas'),
+                    ],
+                    [
                         'label' => 'Permohonan',
                         'icon' => 'fas fa-file-alt', // ikon file dokumen permohonan
                         'url' => ['/permohonan-informasi'],
