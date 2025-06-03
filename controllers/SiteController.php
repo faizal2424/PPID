@@ -93,22 +93,11 @@ class SiteController extends Controller
         if (!$user->isGuest) {
             return $this->redirect(['dashboard']);
         } else {
-            $this->layout = '@app/views/layouts/anonymous/main-webpage'; // jika ingin layout homepage
-            return $this->render('frontend/index');
-            // return $this->redirect(['webpage']);
+            // $this->layout = '@app/views/layouts/anonymous/main-webpage'; // jika ingin layout homepage
+            // return $this->render('frontend/index'); 
+            return $this->redirect(['user/login']);
         }
     }
-
-    /**
-     * Displays homepage.
-     *
-     * @return string
-     */
-    // public function actionWebpage()
-    // {
-    //     $this->layout = '@app/views/layouts/anonymous/main-webpage'; // jika ingin layout homepage
-    //     return $this->render('frontend/index');
-    // }
 
     /**
      * Displays dashboard.

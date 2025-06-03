@@ -92,7 +92,7 @@ public $uploadedFiles;
         $path = $this->getUploadPath();
         if (is_dir($path)) {
             foreach (glob("$path/*.pdf") as $file) {
-                $previews[] = Url::to('@web/uploads/informasi/' . $this->informasi_publik_id . '/' . basename($file), true);
+                $previews[] = Url::to('@web/uploads/informasi/  ' . $this->informasi_publik_id . '/' . basename($file), true);
             }
         }
         return $previews;
