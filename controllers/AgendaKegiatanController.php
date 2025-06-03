@@ -53,6 +53,7 @@ class AgendaKegiatanController extends Controller
             ],
         ];
     }
+    
 
     /**
      * Lists all AgendaKegiatan models.
