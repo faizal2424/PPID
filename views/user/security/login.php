@@ -90,7 +90,7 @@ use yii\helpers\Html;
         <!-- /.social-auth-links -->
         <center>            
             <p class="mb-1">
-                <a href="forgot-password.html">Lupa password ?</a>
+                <a href="#sss">Lupa password ?</a>
             </p>
         </center>
     </div>
