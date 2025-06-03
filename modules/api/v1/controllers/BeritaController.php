@@ -141,7 +141,7 @@ class BeritaController extends ActiveController
         return $data;
     }
 
-    private function generateExcerpt($content, $length = 50)
+    private function generateExcerpt($content, $length = 100)
     {
         $plainText = strip_tags($content);
         return mb_substr($plainText, 0, $length) . '...';

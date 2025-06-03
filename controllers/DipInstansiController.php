@@ -93,8 +93,9 @@ class DipInstansiController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post())) {
-                $model->bentuk_informasi = implode(',', $model->bentuk_informasi);
                 $model->jenis_media = implode(',', $model->jenis_media);
+                $model->bentuk_informasi = implode(',', $model->bentuk_informasi);
+                
                 if($model->save(false)){
                     Yii::$app->session->setFlash('success', 'Data DIP Instansi berhasil disimpan.');
                     return $this->redirect(['index']);
@@ -124,6 +125,8 @@ class DipInstansiController extends Controller
         if ($this->request->isPost && $model->load($this->request->post()) ) {
             $model->bentuk_informasi = implode(',', $model->bentuk_informasi);
             $model->jenis_media = implode(',', $model->jenis_media);
+            // var_dump($model->jenis_media);
+            // die();
             if($model->save(false)){
                 Yii::$app->session->setFlash('success', 'Data DIP Instansi berhasil diperbarui.');
                 return $this->redirect(['index']);

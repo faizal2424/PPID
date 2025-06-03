@@ -41,6 +41,8 @@ class KategoriInformasi extends \yii\db\ActiveRecord
             [['created_at', 'updated_at'], 'safe'],
             [['kode'], 'string', 'max' => 10],
             [['nama'], 'string', 'max' => 255],
+            [['kode'], 'unique', 'targetAttribute' => ['kode', 'parent_id'], 'message' => 'Kode sudah digunakan di level ini.']
+
         ];
     }
 
@@ -69,5 +71,16 @@ class KategoriInformasi extends \yii\db\ActiveRecord
     {
         return $this->hasMany(InformasiPublikInstansi::class, ['kategori_id' => 'id']);
     }
+
+    public function getParent()
+    {
+        return $this->hasOne(KategoriInformasi::class, ['id' => 'parent_id']);
+    }
+
+    public function getChildren()
+    {
+        return $this->hasMany(KategoriInformasi::class, ['parent_id' => 'id']);
+    }
+
 
 }

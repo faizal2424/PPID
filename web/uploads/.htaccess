@@ -1,0 +1,7 @@
+# Blok akses langsung ke folder (index browsing)
+Options -Indexes
+
+# Izinkan akses ke file secara normal
+<IfModule mod_autoindex.c>
+    IndexIgnore *
+</IfModule>

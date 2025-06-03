@@ -39,7 +39,9 @@
         "kartik-v/yii2-widget-datetimepicker": "^1.5",
         "kartik-v/yii2-tree-manager": "^1.1",
         "yiisoft/yii2-imagine": "^2.3",
-        "yiisoft/yii2-queue": "^2.3"
+        "yiisoft/yii2-queue": "^2.3",
+        "leandrogehlen/yii2-treegrid": "*",
+        "kartik-v/yii2-editable": "@dev"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",

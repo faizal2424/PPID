@@ -79,7 +79,7 @@ class DaftarInformasiPublikInstansiController extends ActiveController
         $data = array_map(function ($model) {
             return [
                 'kategori' => $model->kategori->nama,
-                'sub_kategori' => $model->subKategori->nama,
+                'sub_kategori' => $model->subKategori->nama ?? '-',
                 'judul_informasi' => $model->judul,
                 'ringkasan' => $model->isi_informasi,
                 'pejabat_pengelola' => $model->pejabat_menguasai,
