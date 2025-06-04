@@ -97,6 +97,7 @@ class InformasiPublikController extends ActiveController
         $data['files'] = array_map(function ($file) {
             return [
                 'nama_file' => $file->nama_file,
+                'file_path' => $file->file_path,
                 'url_file' => Yii::$app->request->hostInfo . Yii::getAlias('@web') . '/' . ltrim($file->file_path, '/'),
             ];
         }, $model->files);
