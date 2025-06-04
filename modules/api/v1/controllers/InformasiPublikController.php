@@ -51,8 +51,9 @@ class InformasiPublikController extends ActiveController
         Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
         $query = InformasiPublik::find()
-            ->where(['is_aktif' => 1])
-            ->orderBy(['id' => SORT_ASC]);
+        ->where(['is_aktif' => 1])
+        ->with(['informasiDetail', 'files']) // <- preload relasi
+        ->orderBy(['id' => SORT_ASC]);
 
         $params = Yii::$app->request->queryParams;
 
@@ -77,12 +78,32 @@ class InformasiPublikController extends ActiveController
             ];
         }
 
-        // Ubah ke array karena buildTree pakai array
         $allItems = array_map(function ($model) {
-            $data = $model->toArray();
-            $data['url_eksternal'] = $model->informasiDetail->url_eksternal ?? null;
-            return $data;
-        }, $models);
+        $data = $model->toArray();
+        $data['url_eksternal'] = $model->informasiDetail->url_eksternal ?? null;
+        $data['file_status'] = ($model->files) ? 1 : 0;
+        // Detail tunggal (hasOne)
+        $detail = $model->informasiDetail;
+        $data['details'] = $detail ? [
+            'penanggung_jawab' => $detail->penanggung_jawab,
+            'tahun_penerbitan' => $detail->tahun_penerbitan,
+            'bentuk_informasi' => $detail->bentuk_informasi,
+            'jangka_waktu' => $detail->jangka_waktu,
+            'jenis_media' => $detail->jenis_media,
+            // 'url_eksternal' => $detail->url_eksternal,
+        ] : null;
+
+        // File banyak (hasMany)
+        $data['files'] = array_map(function ($file) {
+            return [
+                'nama_file' => $file->nama_file,
+                'url_file' => Yii::$app->request->hostInfo . Yii::getAlias('@web') . '/' . ltrim($file->file_path, '/'),
+            ];
+        }, $model->files);
+
+        return $data;
+    }, $models);
+
 
         $data = $this->buildTree($allItems);
 
@@ -106,6 +127,9 @@ class InformasiPublikController extends ActiveController
                     'deskripsi' => $element['deskripsi'],
                     'kategori' => $element['kategori_enum'],
                     'url' => $element['url_eksternal'], // dari relasi InformasiPublikDetail
+                    // 'files' => $element['files'], // dari relasi InformasiPublikFiles
+                    // 'details' => $element['details'], // dari relasi InformasiPublikFiles
+                    'file_status' => $element['file_status'], // dari relasi InformasiPublikFiles
 
                 ];
                 if (!empty($children)) {
