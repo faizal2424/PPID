@@ -114,6 +114,7 @@ class InformasiPublikController extends ActiveController
         ];
     }
 
+    
     protected function buildTree(array $elements, $parentId = null)
     {
         $branch = [];
