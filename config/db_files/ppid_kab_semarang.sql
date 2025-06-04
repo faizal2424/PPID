@@ -1,3 +1,5 @@
+<<<<<<< HEAD
+=======
 -- --------------------------------------------------------
 -- Host:                         127.0.0.1
 -- Server version:               8.0.42-0ubuntu0.24.04.1 - (Ubuntu)
@@ -1179,3 +1181,4 @@ REPLACE INTO `yii_session` (`id`, `expire`, `data`) VALUES
 /*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;
+>>>>>>> 69d2e8df5a9180e448c6ce22ada763f2a4a3e801
