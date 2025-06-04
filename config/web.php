@@ -217,6 +217,16 @@ $config = [
                             '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
                         ],
                     ],
+                    // Aliaskan controller v1 ke /api/laporan-ppid
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/informasi-publik'],
+                        'pluralize' => false,
+                        // 'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                        ],
+                    ],
                 ],
         ],  
 

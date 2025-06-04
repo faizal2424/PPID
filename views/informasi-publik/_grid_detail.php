@@ -2,6 +2,8 @@
 /** @var $model app\models\InformasiPublik */
 use yii\helpers\Html;
 use yii\helpers\Url;
+    $urls = explode(',', $model->informasiDetail->url_eksternal);
+
 ?>
 
 <div class="p-2">
@@ -15,7 +17,15 @@ use yii\helpers\Url;
         <strong>Bentuk Informasi:</strong> <?= Html::encode($model->informasiDetail->bentuk_informasi) ?><br>
         <strong>Jangka Waktu:</strong> <?= Html::encode($model->informasiDetail->jangka_waktu) ?><br>
         <strong>Jenis Media:</strong> <?= Html::encode($model->informasiDetail->jenis_media) ?><br>
-        <strong>URL Eksternal:</strong> <?= Html::encode($model->informasiDetail->url_eksternal) ?><br>
+        <strong>URL Eksternal:</strong><br>
+        <?php
+            foreach ($urls as $url) {
+                $trimmed = trim($url);
+                if (!empty($trimmed)) {
+                    echo Html::a(Html::encode($trimmed), $trimmed, ['target' => '_blank']) . '<br>';
+                }
+            }
+        ?>
     <?php else: ?>
         <em class="text-muted">Detail belum tersedia</em>
     <?php endif; ?>

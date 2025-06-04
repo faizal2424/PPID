@@ -106,22 +106,25 @@ class InformasiPublikController extends Controller
                 $detail->informasi_publik_id = $model->id;
 
                 if ($detail->save(false)) {
-                    $uploadDir = Yii::getAlias('@webroot/uploads/informasi/' . $model->id);
 
-                    if (!is_dir($uploadDir)) {
-                        mkdir($uploadDir, 0777, true);
-                    }
+                    if (!empty($files)) {
+                        $uploadDir = Yii::getAlias('@webroot/uploads/informasi/' . $model->id);
 
-                    foreach ($files as $file) {
-                        $uniqueFileName = uniqid() . '.' . $file->extension;
-                        $fullPath = $uploadDir . '/' . $uniqueFileName;
+                        if (!is_dir($uploadDir)) {
+                            mkdir($uploadDir, 0777, true);
+                        }
 
-                        if ($file->saveAs($fullPath)) {
-                            $fileModel = new \app\models\InformasiPublikFile();
-                            $fileModel->informasi_publik_id = $model->id;
-                            $fileModel->nama_file = $file->name;
-                            $fileModel->file_path = 'uploads/informasi/' . $model->id . '/' . $uniqueFileName;
-                            $fileModel->save(false);
+                        foreach ($files as $file) {
+                            $uniqueFileName = uniqid() . '.' . $file->extension;
+                            $fullPath = $uploadDir . '/' . $uniqueFileName;
+
+                            if ($file->saveAs($fullPath)) {
+                                $fileModel = new \app\models\InformasiPublikFile();
+                                $fileModel->informasi_publik_id = $model->id;
+                                $fileModel->nama_file = $file->name;
+                                $fileModel->file_path = 'uploads/informasi/' . $model->id . '/' . $uniqueFileName;
+                                $fileModel->save(false);
+                            }
                         }
                     }
 
@@ -138,6 +141,7 @@ class InformasiPublikController extends Controller
     }
 
 
+
     /**
      * Updates an existing InformasiPublik model.
      * If update is successful, the browser will be redirected to the 'view' page.
@@ -145,7 +149,7 @@ class InformasiPublikController extends Controller
      * @return mixed
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id)
+   public function actionUpdate($id)
     {
         $model = InformasiPublik::findOne($id);
         $detail = InformasiPublikDetail::findOne(['informasi_publik_id' => $id]) ?? new InformasiPublikDetail();
@@ -157,22 +161,26 @@ class InformasiPublikController extends Controller
                 $detail->informasi_publik_id = $model->id;
 
                 if ($detail->save(false)) {
-                    $uploadDir = Yii::getAlias('@webroot/uploads/informasi/' . $model->id);
 
-                    if (!is_dir($uploadDir)) {
-                        mkdir($uploadDir, 0777, true);
-                    }
+                    // Proses hanya jika ada file yang diunggah
+                    if (!empty($files)) {
+                        $uploadDir = Yii::getAlias('@webroot/uploads/informasi/' . $model->id);
 
-                    foreach ($files as $file) {
-                        $uniqueFileName = uniqid() . '.' . $file->extension;
-                        $fullPath = $uploadDir . '/' . $uniqueFileName;
+                        if (!is_dir($uploadDir)) {
+                            mkdir($uploadDir, 0777, true);
+                        }
 
-                        if ($file->saveAs($fullPath)) {
-                            $fileModel = new \app\models\InformasiPublikFile();
-                            $fileModel->informasi_publik_id = $model->id;
-                            $fileModel->nama_file = $file->name;
-                            $fileModel->file_path = 'uploads/informasi/' . $model->id . '/' . $uniqueFileName;
-                            $fileModel->save(false);
+                        foreach ($files as $file) {
+                            $uniqueFileName = uniqid() . '.' . $file->extension;
+                            $fullPath = $uploadDir . '/' . $uniqueFileName;
+
+                            if ($file->saveAs($fullPath)) {
+                                $fileModel = new \app\models\InformasiPublikFile();
+                                $fileModel->informasi_publik_id = $model->id;
+                                $fileModel->nama_file = $file->name;
+                                $fileModel->file_path = 'uploads/informasi/' . $model->id . '/' . $uniqueFileName;
+                                $fileModel->save(false);
+                            }
                         }
                     }
 
@@ -187,6 +195,7 @@ class InformasiPublikController extends Controller
             'detail' => $detail,
         ]);
     }
+
 
     
   public function actionDeleteFile($id = null)

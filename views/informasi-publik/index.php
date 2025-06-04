@@ -93,7 +93,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 'value' => fn($model) => match ($model->kategori_enum) {
                                     'Berkala' => '<span class="badge bg-info">Berkala</span>',
                                     'Serta Merta' => '<span class="badge bg-warning text-dark">Serta Merta</span>',
-                                    'Setiap Saat' => '<span class="badge bg-primary">Setiap Saat</span>',
+                                    'Setiap Saat' => '<span class="badge bg-success">Setiap Saat</span>',
                                     'Dikecualikan' => '<span class="badge bg-danger">Dikecualikan</span>',
                                     default => '<span class="badge bg-light text-dark">-</span>',
                                 },
