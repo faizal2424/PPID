@@ -114,7 +114,7 @@ class InformasiPublikController extends ActiveController
         ];
     }
 
-    
+
     protected function buildTree(array $elements, $parentId = null)
     {
         $branch = [];
@@ -128,8 +128,8 @@ class InformasiPublikController extends ActiveController
                     'deskripsi' => $element['deskripsi'],
                     'kategori' => $element['kategori_enum'],
                     'url' => $element['url_eksternal'], // dari relasi InformasiPublikDetail
-                    // 'files' => $element['files'], // dari relasi InformasiPublikFiles
-                    // 'details' => $element['details'], // dari relasi InformasiPublikFiles
+                    'files' => $element['files'], // dari relasi InformasiPublikFiles
+                    'details' => $element['details'], // dari relasi InformasiPublikFiles
                     'file_status' => $element['file_status'], // dari relasi InformasiPublikFiles
 
                 ];
