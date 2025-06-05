@@ -45,7 +45,7 @@ class LaporanPpidController extends ActiveController
 
     public function prepareDataProvider()
     {
-        // Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
         $query = LaporanPpid::find()->where(['status' => 'published']);
 
@@ -53,7 +53,7 @@ class LaporanPpidController extends ActiveController
             $query->andFilterWhere(['like', 'title', $search]);
         }
 
-        if ($search = Yii::$app->request->get('category')) {
+        if ($search = Yii::$app->request->get('kategori')) {
             $query->andFilterWhere(['like', 'category', $search]);
         }
 
