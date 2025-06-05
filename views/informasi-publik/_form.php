@@ -9,6 +9,8 @@ use dosamigos\ckeditor\CKEditor;
 /* @var $model app\models\InformasiPublik */
 /* @var $detail app\models\InformasiPublikDetail */
 /* @var $form yii\bootstrap4\ActiveForm */
+
+$isChild = !empty($model->parent_id); 
 ?>
 
 <div class="informasi-publik-form">
@@ -41,23 +43,22 @@ use dosamigos\ckeditor\CKEditor;
                 'preset' => 'standard', // bisa 'basic', 'standard', 'full'
             ]) ?>
 
-            <?= $form->field($model, 'is_aktif')->checkbox() ?>
+            <?= $form->field($model, 'is_aktif')->checkbox([
+                'checked' => $model->isNewRecord ? true : (bool) $model->is_aktif,
+            ]) ?>
+
         </div>
 
         <!-- Kolom Detail Informasi -->
-        <div class="col-md-6">
+        <div class="col-md-6" id="detail-section"
+            style="<?= $isChild ? '' : 'display:none;' ?>">
             <h5 class="mb-3">📝 Detail Informasi</h5>
 
             <?= $form->field($detail, 'penanggung_jawab')->textInput() ?>
-
             <?= $form->field($detail, 'tahun_penerbitan')->textInput() ?>
-
             <?= $form->field($detail, 'bentuk_informasi')->textInput() ?>
-
             <?= $form->field($detail, 'jangka_waktu')->textInput() ?>
-
             <?= $form->field($detail, 'jenis_media')->textarea(['rows' => 2]) ?>
-
             <?= $form->field($detail, 'url_eksternal')->textarea(['rows' => 2]) ?>
         </div>
     </div>
@@ -115,3 +116,26 @@ use dosamigos\ckeditor\CKEditor;
     <?php endif; ?>
 
 </div>
+
+
+<?php
+$parentId  = Html::getInputId($model, 'parent_id');   // ex: informasipublik-parent_id
+$detailDiv = '#detail-section';
+
+$js = <<<JS
+function toggleDetail() {
+    const hasParent = $('#$parentId').val() !== '';
+    if (hasParent) {
+        $('$detailDiv').slideDown();
+    } else {
+        $('$detailDiv').slideUp();
+    }
+}
+
+// jalan pertama kali & setiap kali dropdown berubah
+toggleDetail();
+$('#$parentId').on('change', toggleDetail);
+JS;
+
+$this->registerJs($js);
+?>
