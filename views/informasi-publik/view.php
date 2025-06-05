@@ -36,6 +36,13 @@ $this->params['breadcrumbs'][] = $this->title;
                             'kategori_enum',
                             'deskripsi:ntext',
                             'is_aktif:boolean',
+                            [
+                                'header'=> 'url',
+                                'format'=> 'raw',
+                                'value'=> function ($model) {
+                                    return Html::a($model->informasiDetail->url_eksternal, [$model->informasiDetail->url_eksternal], [    'class'=> '']);
+                                }
+                            ]
                         ],
                     ]) ?>
 
@@ -53,7 +60,6 @@ $this->params['breadcrumbs'][] = $this->title;
                                         'bentuk_informasi',
                                         'jangka_waktu',
                                         'jenis_media:ntext',
-                                        'url_eksternal:ntext',
                                     ],
                                 ]),
                                 'active' => true,
