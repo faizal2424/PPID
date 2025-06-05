@@ -43,6 +43,9 @@ $isChild = !empty($model->parent_id);
                 'preset' => 'standard', // bisa 'basic', 'standard', 'full'
             ]) ?>
 
+            <?= $form->field($detail, 'url_eksternal')->textarea(['rows' => 2]) ?>
+
+
             <?= $form->field($model, 'is_aktif')->checkbox([
                 'checked' => $model->isNewRecord ? true : (bool) $model->is_aktif,
             ]) ?>
@@ -59,7 +62,6 @@ $isChild = !empty($model->parent_id);
             <?= $form->field($detail, 'bentuk_informasi')->textInput() ?>
             <?= $form->field($detail, 'jangka_waktu')->textInput() ?>
             <?= $form->field($detail, 'jenis_media')->textarea(['rows' => 2]) ?>
-            <?= $form->field($detail, 'url_eksternal')->textarea(['rows' => 2]) ?>
         </div>
     </div>
 
