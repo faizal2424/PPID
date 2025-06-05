@@ -38,7 +38,9 @@ $this->params['breadcrumbs'][] = $this->title;
                             'is_aktif:boolean',
                         ],
                     ]) ?>
+
                     <?php
+                    if($model->parent_id !== NULL) {
                     echo Tabs::widget([
                         'items' => [
                             [
@@ -77,6 +79,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             ],
                         ],
                     ]);
+                }
                     ?>
                 </div>
                 <!--.col-md-12-->
