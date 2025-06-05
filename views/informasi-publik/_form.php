@@ -79,7 +79,7 @@ $isChild = !empty($model->parent_id);
                 ],
                 'pluginOptions' => [
                     'allowedFileExtensions' => ['pdf'],
-                    'showPreview' => false,
+                    'showPreview' => true,
                     'previewFileType' => 'pdf',
                     'initialPreviewAsData' => true,
                     // 'initialPreview' => $detail->getInitialPreviews(),
@@ -93,6 +93,9 @@ $isChild = !empty($model->parent_id);
 
     <div class="form-group mt-4">
         <?= Html::submitButton('<i class="bi bi-save"></i> Simpan', ['class' => 'btn btn-success']) ?>
+         <?= Html::a('<i class="bi bi-arrow-left"></i> Kembali', ['index'], [
+            'class' => 'btn btn-secondary ml-2'
+        ]) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

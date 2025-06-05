@@ -8,8 +8,8 @@ use yii\grid\GridView;
 /* @var $this yii\web\View */
 /* @var $model app\models\InformasiPublik */
 
-$this->title = $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Informasi Publiks', 'url' => ['index']];
+$this->title = $model->judul;
+$this->params['breadcrumbs'][] = ['label' => 'Informasi Publik', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
@@ -19,22 +19,25 @@ $this->params['breadcrumbs'][] = $this->title;
         <div class="card-body">
             <div class="row">
                 <div class="col-md-12">
-                    <p>
-                        <?= Html::a('Update', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-                        <?= Html::a('Delete', ['delete', 'id' => $model->id], [
-                            'class' => 'btn btn-danger',
-                            'data' => [
-                                'confirm' => 'Are you sure you want to delete this item?',
-                                'method' => 'post',
-                            ],
+                     <p>
+                        <?= Html::a('<i class="fas fa-edit"></i> Update', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
+                        <?= Html::a('<i class="fas fa-arrow-left"></i> Kembali', ['index'], [
+                            'class' => 'btn btn-secondary ml-2'
                         ]) ?>
-                    </p>
+                    </p>  
                     <?= DetailView::widget([
                         'model' => $model,
                         'attributes' => [
                             'judul',
                             'kategori_enum',
-                            'deskripsi:ntext',
+                            [
+                                'attribute' => 'deskripsi',
+                                'format' => 'raw',
+                                'value' => function ($model) {
+                                    return ($model->deskripsi);
+                                },
+                            ],
+
                             'is_aktif:boolean',
                             [
                                 'label' => 'URL Eksternal',
