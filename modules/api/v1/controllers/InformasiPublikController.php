@@ -125,6 +125,7 @@ class InformasiPublikController extends ActiveController
                 $children = $this->buildTree($elements, $element['id']);
                 $node = [
                     'id' => $element['id'],
+                    'parent' => ($element['parent_id']) ? 1 : 0,
                     'judul' => $element['judul'],
                     'deskripsi' => $element['deskripsi'],
                     'kategori' => $element['kategori_enum'],
