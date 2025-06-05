@@ -1,5 +1,8 @@
 <?php
 use app\helpers\PermohonanStatHelper;
+use app\helpers\KeberatanStatHelper;
+use app\models\search\KeberatanInformasi;
+
 ?>
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
@@ -89,7 +92,7 @@ use app\helpers\PermohonanStatHelper;
                         'label' => 'Keberatan',
                         'icon' => 'fas fa-comment-dots', // ikon percakapan/keberatan
                         'url' => ['/keberatan'],
-                        'badge' => '<span class="right badge badge-warning">76</span>',
+                        'badge' => '<span class="right badge badge-warning">' . KeberatanStatHelper::total() . '</span>',
                         'visible' => Yii::$app->user->can("layanan-ppid") || Yii::$app->user->can('layanan-ppid-dinas'),
                     ],
 

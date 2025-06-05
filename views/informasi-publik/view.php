@@ -43,13 +43,23 @@ $this->params['breadcrumbs'][] = $this->title;
                                 'label' => 'URL Eksternal',
                                 'format' => 'raw',
                                 'value' => function ($model) {
-                                    $url = $model->informasiDetail->url_eksternal ?? null;
-                                    if ($url) {
-                                        return Html::a($url, $url, ['target' => '_blank', 'rel' => 'noopener']);
+                                    $urls = $model->informasiDetail->url_eksternal ?? null;
+                                    if (!$urls) {
+                                        return '-';
                                     }
-                                    return '-';
+
+                                    $list = array_filter(array_map('trim', explode(',', $urls)));
+                                    $html = '';
+                                    foreach ($list as $url) {
+                                        $html .= Html::a(Html::encode($url), $url, [
+                                            'target' => '_blank',
+                                            'rel' => 'noopener'
+                                        ]) . '<br>';
+                                    }
+                                    return $html;
                                 }
                             ]
+
                         ],
                     ]) ?>
 
