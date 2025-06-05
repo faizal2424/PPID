@@ -8,7 +8,7 @@ use yii\helpers\Url;
 
 <div class="p-2">
     <strong>Deskripsi:</strong><br>
-    <?= $model->deskripsi ?>
+    <?= $model->deskripsi) ?>
 
     <hr class="my-2">
 
