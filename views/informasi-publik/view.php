@@ -37,10 +37,14 @@ $this->params['breadcrumbs'][] = $this->title;
                             'deskripsi:ntext',
                             'is_aktif:boolean',
                             [
-                                'header'=> 'url',
-                                'format'=> 'raw',
-                                'value'=> function ($model) {
-                                    return Html::a($model->informasiDetail->url_eksternal, [$model->informasiDetail->url_eksternal], [    'class'=> '']);
+                                'label' => 'URL Eksternal',
+                                'format' => 'raw',
+                                'value' => function ($model) {
+                                    $url = $model->informasiDetail->url_eksternal ?? null;
+                                    if ($url) {
+                                        return Html::a($url, $url, ['target' => '_blank', 'rel' => 'noopener']);
+                                    }
+                                    return '-';
                                 }
                             ]
                         ],
