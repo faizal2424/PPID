@@ -6,7 +6,7 @@ use Yii;
 use yii\db\Expression;
 use yii\db\Transaction;
 use Ramsey\Uuid\Uuid;
-
+use app\models\PermohonanTracer;
 /**
  * This is the model class for table "permohonan_informasi".
  *
@@ -52,10 +52,14 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
     const SALINAN_INFORMASI_SOFTCOPY = 'Softcopy';
     const SALINAN_INFORMASI_HARDCOPY = 'Hardcopy';
     const STATUS_VERIFIKASI_MENUNGGU = 'Menunggu';
+    const STATUS_VERIFIKASI_DIPROSES = 'Diproses';
     const STATUS_VERIFIKASI_DISETUJUI = 'Disetujui';
     const STATUS_VERIFIKASI_DITOLAK = 'Ditolak';
     const SCENARIO_CREATE = 'create';
     const SCENARIO_UPDATE = 'update';
+
+    // batas waktu penyelesaian permohonan
+    public $batas_waktu;
     /**
      * {@inheritdoc}
      */
@@ -74,9 +78,9 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             [['metode'], 'default', 'value' => 'Online'],
             [['status_verifikasi'], 'default', 'value' => 'Menunggu'],
             [['tanggal_permohonan','tahun','nomor_urut','jenis_kelamin','uuid','kode_permohonan', 'kategori_permintaan', 'nik', 'nama_lengkap', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan'], 'required'],
-            [['nomor_pendaftaran','metode', 'kategori_permintaan', 'alamat', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan','status_verifikasi'], 'string'],
+            [['checklist_formulir','checklist_ktp','catatan_pemohon','nomor_pendaftaran','metode', 'kategori_permintaan', 'alamat', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan','status_verifikasi'], 'string'],
             [['verified_by', 'opd_id', 'created_by'], 'integer'],
-            [['verified_at', 'created_at', 'updated_at'], 'safe'],
+            [['verified_at', 'created_at', 'updated_at','batas_waktu'], 'safe'],
             [['uuid','kode_permohonan'], 'string', 'max' => 36],
             [['nik', 'telepon'], 'string', 'max' => 20],
             [['nama_lengkap',  'email'], 'string', 'max' => 255],
@@ -207,10 +211,27 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             'verified_by' => 'Verified By',
             'verified_at' => 'Verified At',
             'opd_id' => 'Nama OPD',
+            'checklist_formulir' => 'Formulir Permohonan',
+            'checklist_ktp' => 'KTP / Identitas Pribadi',
             'created_by' => 'Created By',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
         ];
+    }
+
+    public function getTracers()
+    {
+        return $this->hasMany(PermohonanTracer::class, ['permohonan_id' => 'id'])->orderBy(['changed_at' => SORT_DESC]);
+    }
+
+    public function addTracer($status, $catatan, $userId)
+    {
+        $tracer = new PermohonanTracer();
+        $tracer->permohonan_id = $this->id;
+        $tracer->status = $status;
+        $tracer->catatan = $catatan;
+        $tracer->change_by = $userId;
+        return $tracer->save(false);
     }
 
     /**
@@ -291,6 +312,7 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             self::STATUS_VERIFIKASI_MENUNGGU => 'Menunggu',
             self::STATUS_VERIFIKASI_DISETUJUI => 'Disetujui',
             self::STATUS_VERIFIKASI_DITOLAK => 'Ditolak',
+            self::STATUS_VERIFIKASI_DIPROSES => 'Diproses',
         ];
     }
 
@@ -455,4 +477,19 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
     {
         $this->status_verifikasi = self::STATUS_VERIFIKASI_DITOLAK;
     }
+
+    public function getBatasWaktu()
+    {
+        if (!$this->tanggal_permohonan) {
+            return null;
+        }
+
+        // Misalnya created_at disimpan dalam format timestamp:
+        $createdAt = is_numeric($this->tanggal_permohonan) ? $this->tanggal_permohonan : strtotime($this->tanggal_permohonan);
+
+        // return Yii::$app->formatter->asDate($createdAt + (10 * 24 * 60 * 60), 'php:Y-m-d');
+        return Yii::$app->formatter->asDate($createdAt + (10 * 86400), 'php:d F Y'); //indonesia style
+
+    }
+
 }

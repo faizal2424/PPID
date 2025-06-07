@@ -10,6 +10,7 @@ use yii\web\Response;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\UploadedFile;
+use app\models\JawabanPermohonan;
 
 /**
  * PermohonanInformasiController implements the CRUD actions for PermohonanInformasi model.
@@ -23,12 +24,12 @@ class PermohonanInformasiController extends Controller
     {
         return [
             'access' => [
-                'class' => \yii\filters\AccessControl::class,
-                'only' => ['index', 'view', 'create', 'update', 'delete','preview-ktp'],
+                'class' => AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete','preview-ktp','jawaban'],
                 'rules' => [
                     // Akses umum (selain delete): hanya yang punya permission 'manajemen-dok-ip'
                     [
-                        'actions' => ['index', 'view', 'create', 'update','preview-ktp'],
+                        'actions' => ['index', 'view', 'create', 'update','preview-ktp','jawaban'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -50,6 +51,46 @@ class PermohonanInformasiController extends Controller
                 ],
             ],
         ];
+    }
+
+    public function actionJawaban($uuid)
+    {
+        $permohonan = $this->findModel($uuid);
+        if (!$permohonan) {
+            throw new NotFoundHttpException('Data permohonan tidak ditemukan.');
+        }
+
+        $model = JawabanPermohonan::findOne(['permohonan_id' => $permohonan->id]);
+        if ($model === null) {
+            $model = new JawabanPermohonan();
+            $model->permohonan_id = $permohonan->id;
+        }
+
+        if ($this->request->isPost) {
+            $model->load($this->request->post());
+
+            // Handle multiple file upload
+            $files = UploadedFile::getInstancesByName('JawabanPermohonan[lampiran]');
+            $filenames = [];
+            foreach ($files as $file) {
+                $filename = time() . '_' . $file->baseName . '.' . $file->extension;
+                $path = Yii::getAlias('@webroot/uploads/jawaban/') . $filename;
+                if ($file->saveAs($path)) {
+                    $filenames[] = $filename;
+                }
+            }
+            $model->lampiran = json_encode($filenames);
+
+            if ($model->save(false)) {
+                Yii::$app->session->setFlash('success', 'Jawaban permohonan berhasil dikirim.');
+                return $this->redirect(['index']);
+            }
+        }
+
+        return $this->render('_verifikasi', [
+            'model' => $model,
+            'permohonan' => $permohonan,
+        ]);
     }
 
     /**
@@ -110,12 +151,16 @@ class PermohonanInformasiController extends Controller
                 // set property lainnya
                 $model->metode = 'Offline'; //karen langsung dari admin panel
                 $model->created_by = Yii::$app->user->id;
+
                 // jika role ppid-dinas maka 
                 if(Yii::$app->user->can("ppid-dinas")){
-                $model->opd_id = $profile = Yii::$app->user->identity->profile->opd_id;
+                $model->opd_id = Yii::$app->user->identity->profile->opd_id;
                 }
             if ($model->save(false)) { // skip validation jika perlu, atau gunakan $model->save()
                 Yii::$app->session->setFlash('success', 'Permohonan berhasil ditambahkan.');
+                // add tracer log
+                $model->addTracer('Menunggu', 'Permohonan Telah diinput petugas. Menunggu proses verifikasi kelengkapan dokumen', Yii::$app->user->id);
+
                 // return $this->redirect(Yii::$app->request->referrer);
                 return $this->redirect(['index']);
             }
@@ -156,10 +201,22 @@ class PermohonanInformasiController extends Controller
                 $model->ktp_pribadi = $oldKtp;
             }
 
+            $model->checklist_formulir = Yii::$app->request->post('checklist_formulir');
+            $model->checklist_ktp = Yii::$app->request->post('checklist_ktp');
+            $model->catatan_pemohon = Yii::$app->request->post('catatan_pemohon');
+    
+             if(Yii::$app->request->post('dokumen-lengkap') == 1) {
+                $model->addTracer('Diproses', 'Verifikasi kelengkapan dokumen oleh Petugas', Yii::$app->user->id);
+             }
+            if(Yii::$app->request->post('perbaikan-dokumen') == 1) {
+                $model->addTracer('Menunggu', 'Menunggu proses perbaikan kelengkapan dokumen oleh pemohon. '. $model->catatan_pemohon, Yii::$app->user->id);
+            }
 
             if ($model->save(false)) {
                 Yii::$app->session->setFlash('success', 'Permohonan berhasil diperbarui.');
-                return $this->redirect(['index']);
+                return $this->redirect(Yii::$app->request->referrer);
+
+                // return $this->redirect(['index']);
             }
         }
 

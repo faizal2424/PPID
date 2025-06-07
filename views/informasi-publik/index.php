@@ -81,7 +81,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 },
                                 'expandOneOnly' => true
                             ],
-                           [
+                            [
                                 'attribute' => 'kategori_enum',
                                 'filter' => [
                                     'Berkala' => 'Berkala',
@@ -91,16 +91,25 @@ $this->params['breadcrumbs'][] = $this->title;
                                 ],
                                 'label' => 'Kategori',
                                 'format' => 'raw',
-                                'value' => fn($model) => match ($model->kategori_enum) {
-                                    'Berkala' => '<span class="badge bg-info">Berkala</span>',
-                                    'Serta Merta' => '<span class="badge bg-warning text-dark">Serta Merta</span>',
-                                    'Setiap Saat' => '<span class="badge bg-success">Setiap Saat</span>',
-                                    'Dikecualikan' => '<span class="badge bg-danger">Dikecualikan</span>',
-                                    default => '<span class="badge bg-light text-dark">-</span>',
+                                'value' => function ($model) {
+                                    $kategori = $model->kategori_enum;
+                                    switch ($kategori) {
+                                        case 'Berkala':
+                                            return '<span class="badge bg-info">Berkala</span>';
+                                        case 'Serta Merta':
+                                            return '<span class="badge bg-warning text-dark">Serta Merta</span>';
+                                        case 'Setiap Saat':
+                                            return '<span class="badge bg-success">Setiap Saat</span>';
+                                        case 'Dikecualikan':
+                                            return '<span class="badge bg-danger">Dikecualikan</span>';
+                                        default:
+                                            return '<span class="badge bg-light text-dark">-</span>';
+                                    }
                                 },
-                                'group' => true, // 👈 Aktifkan grouping
-                                'groupedRow' => false, // tampilkan satu baris khusus untuk grup
+                                'group' => true,
+                                'groupedRow' => false,
                             ],
+
 
                             [
                                 'attribute' => 'parent_id',

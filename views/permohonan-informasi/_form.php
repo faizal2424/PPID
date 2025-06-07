@@ -14,18 +14,15 @@ use kartik\file\FileInput;
 ?>
 
 <div class="permohonan-informasi-form">
-
-<?php $form = ActiveForm::begin(['id' => 'permohonan-informasi-form','options' => ['enctype' => 'multipart/form-data']]); ?>
-        <div class="card card-primary">
-            <div class="card-header">
-                <h3 class="card-title"><?= Yii::t('app', 'Form Input Permohonan Informasi') ?></h3>
-            </div>
+    <div class="card card-primary">
+        <div class="card-header">
+            <h3 class="card-title"><?= Yii::t('app', 'Form Input Permohonan Informasi') ?></h3>
+        </div>
+            <?php $form = ActiveForm::begin(['id' => 'permohonan-informasi-form','options' => ['enctype' => 'multipart/form-data']]); ?>
             
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-6">
-                        <?php $form = ActiveForm::begin(['options' => ['enctype' => 'multipart/form-data']]); ?>
-
+                    <div class="<?= $model->isNewRecord ? 'col-md-6' : 'col-md-4' ?>">
                         <?php if (!Yii::$app->user->can('ppid-dinas')): ?>
                             <?= $form->field($model, 'opd_id')->widget(Select2::class, [
                                 'data' => ArrayHelper::map(app\models\Opd::find()->orderBy('nama_opd')->all(), 'id', 'nama_opd'),
@@ -112,7 +109,7 @@ use kartik\file\FileInput;
                         <?= $form->field($model, 'pekerjaan')->textInput(['maxlength' => true]) ?>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="<?= $model->isNewRecord ? 'col-md-6' : 'col-md-4' ?>">
                         <?= $form->field($model, 'tanggal_permohonan')->widget(DatePicker::class, [
                             'options' => ['placeholder' => 'Pilih tanggal permohonan...'],
                             'pluginOptions' => [
@@ -155,7 +152,7 @@ use kartik\file\FileInput;
                                 'initialPreviewAsData' => true,
                             ],
                         ]) ?>
-                         </div>
+                            </div>
 
                         <?= $form->field($model, 'rincian_informasi')->textarea(['rows' => 3]) ?>
                         <?= $form->field($model, 'tujuan_penggunaan')->textarea(['rows' => 3]) ?>
@@ -206,19 +203,115 @@ use kartik\file\FileInput;
                                         </div>";
                             }
                         ]) ?>
-
+        
                     </div>
+                    <?php if (!$model->isNewRecord): ?>
+                    <div class="col-md-4">
+                        <h5><b>Checklist Kelengkapan Dokumen</b></h5>
+
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><?= Html::encode($model->kategori_permintaan) ?></th>
+                                    <th class="text-center">Sesuai</th>
+                                    <th class="text-center">Tidak Sesuai</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Formulir Permohonan</td>
+                                    <td class="text-center">
+                                        <?= Html::radio('checklist_formulir', $model->checklist_formulir === 'Y', [
+                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'formulir'
+                                        ]) ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?= Html::radio('checklist_formulir', $model->checklist_formulir === 'N', [
+                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'formulir'
+                                        ]) ?>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Fotokopi KTP / Identitas Pribadi</td>
+                                    <td class="text-center">
+                                        <?= Html::radio('checklist_ktp', $model->checklist_ktp === 'Y', [
+                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'ktp'
+                                        ]) ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?= Html::radio('checklist_ktp', $model->checklist_ktp === 'N', [
+                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'ktp'
+                                        ]) ?>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="form-group">
+                            <?= Html::textarea('catatan_pemohon', '', [
+                                'class' => 'form-control', 'rows' => 4, 'id' => 'btn-catatan', 'placeholder' => 'Masukan Catatan Untuk Pemohon'
+                            ]) ?>
+                        </div>
+
+                        <div class="form-group">
+                            <?= Html::submitButton('Ajukan Perbaikan Ke Pemohon', [
+                                'class' => 'btn btn-primary', 'id' => 'btn-ajukan', 'name' => 'perbaikan-dokumen','value' => 1,'style' => 'display:none'
+                            ]) ?>
+                            <?php if($model->checklist_formulir === 'N' OR $model->checklist_ktp === 'N') : ?>
+                            <?= Html::submitButton('<i class="fas fa-check"></i> Dokumen Lengkap', [
+                                'class' => 'btn btn-success', 'id' => 'btn-lanjut', 'name' => 'dokumen-lengkap', 'value' => 1, 'style' => 'display:none'
+                            ]) ?>
+                            <?php else: ?>
+                                <a href="#" class="btn btn-secondary btn-block"><i class="fas fa-check"></i> Dokumen Lengkap</a>
+                                <?= $form->field($model, 'kode_permohonan')->textInput(['maxlength' => true, 'disabled' => true]) ?>
+                                <?= $form->field($model, 'batas_waktu')->textInput([
+                                        'readonly' => true,
+                                        'value' => $model->getBatasWaktu(),
+                                    ]) ?>
+                                <p><b>Jawab Langsung</b></p>
+                                <?= Html::a('<i class="fas fa-hand-point-right"></i> Lanjutkan jawaban permohonan', 
+                                ['jawaban', 'uuid' => $model->uuid], 
+                                ['class' => 'btn btn-primary btn-block']) ?>
+
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <?php
+                    $this->registerJs("
+                        function updateChecklistButtons() {
+                            let formulir = $('input[name=\"checklist_formulir\"]:checked').val();
+                            let ktp = $('input[name=\"checklist_ktp\"]:checked').val();
+
+                            if (formulir === 'Y' && ktp === 'Y') {
+                                $('#btn-lanjut').show();
+                                $('#btn-ajukan').hide();
+                                $('#btn-catatan').hide();
+                            } else {
+                                $('#btn-lanjut').hide();
+                                $('#btn-ajukan').show();
+                                $('#btn-catatan').show();
+                            }
+                        }
+
+                        $('.checklist-radio').on('change', updateChecklistButtons);
+                        updateChecklistButtons();
+                    ");
+                    ?>
+                <?php endif; ?>
+
                 </div>
+            </div>
+
             <div class="card-footer">
                 <div class="form-group">
                     <?= Html::submitButton('<i class="fas fa-save"></i> ' . Yii::t('app', 'Save'), ['class' => 'btn btn-success']) ?>
                     <?= Html::a('<i class="fas fa-arrow-left"></i> Kembali', ['index'], ['class' => 'btn btn-secondary float-right ml-2']) ?>
                 </div>
             </div>
-        </div>
-   
-    <?php ActiveForm::end(); ?>
 
+            <?php ActiveForm::end(); ?>
+    </div>
 </div>
 <?php
 $this->registerJs(<<<JS

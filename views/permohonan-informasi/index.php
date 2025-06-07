@@ -112,14 +112,19 @@ $this->params['breadcrumbs'][] = $this->title;
                 'format' => 'raw',
                 'value' => function ($model) {
                     $status = $model->status_verifikasi;
-                    return match ($status) {
-                        'Diverifikasi' => '<span class="badge badge-success">Diverifikasi</span>',
-                        'Ditolak' => '<span class="badge badge-danger">Ditolak</span>',
-                        'Menunggu' => '<span class="badge badge-warning">Dalam proses</span>',
-                        default => $status,
-                    };
-                }
+                    switch ($status) {
+                        case 'Diverifikasi':
+                            return '<span class="badge badge-success">Diverifikasi</span>';
+                        case 'Ditolak':
+                            return '<span class="badge badge-danger">Ditolak</span>';
+                        case 'Menunggu':
+                            return '<span class="badge badge-warning">Dalam proses</span>';
+                        default:
+                            return $status;
+                    }
+                },
             ],
+
             [
                 'class' => ActionColumn::class,
                 'dropdown' => true,
@@ -129,14 +134,14 @@ $this->params['breadcrumbs'][] = $this->title;
                 'buttons' => [
                     'view' => function ($url, $model, $key) {
                         return Html::a('<i class="fas fa-eye"></i> Detail',  Url::to(['view', 'uuid' => $model->uuid]), [
-                            'class' => 'dropdown-item openModal',
+                            'class' => 'dropdown-item ',
                             // 'value' => Url::to(['view', 'uuid' => $model->uuid]),
                             'data-title' => 'Detail data '.$this->title
                         ]);
                     },
                     'update' => function ($url, $model, $key) {
                         return Html::a('<i class="fas fa-edit"></i> Ubah', Url::to(['update', 'uuid' => $model->uuid]), [
-                            'class' => 'dropdown-item openModal',
+                            'class' => 'dropdown-item ',
                             // 'value' => Url::to(['update', 'uuid' => $model->uuid]),
                             'data-title' => 'Ubah data '.$this->title
                         ]);
