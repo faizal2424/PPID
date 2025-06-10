@@ -15,6 +15,7 @@ use kartik\select2\Select2;
 
 $this->title = 'Dokumen Informasi Publik';
 $this->params['breadcrumbs'][] = $this->title;
+
 ?>
 <div class="dokumen-informasi-publik-index">
 <?php Pjax::begin(

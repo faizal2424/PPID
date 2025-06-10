@@ -1,104 +1,45 @@
 <?php
-
 namespace app\models;
-
-class User extends \yii\base\BaseObject implements \yii\web\IdentityInterface
+use app\models\Opd;   
+use app\models\Profile;   
+use Da\User\Model\User as BaseUser;
+use Yii;
+class User extends BaseUser
 {
-    public $id;
-    public $username;
-    public $password;
-    public $authKey;
-    public $accessToken;
-
-    private static $users = [
-        '100' => [
-            'id' => '100',
-            'username' => 'admin',
-            'password' => 'admin',
-            'authKey' => 'test100key',
-            'accessToken' => '100-token',
-        ],
-        '101' => [
-            'id' => '101',
-            'username' => 'demo',
-            'password' => 'demo',
-            'authKey' => 'test101key',
-            'accessToken' => '101-token',
-        ],
-    ];
-
-
-    /**
-     * {@inheritdoc}
+   /**
+     * Mendapatkan nama OPD dari profil user.
+     * @return string|null
      */
-    public static function findIdentity($id)
+    public function getOpdName(): ?string
     {
-        return isset(self::$users[$id]) ? new static(self::$users[$id]) : null;
+        return $this->profile && $this->profile->opd
+            ? $this->profile->opd->nama_opd
+            : null;
+    }
+
+    // getOpdId 
+    public function getOpdId(): ?int
+    {
+        return $this->profile->opd_id ?? null;
     }
 
     /**
-     * {@inheritdoc}
+     * Mendapatkan nama role pertama dari user.
+     * @return string|null
      */
-    public static function findIdentityByAccessToken($token, $type = null)
+    public function getRoleName(): ?string
     {
-        foreach (self::$users as $user) {
-            if ($user['accessToken'] === $token) {
-                return new static($user);
-            }
-        }
-
-        return null;
+        $roles = Yii::$app->authManager->getRolesByUser($this->id);
+        return $roles ? key($roles) : null;
     }
 
     /**
-     * Finds user by username
-     *
-     * @param string $username
-     * @return static|null
+     * Mengecek apakah user memiliki role tertentu.
+     * @param string $roleName
+     * @return bool
      */
-    public static function findByUsername($username)
-    {
-        foreach (self::$users as $user) {
-            if (strcasecmp($user['username'], $username) === 0) {
-                return new static($user);
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getId()
-    {
-        return $this->id;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getAuthKey()
-    {
-        return $this->authKey;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function validateAuthKey($authKey)
-    {
-        return $this->authKey === $authKey;
-    }
-
-    /**
-     * Validates password
-     *
-     * @param string $password password to validate
-     * @return bool if password provided is valid for current user
-     */
-    public function validatePassword($password)
-    {
-        return $this->password === $password;
-    }
+    // public function hasRole(string $roleName): bool
+    // {
+    //     return Yii::$app->authManager->getAssignment($roleName, $this->id) !== null;
+    // }
 }

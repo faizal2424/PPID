@@ -5,7 +5,7 @@ namespace app\models\search;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\DokumenInformasiPublik as DokumenInformasiPublikModel;
-
+use yii;
 /**
  * DokumenInformasiPublik represents the model behind the search form of `app\models\DokumenInformasiPublik`.
  */
@@ -42,7 +42,13 @@ class DokumenInformasiPublik extends DokumenInformasiPublikModel
     public function search($params, $formName = null)
     {
         $query = DokumenInformasiPublikModel::find();
+        $roles = Yii::$app->authManager->getRolesByUser(Yii::$app->user->id);
+        $roleNames = array_keys($roles);
 
+        if ($roleNames[0] === 'ppid-dinas') {
+            $user = Yii::$app->user->identity;
+            $query->andWhere(['fk_opd' => $user->getOpdId()]);
+        }
         // add conditions that should always apply here
 
         $dataProvider = new ActiveDataProvider([

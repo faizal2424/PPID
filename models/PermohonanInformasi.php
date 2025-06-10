@@ -7,6 +7,7 @@ use yii\db\Expression;
 use yii\db\Transaction;
 use Ramsey\Uuid\Uuid;
 use app\models\PermohonanTracer;
+use app\models\JawabanPermohonan;
 /**
  * This is the model class for table "permohonan_informasi".
  *
@@ -223,6 +224,12 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
     {
         return $this->hasMany(PermohonanTracer::class, ['permohonan_id' => 'id'])->orderBy(['changed_at' => SORT_DESC]);
     }
+
+   public function getJawaban()
+    {
+        return JawabanPermohonan::findOne(['permohonan_id' => $this->id]);
+    }
+
 
     public function addTracer($status, $catatan, $userId)
     {
@@ -490,6 +497,22 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
         // return Yii::$app->formatter->asDate($createdAt + (10 * 24 * 60 * 60), 'php:Y-m-d');
         return Yii::$app->formatter->asDate($createdAt + (10 * 86400), 'php:d F Y'); //indonesia style
 
+    }
+
+    public function getKtpMimeTypeForPreview()
+    {
+        if (!$this->ktp_pribadi) {
+            return 'object'; // fallback
+        }
+
+        $data = $this->ktp_pribadi;
+        if (strncmp($data, '%PDF', 4) === 0) {
+            return 'pdf';
+        } elseif (substr($data, 0, 4) === "\x89PNG" || substr($data, 0, 2) === "\xFF\xD8") {
+            return 'image';
+        }
+
+        return 'object'; // fallback jika bukan pdf/gambar
     }
 
 }

@@ -173,12 +173,23 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
             foreach ($files as $file) {
                 $configs[] = [
                     'caption' => $file,
-                    'url' => Url::to(['/permohonan-informasi/delete-lampiran', 'id' => $this->id, 'file' => $file]),
+                    'url'     => Url::to(['/permohonan-informasi/delete-lampiran', 'id' => $this->id]),
                     'key' => $file,
+                    'type' => 'pdf',
                 ];
             }
         }
         return $configs;
     }
+
+    public function getDecodedLampiran(): array
+    {
+        if (empty($this->lampiran)) {
+            return [];
+        }
+
+        return is_string($this->lampiran) ? json_decode($this->lampiran, true) : $this->lampiran;
+    }
+
 
 }

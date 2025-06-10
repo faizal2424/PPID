@@ -37,6 +37,7 @@ $config = [
             ],
             'classMap' => [
                 'Profile' => 'app\models\Profile',
+                'User' => app\models\User::class,
                 'LoginForm' => app\models\form\LoginFormCustom::class,
             ],
             // ...other configs from here: [Configuration Options](installation/configuration-options.md), e.g.

@@ -71,24 +71,25 @@ use kartik\file\FileInput;
 
                         <div id="field-ktp-pribadi">
                             <?= $form->field($model, 'ktp_pribadi')->widget(FileInput::class, [
-                                'options' => ['accept' => '.pdf,image/*', 'id' => 'ktp-input'],
+                                'options' => ['accept' => '.pdf,image/*'],
                                 'pluginOptions' => [
                                     'allowedFileExtensions' => ['pdf', 'jpg', 'jpeg', 'png'],
                                     'maxFileSize' => 2048,
                                     'showUpload' => false,
                                     'showPreview' => true,
-                                    'initialPreviewAsData' => true,
-                                    'initialCaption' => $model->isNewRecord ? '' : 'File sudah ada (unggah baru untuk mengganti)',
+                                    'initialPreviewAsData' => true, // HARUS TRUE karena preview berasal dari URL yang berisi data file
                                     'initialPreview' => !$model->isNewRecord && $model->ktp_pribadi ? [
-                                        \yii\helpers\Url::to(['preview-ktp', 'uuid' => $model->uuid])
+                                        Url::to(['preview-ktp', 'uuid' => $model->uuid])
                                     ] : [],
                                     'initialPreviewConfig' => !$model->isNewRecord && $model->ktp_pribadi ? [[
                                         'caption' => 'KTP Pengguna',
                                         'key' => $model->uuid,
-                                        'downloadUrl' => \yii\helpers\Url::to(['preview-ktp', 'uuid' => $model->uuid]),
+                                        'type' => $model->getKtpMimeTypeForPreview(), // kita buat method ini
+                                        'downloadUrl' => Url::to(['preview-ktp', 'uuid' => $model->uuid]),
                                     ]] : [],
                                 ],
                             ]) ?>
+
                         </div>
 
                         <?= $form->field($model, 'alamat')->textarea(['rows' => 2]) ?>

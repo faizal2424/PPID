@@ -133,12 +133,22 @@ $this->params['breadcrumbs'][] = $this->title;
                 'template' => '{view} {update} {delete}',
                 'buttons' => [
                     'view' => function ($url, $model, $key) {
-                        return Html::a('<i class="fas fa-eye"></i> Detail',  Url::to(['view', 'uuid' => $model->uuid]), [
-                            'class' => 'dropdown-item ',
-                            // 'value' => Url::to(['view', 'uuid' => $model->uuid]),
-                            'data-title' => 'Detail data '.$this->title
-                        ]);
+                        $jawaban = $model->jawaban;
+
+                        $route = $jawaban 
+                            ? ['jawaban', 'uuid' => $model->uuid]
+                            : ['view', 'uuid' => $model->uuid];
+
+                        return Html::a(
+                            '<i class="fas fa-eye"></i> Detail',
+                            Url::to($route),
+                            [
+                                'class' => 'dropdown-item',
+                                'data-title' => 'Detail data ' . $this->title,
+                            ]
+                        );
                     },
+
                     'update' => function ($url, $model, $key) {
                         return Html::a('<i class="fas fa-edit"></i> Ubah', Url::to(['update', 'uuid' => $model->uuid]), [
                             'class' => 'dropdown-item ',

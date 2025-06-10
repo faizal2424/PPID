@@ -47,6 +47,11 @@ $this->title = 'Verifikasi Permohonan Informasi';
                 'overwriteInitial' => false,
                 'showUpload' => false,
                 'allowedFileExtensions' => ['pdf'],
+                'fileActionSettings' => [
+                    'showDownload' => true,
+                    'showRemove' => true,
+                    'showZoom' => true,
+                ],
             ]
         ]) ?>
 

@@ -25,11 +25,11 @@ class PermohonanInformasiController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index', 'view', 'create', 'update', 'delete','preview-ktp','jawaban'],
+                'only' => ['index', 'view', 'create', 'update', 'delete','preview-ktp','jawaban','delete-lampiran'],
                 'rules' => [
                     // Akses umum (selain delete): hanya yang punya permission 'manajemen-dok-ip'
                     [
-                        'actions' => ['index', 'view', 'create', 'update','preview-ktp','jawaban'],
+                        'actions' => ['index', 'view', 'create', 'update','preview-ktp','jawaban','delete-lampiran'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -48,49 +48,107 @@ class PermohonanInformasiController extends Controller
                 'class' => \yii\filters\VerbFilter::class,
                 'actions' => [
                     'delete' => ['POST'],
+                     'delete-lampiran' => ['POST', 'DELETE'],
                 ],
             ],
         ];
     }
 
-    public function actionJawaban($uuid)
+   public function actionJawaban($uuid)
     {
-        $permohonan = $this->findModel($uuid);
-        if (!$permohonan) {
-            throw new NotFoundHttpException('Data permohonan tidak ditemukan.');
-        }
+    $permohonan = $this->findModel($uuid);
+    if (!$permohonan) {
+        throw new NotFoundHttpException('Data permohonan tidak ditemukan.');
+    }
 
-        $model = JawabanPermohonan::findOne(['permohonan_id' => $permohonan->id]);
-        if ($model === null) {
-            $model = new JawabanPermohonan();
-            $model->permohonan_id = $permohonan->id;
-        }
+    $model = JawabanPermohonan::findOne(['permohonan_id' => $permohonan->id]);
+    if ($model === null) {
+        $model = new JawabanPermohonan();
+        $model->permohonan_id = $permohonan->id;
+    }
 
-        if ($this->request->isPost) {
-            $model->load($this->request->post());
+    // Ambil lampiran lama dari database
+    $existing = [];
+    if (!$model->isNewRecord && !empty($model->lampiran)) {
+        $existing = is_string($model->lampiran) ? json_decode($model->lampiran, true) : $model->lampiran;
+    }
 
-            // Handle multiple file upload
-            $files = UploadedFile::getInstancesByName('JawabanPermohonan[lampiran]');
-            $filenames = [];
-            foreach ($files as $file) {
-                $filename = time() . '_' . $file->baseName . '.' . $file->extension;
-                $path = Yii::getAlias('@webroot/uploads/jawaban/') . $filename;
-                if ($file->saveAs($path)) {
-                    $filenames[] = $filename;
-                }
+    if ($this->request->isPost) {
+        $model->load($this->request->post());
+
+        // Handle multiple file upload
+        $files = UploadedFile::getInstancesByName('JawabanPermohonan[lampiran]');
+        $newFiles = [];
+
+        foreach ($files as $file) {
+            $baseName = str_replace(' ', '_', $file->baseName); // Ganti spasi dengan underscore
+            $filename = time() . '_' . $baseName . '.' . $file->extension;
+            $path = Yii::getAlias('@webroot/uploads/jawaban/') . $filename;
+            if ($file->saveAs($path)) {
+                $newFiles[] = $filename;
             }
-            $model->lampiran = json_encode($filenames);
-
-            if ($model->save(false)) {
-                Yii::$app->session->setFlash('success', 'Jawaban permohonan berhasil dikirim.');
-                return $this->redirect(['index']);
-            }
         }
 
-        return $this->render('_verifikasi', [
-            'model' => $model,
-            'permohonan' => $permohonan,
-        ]);
+        // Gabungkan lama + baru
+        $allFiles = array_merge($existing, $newFiles);
+        $model->lampiran = json_encode($allFiles);
+
+        if ($model->save(false)) {
+            Yii::$app->session->setFlash('success', 'Jawaban permohonan berhasil dikirim.');
+            return $this->redirect(Yii::$app->request->referrer);
+        }
+    }
+
+    return $this->render('_verifikasi', [
+        'model' => $model,
+        'permohonan' => $permohonan,
+    ]);
+    }
+
+
+
+    public function actionDeleteLampiran($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+
+        // ambil nama file dari parameter POST 'key'
+        $file = Yii::$app->request->post('key');
+
+        if (!$file) {
+            return ['error' => 'Parameter file tidak diterima.'];
+        }
+
+        // decode spasi dll. jika perlu
+        $file = urldecode($file);
+
+        $model = JawabanPermohonan::findOne($id);
+        if (!$model || empty($model->lampiran)) {
+            return ['error' => 'Data tidak ditemukan atau lampiran kosong.'];
+        }
+
+        // pastikan $model->lampiran berbentuk array
+        $lampiran = is_string($model->lampiran)
+            ? json_decode($model->lampiran, true)
+            : $model->lampiran;
+
+        $key = array_search($file, $lampiran);
+        if ($key === false) {
+            return ['error' => 'Lampiran tidak ditemukan.'];
+        }
+
+        // hapus dari array & file fisik
+        unset($lampiran[$key]);
+        $lampiran = array_values($lampiran);
+
+        $path = Yii::getAlias('@webroot/uploads/jawaban/') . $file;
+        if (file_exists($path)) {
+            @unlink($path);
+        }
+
+        $model->lampiran = json_encode($lampiran);
+        $model->save(false);
+
+        return ['success' => true];
     }
 
     /**
@@ -260,19 +318,17 @@ class PermohonanInformasiController extends Controller
         throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
     }
 
-    public function actionPreviewKtp($uuid)
+   public function actionPreviewKtp($uuid)
     {
         $model = $this->findModel($uuid);
 
         if ($model && $model->ktp_pribadi) {
-            // Deteksi MIME type secara canggih
             $data = $model->ktp_pribadi;
 
-            // 1. Gunakan finfo untuk deteksi awal
+            // Deteksi MIME dari isi file
             $finfo = new \finfo(FILEINFO_MIME_TYPE);
             $mimeType = $finfo->buffer($data);
-
-            // 2. (Opsional) Periksa magic bytes untuk PDF dan gambar jika perlu
+            // Tambahan manual untuk file PDF/gambar
             if (strncmp($data, '%PDF', 4) === 0) {
                 $mimeType = 'application/pdf';
             } elseif (substr($data, 0, 4) === "\x89PNG") {
@@ -282,10 +338,11 @@ class PermohonanInformasiController extends Controller
             } elseif (substr($data, 0, 2) === "BM") {
                 $mimeType = 'image/bmp';
             }
+            // var_dump($mimeType);die();
 
             Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
             Yii::$app->response->headers->add('Content-Type', $mimeType);
-            Yii::$app->response->headers->add('Content-Disposition', 'inline; filename="preview.' . explode('/', $mimeType)[1] . '"');
+            Yii::$app->response->headers->add('Content-Disposition', 'inline; filename="ktp-preview.' . explode('/', $mimeType)[1] . '"');
 
             return $data;
         }

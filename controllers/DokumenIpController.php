@@ -10,7 +10,7 @@ use yii\filters\AccessControl;
 use yii\web\Response;
 use yii\web\ForbiddenHttpException;
 use yii\web\UploadedFile;
-
+use yii\web\NotFoundHttpException;
 /**
  * DokumenIpController implements the CRUD actions for DokumenInformasiPublik model.
  */
