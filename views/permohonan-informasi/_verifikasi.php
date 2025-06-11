@@ -4,6 +4,7 @@ use yii\widgets\ActiveForm;
 use dosamigos\ckeditor\CKEditor;
 use kartik\file\FileInput;
 use yii\helpers\Url;
+use app\components\PpidHelper;
 
 $this->title = 'Verifikasi Permohonan Informasi';
 $isNotPpidDinas = !Yii::$app->user->can('ppid-dinas');
@@ -16,11 +17,14 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
 ?>
 
 <div class="card">
-    <div class="card-header <?= ($model->status == 'Disetujui') ? 'bg-success' : 'bg-danger' ?> text-white">
-        <h4 class="mb-0">Form Verifikasi Permohonan Informasi ( <?= $model->status ?? '-'?> )</h4>
+    <div class="card-header <?= (($model->status == 'Disetujui') && ($model->permohonan->status_verifikasi == 'Disetujui')) ? 'bg-success' : 'bg-danger' ?> text-white">
+        <h4 class="mb-0">Form Verifikasi Permohonan Informasi ( <?= $model->permohonan->status_verifikasi ?? '-'?> )</h4>
     </div>
 
     <div class="card-body">
+        
+        <?= Html::a('<i class="fas fa-arrow-left"></i> Kembali', ['index'], ['class' => 'btn btn-secondary mb-2']) ?>
+
         <?php if ($isNotPpidDinas) { ?>
         <table class="table table-bordered table-condensed">
             <tr>
@@ -72,7 +76,6 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
 
         </table>
         <?php } ?>
-        
         <?php $form = ActiveForm::begin([
             'options' => ['enctype' => 'multipart/form-data']
         ]); ?>
@@ -94,6 +97,12 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
             'prompt' => 'Pilih Hasil',
             'disabled' => $isNotPpidDinas,
         ]) ?>
+
+        <?php 
+        if ($model->isNewRecord && empty($model->draft_jawaban)) {
+            $model->draft_jawaban = PpidHelper::getDraftTemplate($model);
+        }
+        ?>
 
         <?= $form->field($model, 'draft_jawaban')->widget(CKEditor::class, [
             'options' => ['rows' => 6],

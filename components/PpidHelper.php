@@ -26,5 +26,29 @@ class PpidHelper
         return Yii::$app->user->can('ppid-staff');
     }
 
+    public static function getDraftTemplate($model)
+    {
+        $template = <<<HTML
+    Sehubungan dengan permohonan informasi publik yang diajukan secara <strong>online</strong> melalui portal resmi Pejabat Pengelola Informasi dan Dokumentasi (PPID) Kabupaten Semarang dengan kode permohonan <strong>{kode}</strong> pada tanggal <strong>{tanggal}</strong>, kami sampaikan hal sebagai berikut: <br><br>
+
+    Berdasarkan informasi yang disampaikan oleh <strong>{opd}</strong>, permintaan informasi yang Saudara/i ajukan <strong>dapat dipenuhi</strong> dan informasi tersebut telah terlampir bersama email ini .<br>
+
+    Apabila terdapat pertanyaan lebih lanjut, Saudara/i dapat menghubungi kami melalui kontak resmi PPID Kabupaten Semarang atau mengunjungi langsung kantor layanan informasi.
+
+    Demikian disampaikan. Atas perhatian dan kerjasamanya, kami ucapkan terima kasih.
+    <br><br>
+    Hormat kami,<br>
+    <strong>Pejabat Pengelola Informasi dan Dokumentasi (PPID)</strong><br>
+    Pemerintah Kabupaten Semarang
+    HTML;
+
+        return strtr($template, [
+            '{kode}' => $model->permohonan->kode_permohonan,
+            '{tanggal}' => Yii::$app->formatter->asDate($model->permohonan->tanggal_permohonan, 'long'),
+            '{opd}' => $model->permohonan->opd->nama_opd ?? 'OPD terkait',
+        ]);
+    }
+
+
     // Tambahkan helper lainnya sesuai kebutuhan
 }

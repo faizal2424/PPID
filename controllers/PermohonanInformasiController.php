@@ -1,6 +1,7 @@
 <?php
 
 namespace app\controllers;
+
 use Yii;
 use app\models\PermohonanInformasi;
 use app\models\search\PermohonanInformasi as PermohonanInformasiSearch;
@@ -11,6 +12,7 @@ use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\UploadedFile;
 use app\models\JawabanPermohonan;
+use app\components\PpidHelper;
 
 /**
  * PermohonanInformasiController implements the CRUD actions for PermohonanInformasi model.
@@ -103,17 +105,19 @@ class PermohonanInformasiController extends Controller
         }
 
         if ($model->save(false)) {
-            $statusJawaban = $post['JawabanPermohonan']['status'];
-                // jika revisi 
-            if(isset($statusJawaban) && $statusJawaban == 'Revisi') {
-                $permohonan->addTracer('Diproses', 'Menunggu Revisi dari PIC PPID Dinas',  Yii::$app->user->id);
-                $model->addHistory($model->draft_jawaban, $model->revisi_jawaban, $model->catatan, Yii::$app->user->id);
-            } else {
-                $permohonan->status_verifikasi = $statusJawaban;
-                $permohonan->verified_at = date('Y-m-d H:i:s');
-                $permohonan->verified_by = Yii::$app->user->id;
-                if($permohonan->save(false)){
-                    $permohonan->addTracer($statusJawaban, 'Draf jawaban disetujui oleh PPID Utama',  Yii::$app->user->id);
+            if(isset($post['JawabanPermohonan']['status'])){
+                $statusJawaban = $post['JawabanPermohonan']['status'];
+                    // jika revisi 
+                if(isset($statusJawaban) && $statusJawaban == 'Revisi') {
+                    $permohonan->addTracer('Diproses', 'Menunggu Revisi dari PIC PPID Dinas',  Yii::$app->user->id);
+                    $model->addHistory($model->draft_jawaban, $model->revisi_jawaban, $model->catatan, Yii::$app->user->id);
+                } else {
+                    $permohonan->status_verifikasi = $statusJawaban;
+                    $permohonan->verified_at = date('Y-m-d H:i:s');
+                    $permohonan->verified_by = Yii::$app->user->id;
+                    if($permohonan->save(false)){
+                        $permohonan->addTracer($statusJawaban, 'Draf jawaban disetujui oleh PPID Utama',  Yii::$app->user->id);
+                    }
                 }
             }
             Yii::$app->session->setFlash('success', 'Jawaban permohonan berhasil dikirim.');
@@ -269,6 +273,8 @@ class PermohonanInformasiController extends Controller
         }
 
         if ($this->request->isPost) {
+            $post = Yii::$app->request->post();
+
             $oldKtp = $model->ktp_pribadi; // simpan KTP sebelumnya
             $model->load($this->request->post());
 
@@ -280,16 +286,26 @@ class PermohonanInformasiController extends Controller
                 // Jika tidak upload ulang, pakai yang lama
                 $model->ktp_pribadi = $oldKtp;
             }
+            if(PpidHelper::isPpidDinas() || PpidHelper::isPpidStaff()){
+                $model->checklist_formulir = Yii::$app->request->post('checklist_formulir');
+                $model->checklist_ktp = Yii::$app->request->post('checklist_ktp');
+                $model->catatan_pemohon = Yii::$app->request->post('catatan_pemohon');
+            }
+            
 
-            $model->checklist_formulir = Yii::$app->request->post('checklist_formulir');
-            $model->checklist_ktp = Yii::$app->request->post('checklist_ktp');
-            $model->catatan_pemohon = Yii::$app->request->post('catatan_pemohon');
-    
              if(Yii::$app->request->post('dokumen-lengkap') == 1) {
                 $model->addTracer('Diproses', 'Verifikasi kelengkapan dokumen oleh Petugas', Yii::$app->user->id);
              }
             if(Yii::$app->request->post('perbaikan-dokumen') == 1) {
                 $model->addTracer('Menunggu', 'Menunggu proses perbaikan kelengkapan dokumen oleh pemohon. '. $model->catatan_pemohon, Yii::$app->user->id);
+            }
+
+            if (isset($post['status_verifikasi']) && $post['status_verifikasi'] === 'Disetujui') {
+                $model->verified_at = date('Y-m-d H:i:s');
+                $model->verified_by = Yii::$app->user->id;
+            } else {
+                $model->verified_at = NULL;
+                $model->verified_by = NULL;
             }
 
             if ($model->save(false)) {

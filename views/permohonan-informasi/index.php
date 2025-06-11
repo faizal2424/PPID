@@ -64,10 +64,13 @@ $this->params['breadcrumbs'][] = $this->title;
         'panel' => [
             'type' => 'danger',
             'heading' => '<i class="fas fa-building"></i> '.$this->title,
-            'before' => Html::a('<i class="fas fa-plus"></i> Input Permohonan ', Url::to(['create']), [
-                'class' => 'btn btn-success', //tidak menggunakan modal
-                'data-title' => 'Input '.$this->title,
-            ]),
+            'before' => (PpidHelper::isPpidDinas() || PpidHelper::isPpidStaff()) 
+                    ? Html::a('<i class="fas fa-plus"></i> Input Permohonan ', Url::to(['create']), [
+                        'class' => 'btn btn-success',
+                        'data-title' => 'Input ' . $this->title,
+                    ])
+                    : '',
+
             'after' => false,
         ],
         'columns' => [
@@ -135,24 +138,32 @@ $this->params['breadcrumbs'][] = $this->title;
                 'label' => 'Kelengkapan Dokumen',
                 'format' => 'raw',
                 'value' => function ($model) {
-                    $formulir = $model->checklist_formulir === 'Y';
-                    $ktp = $model->checklist_ktp === 'Y';
+                    $formulir = $model->checklist_formulir;
+                    $ktp = $model->checklist_ktp;
 
-                    if ($formulir && $ktp) {
+                    // Cek jika dua-duanya lengkap
+                    if ($formulir === 'Y' && $ktp === 'Y') {
                         return '<span class="badge bg-success">Lengkap</span>';
                     }
 
-                    $status = [];
-                    if (!$formulir) {
-                        $status[] = 'Formulir tidak lengkap';
-                    }
-                    if (!$ktp) {
-                        $status[] = 'KTP tidak lengkap';
+                    // Cek jika dua-duanya belum diperiksa (NULL atau kosong)
+                    if (empty($formulir) && empty($ktp)) {
+                        return '<span class="badge bg-secondary">Belum diperiksa</span>';
                     }
 
-                    return '<span class="badge bg-danger">' . implode(' & ', $status) . '</span>';
+                    // Salah satu atau keduanya tidak lengkap
+                    $status = [];
+                    if ($formulir !== 'Y') {
+                        $status[] = '<span class="badge bg-danger">Formulir tidak lengkap</span>';
+                    }
+                    if ($ktp !== 'Y') {
+                        $status[] = '<span class="badge bg-danger">KTP tidak lengkap</span>';
+                    }
+
+                    return implode('<br>', $status);
                 },
             ],
+
             [
                 'attribute' => 'status_verifikasi',
                 'format' => 'raw',

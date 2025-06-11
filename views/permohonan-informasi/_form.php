@@ -13,6 +13,7 @@ use app\components\PpidHelper;
 /** @var app\models\PermohonanInformasi $model */
 /** @var yii\widgets\ActiveForm $form */
 $isJawabanSet = !empty($model->jawaban);
+$isLengkap = ($model->checklist_formulir === 'Y') && ($model->checklist_ktp === 'Y');
 
 $isNotPpidDinas = !Yii::$app->user->can('ppid-dinas');
 $isPpidDinas = Yii::$app->user->can('ppid-dinas');
@@ -209,10 +210,17 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                                         </div>";
                             }
                         ]) ?>
-        
+                       <?php if (PpidHelper::isPpidUtama()): ?>
+                        <?= $form->field($model, 'status_verifikasi')->dropDownList(
+                            \app\models\PermohonanInformasi::optsStatusVerifikasi(), // memanggil static method ops() dari model
+                            ['prompt' => '- Pilih Status Verifikasi -']
+                        ) ?>
+                    <?php endif; ?>
+
                     </div>
-                    <?php if (!$model->isNewRecord): ?>
+                    
                     <div class="col-md-4">
+                        <?php if ((!$model->isNewRecord) && (PpidHelper::isPpidDinas() OR PpidHelper::isPpidStaff())){ ?>
                         <h5><b>Checklist Kelengkapan Dokumen</b></h5>
 
                         <table class="table table-bordered">
@@ -228,12 +236,12 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                                     <td>Formulir Permohonan</td>
                                     <td class="text-center">
                                         <?= Html::radio('checklist_formulir', $model->checklist_formulir === 'Y', [
-                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'formulir','disabled' => $isJawabanSet,
+                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'formulir',
                                         ]) ?>
                                     </td>
                                     <td class="text-center">
                                         <?= Html::radio('checklist_formulir', $model->checklist_formulir === 'N', [
-                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'formulir','disabled' => $isJawabanSet,
+                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'formulir',
                                         ]) ?>
                                     </td>
                                 </tr>
@@ -241,12 +249,12 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                                     <td>Fotokopi KTP / Identitas Pribadi</td>
                                     <td class="text-center">
                                         <?= Html::radio('checklist_ktp', $model->checklist_ktp === 'Y', [
-                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'ktp','disabled' => $isJawabanSet,
+                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'ktp',
                                         ]) ?>
                                     </td>
                                     <td class="text-center">
                                         <?= Html::radio('checklist_ktp', $model->checklist_ktp === 'N', [
-                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'ktp','disabled' => $isJawabanSet,
+                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'ktp',
                                         ]) ?>
                                     </td>
                                 </tr>
@@ -254,7 +262,7 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                         </table>
 
                         <div class="form-group">
-                            <?= Html::textarea('catatan_pemohon', '', [
+                            <?= Html::textarea('catatan_pemohon',   $model->catatan_pemohon, [
                                 'class' => 'form-control', 'rows' => 4, 'id' => 'btn-catatan', 'placeholder' => 'Masukan Catatan Untuk Pemohon'
                             ]) ?>
                         </div>
@@ -263,29 +271,34 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                             <?= Html::submitButton('Ajukan Perbaikan Ke Pemohon', [
                                 'class' => 'btn btn-primary', 'id' => 'btn-ajukan', 'name' => 'perbaikan-dokumen','value' => 1,'style' => 'display:none'
                             ]) ?>
-                            <?php if($model->checklist_formulir === 'N' OR $model->checklist_ktp === 'N') : ?>
-                            <?= Html::submitButton('<i class="fas fa-check"></i> Dokumen Lengkap', [
-                                'class' => 'btn btn-success', 'id' => 'btn-lanjut', 'name' => 'dokumen-lengkap', 'value' => 1, 'style' => 'display:none'
-                            ]) ?>
-                            <?php else: ?>
-                                <a href="#" class="btn btn-secondary btn-block"><i class="fas fa-check"></i> Dokumen Lengkap</a>
-                                <?= $form->field($model, 'kode_permohonan')->textInput(['maxlength' => true, 'disabled' => true]) ?>
-                                <?= $form->field($model, 'batas_waktu')->textInput([
-                                        'readonly' => true,
-                                        'value' => $model->getBatasWaktu(),
-                                    ]) ?>
-                                <?php if (PpidHelper::isNotPpidDinas()) { ?>
-                                    <p><strong>PIC PPID Dinas</strong></p>
-                                    <div class="alert alert-info p-2 mb-0"><?= nl2br(Html::encode($model->createdBy->profile->name)) ?></div>
-                                <?php } ?>
-                                <?php if (PpidHelper::isPpidDinas()) { ?>
-                                <p><b>Jawab Langsung</b></p>
-                                <?= Html::a('<i class="fas fa-hand-point-right"></i> Lanjutkan jawaban permohonan', 
-                                ['jawaban', 'uuid' => $model->uuid], 
-                                ['class' => 'btn btn-primary btn-block']) ?>
-                                <?php } ?>
+                          <?php
 
-                            <?php endif; ?>
+                            if ($isLengkap){ ?>
+                                <!-- Blok sukses: kamu bisa tampilkan alert atau icon sukses -->
+                                 <div id="btn-lanjut">
+                                    <div class="alert alert-success " >
+                                        <i class="fas fa-check-circle"></i> Dokumen lengkap
+                                    </div>
+                                    <?= $form->field($model, 'kode_permohonan')->textInput(['maxlength' => true, 'disabled' => true]) ?>
+                                    <?= $form->field($model, 'batas_waktu')->textInput([
+                                            'readonly' => true,
+                                            'value' => $model->getBatasWaktu(),
+                                        ]) ?>
+                                    <p><b>Jawab Langsung</b></p>
+                                    <?= Html::a('<i class="fas fa-hand-point-right"></i> Lanjutkan jawaban permohonan', 
+                                    ['jawaban', 'uuid' => $model->uuid], 
+                                    ['class' => 'btn btn-primary btn-block']) ?>
+                                 </div>
+                            <?php } else { ?>
+
+                            <?= Html::submitButton('<i class="fas fa-check"></i> Dokumen Lengkap', [
+                                'class' => 'btn btn-success',
+                                'id' => 'btn-lanjut',
+                                'name' => 'dokumen-lengkap',
+                                'value' => 1,
+                                'style' => $isLengkap ? 'display:none' : '',
+                            ]) ?>
+                            <?php } ?>
                         </div>
                     </div>
 
@@ -310,7 +323,33 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                         updateChecklistButtons();
                     ");
                     ?>
-                <?php endif; ?>
+                <?php } else {   ?>
+                    <?php if($model->status_verifikasi === 'Disetujui') { ?>
+                        <div class="alert alert-secondary d-flex align-items-center" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <div>Permohonan Informasi Sudah selesai !</div>
+                            </div>
+                        <?php } else { ?>
+                            <?php if ($isLengkap){ ?>
+                            <div class="alert alert-success " >
+                                <i class="fas fa-check-circle"></i> Dokumen lengkap
+                            </div> 
+                            <?php } ?>
+                    <?php } ?>
+                    <!-- jika jawaban sudah ada -->
+                        <?php if(!empty($model->jawaban) ) { ?>
+                                <?= Html::a('<i class="fas fa-hand-point-right"></i> Lihat jawaban permohonan', 
+                                ['jawaban', 'uuid' => $model->uuid], 
+                                ['class' => 'btn btn-primary btn-block']) ?>
+                                
+                        <?php } else { ?>
+                        <div class="alert alert-warning d-flex align-items-center" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <div>PIC PPID Dinas belum memberikan jawaban!</div>
+                        </div>
+
+                        <?php } ?>
+                <?php } ?>
 
                 </div>
             </div>

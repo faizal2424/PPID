@@ -33,7 +33,7 @@ class DipOpdController extends Controller
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            return Yii::$app->user->can('manajemen-dip');
+                            return Yii::$app->user->can('manajemen-dip') || Yii::$app->user->can('ppid-dinas');
                         },
                     ],
                     // Akses delete: hanya superadmin dan ppid-utama

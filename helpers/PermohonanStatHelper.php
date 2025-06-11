@@ -13,7 +13,9 @@ class PermohonanStatHelper
      */
     public static function total()
     {
-        return PermohonanInformasi::find()->count();
+        return PermohonanInformasi::find()
+            ->andWhere(['status_verifikasi' => ['Menunggu', 'Diproses']])
+            ->count();
     }
 
     /**

@@ -58,7 +58,7 @@ use app\models\search\KeberatanInformasi;
                         'icon' => 'fas fa-building', // menggambarkan instansi atau lembaga
                         'url' => ['/daftar-informasi-publik-instansi'],
                         'active' => Yii::$app->controller->id == 'dip-instansi',
-                        'visible' => Yii::$app->user->can("layanan-ppid"),
+                        'visible' => !Yii::$app->user->can("ppid-dinas"),
                     ],
                     [
                         'label' => 'DIP OPD',
@@ -79,13 +79,13 @@ use app\models\search\KeberatanInformasi;
                         'icon' => 'fas fa-folder', // ikon untuk dokumen terbuka
                         'url' => ['/informasi-publik'],
                         'active' => Yii::$app->controller->id == 'informasi-publik',
-                        'visible' => Yii::$app->user->can("layanan-ppid") || Yii::$app->user->can('layanan-ppid-dinas'),
+                        'visible' => Yii::$app->user->can("layanan-ppid"),
                     ],
                     [
                         'label' => 'Permohonan',
                         'icon' => 'fas fa-file-alt', // ikon file dokumen permohonan
                         'url' => ['/permohonan-informasi'],
-                        'badge' => '<span class="right badge badge-warning">' . PermohonanStatHelper::totalByStatus('menunggu') . '</span>',
+                        'badge' => '<span class="right badge badge-warning">' . PermohonanStatHelper::total() . '</span>',
                         'visible' => Yii::$app->user->can("layanan-ppid") || Yii::$app->user->can('layanan-ppid-dinas'),
                     ],
                     [
@@ -98,7 +98,9 @@ use app\models\search\KeberatanInformasi;
 
                     [
                         'label' => 'Webpages',
-                        'header' => true
+                        'header' => true,
+                        'visible' => Yii::$app->user->can("layanan-ppid") ,
+
                     ],
                     [
                         'label' => 'Kategori Berita',
@@ -132,14 +134,14 @@ use app\models\search\KeberatanInformasi;
                    [
                         'label' => 'Laporan', 
                         'header' => true,
-                        'visible' => Yii::$app->user->can("laporan-ppid") || Yii::$app->user->can('laporan-ppid-dinas'),
+                        'visible' => Yii::$app->user->can("laporan-ppid"),
                     ],
                     [
                         'label' => 'Rekapitulasi PPID', 
                         'icon' => 'fas fa-chart-bar', // laporan rekap
                          'url' => ['/laporan-ppid'],
                         'active' => Yii::$app->controller->id == 'laporan-ppid',
-                        'visible' => Yii::$app->user->can("laporan-ppid") || Yii::$app->user->can('laporan-ppid-dinas'),
+                        'visible' => Yii::$app->user->can("laporan-ppid"),
                     ],
                     [
                         'label' => 'Rekapitulasi Petugas', 
@@ -157,7 +159,7 @@ use app\models\search\KeberatanInformasi;
                         'options' => [
                             'onclick' => 'Swal.fire("Info", "Masih dalam pengembangan !", "info")'
                         ],
-                        'visible' => Yii::$app->user->can("laporan-ppid") || Yii::$app->user->can('laporan-ppid-dinas'),
+                        'visible' => Yii::$app->user->can("laporan-ppid"),
                     ],
                     [
                         'label' => 'Pengaturan',
