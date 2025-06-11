@@ -86,6 +86,23 @@ class PpidHelper
         ]);
     }
 
+    public static function getStatusBadgeClass($status)
+    {
+        switch ($status) {
+            case 'Ditolak':
+                return 'bg-danger';
+            case 'Diproses':
+                return 'bg-primary';
+            case 'Disetujui':
+                return 'bg-success';
+            case 'Menunggu':
+                return 'bg-warning text-dark';
+            default:
+                return 'bg-secondary';
+        }
+    }
+
+
 
 
     // Tambahkan helper lainnya sesuai kebutuhan

@@ -91,6 +91,7 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             ['telepon', 'match', 'pattern' => '/^\d+$/', 'message' => 'Hanya boleh angka.'],
             ['nik', 'match', 'pattern' => '/^\d+$/', 'message' => 'Hanya boleh angka.'],
 
+            [['ktp_pribadi','akta_notaris','surat_kuasa'], 'required', 'on' => self::SCENARIO_CREATE],
 
             [['akta_notaris','surat_kuasa','ktp_pribadi'], 'file', 
                 'skipOnEmpty' => true, 
@@ -101,9 +102,8 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             ],
 
             // Lembaga
-            [['nama_lembaga', 'akta_notaris'], 'required', 'when' => function ($model) {
-                return $model->kategori_permintaan === 'Lembaga / Organisasi' &&
-                    ($model->isNewRecord || empty($model->akta_notaris));
+            [['nama_lembaga'], 'required', 'when' => function ($model) {
+                return $model->kategori_permintaan === 'Lembaga / Organisasi';
             }, 'whenClient' => "function (attribute, value) {
                 return $('#kategori-permintaan').val() === 'Lembaga / Organisasi';
             }"],
@@ -116,15 +116,13 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             }"],
 
             // Kelompok Orang
-            [['nama_kelompok', 'surat_kuasa'], 'required', 'when' => function($model) {
-                return $model->kategori_permintaan === 'Kelompok Orang' &&
-                    ($model->isNewRecord || empty($model->surat_kuasa));
+            [['nama_kelompok'], 'required', 'when' => function($model) {
+                return $model->kategori_permintaan === 'Kelompok Orang';
             }, 'whenClient' => "function (attribute, value) {
                 return $('#kategori-permintaan').val() === 'Kelompok Orang';
             }"],
 
 
-            [['ktp_pribadi'], 'required', 'on' => self::SCENARIO_CREATE],
 
          
             
@@ -235,7 +233,7 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
 
     public function getTracers()
     {
-        return $this->hasMany(PermohonanTracer::class, ['permohonan_id' => 'id'])->orderBy(['changed_at' => SORT_DESC]);
+        return $this->hasMany(PermohonanTracer::class, ['permohonan_id' => 'id'])->orderBy(['change_at' => SORT_DESC]);
     }
 
    public function getJawaban()

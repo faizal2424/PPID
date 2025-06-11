@@ -286,6 +286,11 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                                 <i class="fas fa-exclamation-triangle me-2"></i>
                                 <div>Permohonan Informasi Sudah selesai !</div>
                             </div>
+                        <?php } else if($model->status_verifikasi === 'Ditolak') { ?>
+                        <div class="alert alert-danger d-flex align-items-center" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <div>Permohonan Informasi Ditolak !</div>
+                            </div>
                         <?php } else { ?>
                             <?php if ($isLengkap){ ?>
                             <div class="alert alert-success " >
@@ -323,7 +328,41 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
 
             <?php ActiveForm::end(); ?>
     </div>
+
+   <?php if (!empty($model->tracers)): ?>
+    <div class="card border-primary mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">Tracking Permohonan Informasi</h5>
+        </div>
+        <div class="card-body p-0">
+            <ul class="list-group list-group-flush">
+                <?php foreach ($model->tracers as $tracer): ?>
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-secondary text-dark">
+                                <i class="bi bi-clock"></i> <?= Yii::$app->formatter->asDatetime($tracer->change_at) ?>
+                            </span>
+                            <span class="badge <?= PpidHelper::getStatusBadgeClass($tracer->status) ?>">
+                                <?= Html::encode($tracer->status) ?>
+                            </span>
+                        </div>
+                        <?php if (!empty($tracer->catatan)): ?>
+                            <div class="mt-2 text-muted small">
+                                <?= nl2br(Html::encode($tracer->catatan)) ?>
+                            </div>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    </div>
+<?php endif; ?>
+
+
 </div>
+
+
+
 <?php
 $this->registerJs(<<<JS
 function toggleKategoriForm() {

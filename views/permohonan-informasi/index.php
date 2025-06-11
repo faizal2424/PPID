@@ -177,7 +177,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     $status = $model->status_verifikasi;
                     switch ($status) {
                         case 'Menunggu':
-                            return '<span class="badge badge-secondary">Belum Diperiksa</span>';
+                            return '<span class="badge badge-secondary">Menunggu</span>';
                         case 'Disetujui':
                             return '<span class="badge badge-success">Disetujui</span>';
                         case 'Ditolak':
@@ -235,7 +235,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             : ['view', 'uuid' => $model->uuid];
 
                         return Html::a(
-                            '<i class="fas fa-eye"></i> Detail',
+                            '<i class="fas fa-eye"></i> Periksa Permohonan',
                             Url::to($route),
                             [
                                 'class' => 'dropdown-item',
@@ -245,7 +245,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     },
 
                     'update' => function ($url, $model, $key) {
-                        return Html::a('<i class="fas fa-edit"></i> Ubah', Url::to(['update', 'uuid' => $model->uuid]), [
+                        return Html::a('<i class="fas fa-edit"></i> Detail Permohonan', Url::to(['update', 'uuid' => $model->uuid]), [
                             'class' => 'dropdown-item ',
                             // 'value' => Url::to(['update', 'uuid' => $model->uuid]),
                             'data-title' => 'Ubah data '.$this->title
