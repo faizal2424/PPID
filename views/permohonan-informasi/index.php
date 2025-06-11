@@ -235,7 +235,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             : ['view', 'uuid' => $model->uuid];
 
                         return Html::a(
-                            '<i class="fas fa-eye"></i> Periksa Permohonan',
+                            '<i class="fas fa-eye"></i> Detail Permohonan',
                             Url::to($route),
                             [
                                 'class' => 'dropdown-item',
@@ -245,7 +245,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     },
 
                     'update' => function ($url, $model, $key) {
-                        return Html::a('<i class="fas fa-edit"></i> Detail Permohonan', Url::to(['update', 'uuid' => $model->uuid]), [
+                        return Html::a('<i class="fas fa-edit"></i> Periksa Permohonan', Url::to(['update', 'uuid' => $model->uuid]), [
                             'class' => 'dropdown-item ',
                             // 'value' => Url::to(['update', 'uuid' => $model->uuid]),
                             'data-title' => 'Ubah data '.$this->title

@@ -12,6 +12,18 @@ $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
 <div class="permohonan-informasi-view">
+<p>
+    <?= Html::a('<i class="fa fa-arrow-left"></i> Kembali', ['index'], [
+        'class' => 'btn btn-secondary',
+        'encode' => false,
+    ]) ?>
+    
+    <?= Html::a('<i class="fa fa-edit"></i> Periksa Permohonan', ['update', 'uuid' => $model->uuid], [
+        'class' => 'btn btn-warning',
+        'encode' => false,
+    ]) ?>
+</p>
+
 
     <?= DetailView::widget([
     'model' => $model,
@@ -23,11 +35,17 @@ $this->params['breadcrumbs'][] = $this->title;
         'metode',
         'kategori_permintaan',
         'nik',
-        'nama_lengkap',
+        [
+            'attribute' => 'nama',
+            'label' => 'Nama Pemohon',
+            'value' => function ($model) {
+                return $model->nama_lengkap ?: ($model->nama_lembaga ?: $model->nama_kelompok);
+            },
+        ],
         [
             'attribute' => 'ktp_pribadi',
             'format' => 'raw',
-            'value' => $model->ktp_pribadi ? Html::a('Lihat KTP', ['preview-ktp', 'uuid' => $model->uuid], [
+            'value' => $model->ktp_pribadi ? Html::a('<i class="fa fa-eye"></i> Lihat KTP', ['preview-file', 'uuid' => $model->uuid, 'jenis' => 'ktp_pribadi'], [
                 'target' => '_blank',
                 'class' => 'btn btn-sm btn-primary'
             ]) : '(Belum ada file)',
