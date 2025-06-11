@@ -101,12 +101,13 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'attribute' => 'nama_lengkap',
-                'format' => 'raw', // ini penting untuk render <br />
+                'format' => 'raw',
                 'value' => function ($model) {
-                    return '<strong>' . $model->nama_lengkap . '</strong><br /><small>' . $model->nik . '</small>';
+                    $nama = $model->nama_lengkap ?: ($model->nama_lembaga ?: $model->nama_kelompok);
+                    return '<strong>' . htmlspecialchars($nama) . '</strong><br /><small>' . htmlspecialchars($model->nik) . '</small><br /><small>' . htmlspecialchars($model->kategori_permintaan) . '</small>';
                 },
-                 
             ],
+
             
             [
                 'attribute' => 'rincian_informasi',
@@ -149,6 +150,10 @@ $this->params['breadcrumbs'][] = $this->title;
                     // Cek jika dua-duanya belum diperiksa (NULL atau kosong)
                     if (empty($formulir) && empty($ktp)) {
                         return '<span class="badge bg-secondary">Belum diperiksa</span>';
+                    }
+
+                    if ($formulir === 'N' && $ktp === 'N') {
+                        return '<span class="badge bg-secondary">Perlu Diverifikasi</span>';
                     }
 
                     // Salah satu atau keduanya tidak lengkap

@@ -25,7 +25,8 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
             <h3 class="card-title"><?= Yii::t('app', 'Form Input Permohonan Informasi') ?></h3>
         </div>
             <?php $form = ActiveForm::begin(['id' => 'permohonan-informasi-form','options' => ['enctype' => 'multipart/form-data']]); ?>
-            
+            <!-- show summary error here -->
+             <?= $form->errorSummary($model, ['class' => 'alert alert-danger']) ?>
             <div class="card-body">
                 <div class="row">
                     <div class="<?= $model->isNewRecord ? 'col-md-6' : 'col-md-4' ?>">
@@ -69,7 +70,6 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                             <?= $form->field($model, 'nama_kelompok')->textInput(['maxlength' => true]) ?>
                         </div>
 
-
                         <div id="field-jenis-kelamin">
                             <?= $form->field($model, 'jenis_kelamin')->dropDownList([
                                 'Laki-laki' => 'Laki-laki',
@@ -79,26 +79,7 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
 
 
                         <div id="field-ktp-pribadi">
-                            <?= $form->field($model, 'ktp_pribadi')->widget(FileInput::class, [
-                                'options' => ['accept' => '.pdf,image/*'],
-                                'pluginOptions' => [
-                                    'allowedFileExtensions' => ['pdf', 'jpg', 'jpeg', 'png'],
-                                    'maxFileSize' => 2048,
-                                    'showUpload' => false,
-                                    'showPreview' => true,
-                                    'initialPreviewAsData' => true, // HARUS TRUE karena preview berasal dari URL yang berisi data file
-                                    'initialPreview' => !$model->isNewRecord && $model->ktp_pribadi ? [
-                                        Url::to(['preview-ktp', 'uuid' => $model->uuid])
-                                    ] : [],
-                                    'initialPreviewConfig' => !$model->isNewRecord && $model->ktp_pribadi ? [[
-                                        'caption' => 'KTP Pengguna',
-                                        'key' => $model->uuid,
-                                        'type' => $model->getKtpMimeTypeForPreview(), // kita buat method ini
-                                        'downloadUrl' => Url::to(['preview-ktp', 'uuid' => $model->uuid]),
-                                    ]] : [],
-                                ],
-                            ]) ?>
-
+                            <?= PpidHelper::renderFileInput($form, $model, 'ktp_pribadi', 'KTP Pemohon') ?>
                         </div>
 
                         <?= $form->field($model, 'alamat')->textarea(['rows' => 2]) ?>
@@ -129,40 +110,15 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                             ]
                         ]) ?>
 
+          
+
                         <div id="lembaga-fields-akta" style="display: none;">
-                            <?= $form->field($model, 'akta_notaris')->widget(FileInput::class, [
-                            'options' => ['accept' => '.pdf,image/*'],
-                            'pluginOptions' => [
-                                'allowedFileExtensions' => ['pdf', 'jpg', 'jpeg', 'png'],
-                                'maxFileSize' => 2048,
-                                'showUpload' => false,
-                                'showPreview' => true,
-                                'initialPreviewAsData' => true,
-                                'initialCaption' => $model->isNewRecord ? '' : 'File sudah ada (unggah baru untuk mengganti)',
-                                'initialPreview' => !$model->isNewRecord && $model->akta_notaris ? [
-                                    \yii\helpers\Url::to(['preview-ktp', 'uuid' => $model->uuid])
-                                ] : [],
-                                'initialPreviewConfig' => !$model->isNewRecord && $model->akta_notaris ? [[
-                                    'caption' => 'KTP Pengguna',
-                                    'key' => $model->uuid,
-                                    'downloadUrl' => \yii\helpers\Url::to(['preview-ktp', 'uuid' => $model->uuid]),
-                                ]] : [],
-                            ],
-                        ]) ?>
+                            <?= PpidHelper::renderFileInput($form, $model, 'akta_notaris', 'Akta Notaris') ?>
                         </div>
 
                         <div id="kelompok-fields-surat-kuasa" style="display: none;">
-                        <?= $form->field($model, 'surat_kuasa')->widget(FileInput::class, [
-                            'options' => ['accept' => '.pdf,image/*'],
-                            'pluginOptions' => [
-                                'allowedFileExtensions' => ['pdf', 'jpg', 'jpeg', 'png'],
-                                'maxFileSize' => 2048,
-                                'showUpload' => false,
-                                'showPreview' => true,
-                                'initialPreviewAsData' => true,
-                            ],
-                        ]) ?>
-                            </div>
+                            <?= PpidHelper::renderFileInput($form, $model, 'surat_kuasa', 'Surat Kuasa') ?>
+                        </div>
 
                         <?= $form->field($model, 'rincian_informasi')->textarea(['rows' => 3]) ?>
                         <?= $form->field($model, 'tujuan_penggunaan')->textarea(['rows' => 3]) ?>
@@ -221,9 +177,9 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                     <?php endif; ?>
 
                     </div>
-                    
+                    <?php if (!$model->isNewRecord): ?>
                     <div class="col-md-4">
-                        <?php if ((!$model->isNewRecord) && (PpidHelper::isPpidDinas() OR PpidHelper::isPpidStaff())){ ?>
+                        <?php if ((PpidHelper::isPpidDinas() OR PpidHelper::isPpidStaff())){ ?>
                         <h5><b>Checklist Kelengkapan Dokumen</b></h5>
 
                         <table class="table table-bordered">
@@ -303,8 +259,6 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                             ]) ?>
                             <?php } ?>
                         </div>
-                    </div>
-
                     <?php
                     $this->registerJs("
                         function updateChecklistButtons() {
@@ -338,22 +292,25 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                                 <i class="fas fa-check-circle"></i> Dokumen lengkap
                             </div> 
                             <?php } ?>
-                    <?php } ?>
-                    <!-- jika jawaban sudah ada -->
-                        <?php if(!empty($model->jawaban) ) { ?>
-                                <?= Html::a('<i class="fas fa-hand-point-right"></i> Lihat jawaban permohonan', 
-                                ['jawaban', 'uuid' => $model->uuid], 
-                                ['class' => 'btn btn-primary btn-block']) ?>
-                                
-                        <?php } else { ?>
-                        <div class="alert alert-warning d-flex align-items-center" role="alert">
-                            <i class="fas fa-exclamation-triangle me-2"></i>
-                            <div>PIC PPID Dinas belum memberikan jawaban!</div>
-                        </div>
-
                         <?php } ?>
-                <?php } ?>
 
+                        <!-- jika jawaban sudah ada -->
+                            <?php if(!empty($model->jawaban) ) { ?>
+                                    <?= Html::a('<i class="fas fa-hand-point-right"></i> Lihat jawaban permohonan', 
+                                    ['jawaban', 'uuid' => $model->uuid], 
+                                    ['class' => 'btn btn-primary btn-block']) ?>
+                                    
+                            <?php } else { ?>
+                            <div class="alert alert-warning d-flex align-items-center" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <div>PIC PPID Dinas belum memberikan jawaban!</div>
+                            </div>
+
+                            <?php }  ?>
+                    <?php } ?>
+
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
 

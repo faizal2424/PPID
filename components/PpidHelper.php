@@ -3,7 +3,9 @@
 namespace app\components;
 
 use Yii;
-
+use yii\web\UploadedFile;
+use kartik\file\FileInput;
+use yii\helpers\Url;
 class PpidHelper
 {
     public static function isPpidDinas()
@@ -48,6 +50,42 @@ class PpidHelper
             '{opd}' => $model->permohonan->opd->nama_opd ?? 'OPD terkait',
         ]);
     }
+
+    public static function handleFileUpload($model, $attribute, $oldValue) {
+        $uploadedFile = UploadedFile::getInstance($model, $attribute);
+        return $uploadedFile ? file_get_contents($uploadedFile->tempName) : $oldValue;
+    }
+
+    static function renderFileInput($form, $model, $attribute, $label)
+    {
+        $initialPreview = [];
+        $initialPreviewConfig = [];
+
+        if (!$model->isNewRecord && $model->$attribute) {
+            $initialPreview = [Url::to(['/permohonan-informasi/preview-file', 'uuid' => $model->uuid, 'jenis' => $attribute])];
+            $initialPreviewConfig = [[
+                'caption' => $label,
+                'key' => $model->uuid,
+                'type' => $model->getMimeTypeForPreview($attribute), // kita buat method ini
+                'downloadUrl' => Url::to(['/permohonan-informasi/preview-file', 'uuid' => $model->uuid, 'jenis' => $attribute]),
+            ]];
+        }
+
+        return $form->field($model, $attribute)->widget(FileInput::class, [
+            'options' => ['accept' => '.pdf,image/*'],
+            'pluginOptions' => [
+                'allowedFileExtensions' => ['pdf', 'jpg', 'jpeg', 'png'],
+                'maxFileSize' => 2048,
+                'showUpload' => false,
+                'showPreview' => true,
+                'initialPreviewAsData' => true,
+                'initialCaption' => $model->isNewRecord ? '' : 'File sudah ada (unggah baru untuk mengganti)',
+                'initialPreview' => $initialPreview,
+                'initialPreviewConfig' => $initialPreviewConfig,
+            ],
+        ]);
+    }
+
 
 
     // Tambahkan helper lainnya sesuai kebutuhan

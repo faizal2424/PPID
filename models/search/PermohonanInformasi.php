@@ -18,7 +18,7 @@ class PermohonanInformasi extends PermohonanInformasiModel
     {
         return [
             [['id', 'verified_by', 'opd_id', 'created_by'], 'integer'],
-            [['kode_permohonan','tanggal_permohonan','jenis_kelamin','metode', 'kategori_permintaan', 'nik', 'nama_lengkap', 'ktp_pribadi', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan',  'status_verifikasi', 'verified_at', 'created_at', 'updated_at'], 'safe'],
+            [['kode_permohonan','tanggal_permohonan','jenis_kelamin','metode', 'kategori_permintaan', 'nik', 'nama_lengkap','nama_lembaga','nama_kelompok', 'ktp_pribadi', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan',  'status_verifikasi', 'verified_at', 'created_at', 'updated_at'], 'safe'],
         ];
     }
 
@@ -94,6 +94,8 @@ class PermohonanInformasi extends PermohonanInformasiModel
             $query->andFilterWhere([
                 'or',
                 ['like', 'nama_lengkap', $this->nama_lengkap],
+                ['like', 'nama_lembaga', $this->nama_lengkap],
+                ['like', 'nama_kelompok', $this->nama_lengkap],
                 ['like', 'nik', $this->nama_lengkap],
             ]);
         }

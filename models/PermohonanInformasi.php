@@ -78,47 +78,55 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             [['verified_by', 'verified_at', 'opd_id', 'created_by'], 'default', 'value' => null],
             [['metode'], 'default', 'value' => 'Online'],
             [['status_verifikasi'], 'default', 'value' => 'Menunggu'],
-            [['tanggal_permohonan','tahun','nomor_urut','uuid','kode_permohonan', 'kategori_permintaan', 'nik', 'nama_lengkap', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan'], 'required'],
+            [['tanggal_permohonan','tahun','nomor_urut','uuid','kode_permohonan', 'kategori_permintaan', 'nik', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan'], 'required'],
             [['checklist_formulir','checklist_ktp','catatan_pemohon','nomor_pendaftaran','metode', 'kategori_permintaan', 'alamat', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan','status_verifikasi'], 'string'],
             [['verified_by', 'opd_id', 'created_by'], 'integer'],
             [['verified_at', 'created_at', 'updated_at','batas_waktu'], 'safe'],
             [['uuid','kode_permohonan'], 'string', 'max' => 36],
             [['nik', 'telepon'], 'string', 'max' => 20],
-            [['nama_lengkap',  'email'], 'string', 'max' => 255],
+            [['nama_lengkap',  'email','jenis_kelamin'], 'string', 'max' => 255],
             ['email', 'email'],
+            // [['jenis_kelamin'], 'default', 'value' => 'Other'],
+
             ['telepon', 'match', 'pattern' => '/^\d+$/', 'message' => 'Hanya boleh angka.'],
             ['nik', 'match', 'pattern' => '/^\d+$/', 'message' => 'Hanya boleh angka.'],
+
+
+            [['akta_notaris','surat_kuasa','ktp_pribadi'], 'file', 
+                'skipOnEmpty' => true, 
+                'extensions' => ['pdf', 'jpg', 'jpeg', 'png'], 
+                'maxSize' => 2 * 1024 * 1024, // 2MB
+                'tooBig' => 'Ukuran file maksimal 2MB.',
+                'wrongExtension' => 'Format harus pdf, jpg, jpeg, atau png.',
+            ],
+
+            // Lembaga
             [['nama_lembaga', 'akta_notaris'], 'required', 'when' => function ($model) {
-                return $model->kategori_permintaan === 'Lembaga / Organisasi';
+                return $model->kategori_permintaan === 'Lembaga / Organisasi' &&
+                    ($model->isNewRecord || empty($model->akta_notaris));
             }, 'whenClient' => "function (attribute, value) {
                 return $('#kategori-permintaan').val() === 'Lembaga / Organisasi';
             }"],
-            [['jenis_kelamin'], 'required', 'when' => function ($model) {
+
+            // Perorangan
+            [['nama_lengkap','jenis_kelamin'], 'required', 'when' => function ($model) {
                 return $model->kategori_permintaan === 'Perorangan';
             }, 'whenClient' => "function (attribute, value) {
                 return $('#kategori-permintaan').val() === 'Perorangan';
             }"],
-            [['ktp_pribadi'], 'required', 'on' => self::SCENARIO_CREATE],
-            [['ktp_pribadi'], 'file', 
-                'skipOnEmpty' => true, 
-                'extensions' => ['pdf', 'jpg', 'jpeg', 'png'], 
-                'maxSize' => 2 * 1024 * 1024, // 2MB
-                'tooBig' => 'Ukuran file maksimal 2MB.',
-                'wrongExtension' => 'Format harus pdf, jpg, jpeg, atau png.',
-            ],
-            // Validasi ukuran file akta notaris
-            [['akta_notaris'], 'file', 
-                'skipOnEmpty' => true, 
-                'extensions' => ['pdf', 'jpg', 'jpeg', 'png'], 
-                'maxSize' => 2 * 1024 * 1024, // 2MB
-                'tooBig' => 'Ukuran file maksimal 2MB.',
-                'wrongExtension' => 'Format harus pdf, jpg, jpeg, atau png.',
-            ],
+
+            // Kelompok Orang
             [['nama_kelompok', 'surat_kuasa'], 'required', 'when' => function($model) {
-                return $model->kategori_permintaan === 'Kelompok Orang';
+                return $model->kategori_permintaan === 'Kelompok Orang' &&
+                    ($model->isNewRecord || empty($model->surat_kuasa));
             }, 'whenClient' => "function (attribute, value) {
                 return $('#kategori-permintaan').val() === 'Kelompok Orang';
             }"],
+
+
+            [['ktp_pribadi'], 'required', 'on' => self::SCENARIO_CREATE],
+
+         
             
             [['pekerjaan'], 'string', 'max' => 100],
             ['metode', 'in', 'range' => array_keys(self::optsMetode())],
@@ -504,20 +512,33 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
 
     }
 
-    public function getKtpMimeTypeForPreview()
+   public function getMimeTypeForPreview($field)
     {
-        if (!$this->ktp_pribadi) {
-            return 'object'; // fallback
-        }
+        $data = $this->$field;
 
-        $data = $this->ktp_pribadi;
+        // Deteksi berdasarkan byte awal
         if (strncmp($data, '%PDF', 4) === 0) {
             return 'pdf';
-        } elseif (substr($data, 0, 4) === "\x89PNG" || substr($data, 0, 2) === "\xFF\xD8") {
+        }
+
+        // PNG
+        if (substr($data, 0, 8) === "\x89PNG\x0D\x0A\x1A\x0A") {
+            return 'image';
+        }
+
+        // JPEG (jpg/jpeg)
+        if (substr($data, 0, 2) === "\xFF\xD8") {
+            return 'image';
+        }
+
+        // BMP
+        if (substr($data, 0, 2) === "BM") {
             return 'image';
         }
 
         return 'object'; // fallback jika bukan pdf/gambar
     }
+
+
 
 }

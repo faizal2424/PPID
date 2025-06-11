@@ -27,11 +27,11 @@ class PermohonanInformasiController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index', 'view', 'create', 'update', 'delete','preview-ktp','jawaban','delete-lampiran'],
+                'only' => ['index', 'view', 'create', 'update', 'delete','preview-file','jawaban','delete-lampiran'],
                 'rules' => [
                     // Akses umum (selain delete): hanya yang punya permission 'manajemen-dok-ip'
                     [
-                        'actions' => ['index', 'view', 'create', 'update','preview-ktp','jawaban','delete-lampiran'],
+                        'actions' => ['index', 'view', 'create', 'update','preview-file','jawaban','delete-lampiran'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -217,25 +217,26 @@ class PermohonanInformasiController extends Controller
 
         if ($this->request->isPost) {
                 $model->load($this->request->post());
-                $uploadedFile = UploadedFile::getInstance($model, 'ktp_pribadi');
+                $post = $this->request->post();
+                // handle file upload
+                $uploadFields = [
+                    'ktp_pribadi' => true, // selalu diupload
+                    'akta_notaris' => $model->kategori_permintaan === 'Lembaga / Organisasi',
+                    'surat_kuasa' => $model->kategori_permintaan === 'Kelompok Orang',
+                ];
 
-                // Handle upload KTP
-                $uploadedKtp = UploadedFile::getInstance($model, 'ktp_pribadi');
-                if ($uploadedKtp) {
-                    $model->ktp_pribadi = file_get_contents($uploadedKtp->tempName);
-                }
-
-                // Handle upload Akta Notaris (hanya untuk lembaga)
-                if ($model->kategori_permintaan === 'Lembaga / Organisasi') {
-                    $uploadedAkta = UploadedFile::getInstance($model, 'akta_notaris');
-                    if ($uploadedAkta) {
-                        $model->akta_notaris = file_get_contents($uploadedAkta->tempName);
+                foreach ($uploadFields as $field => $condition) {
+                    if ($condition) {
+                        $uploadedFile = UploadedFile::getInstance($model, $field);
+                        if ($uploadedFile) {
+                            $model->$field = file_get_contents($uploadedFile->tempName);
+                        }
                     }
                 }
                 // set property lainnya
                 $model->metode = 'Offline'; //karen langsung dari admin panel
                 $model->created_by = Yii::$app->user->id;
-
+                $model->jenis_kelamin = ($post['PermohonanInformasi']['jenis_kelamin'] == '' ? 'Other' : $post['PermohonanInformasi']['jenis_kelamin']);
                 // jika role ppid-dinas maka 
                 if(Yii::$app->user->can("ppid-dinas")){
                 $model->opd_id = Yii::$app->user->identity->profile->opd_id;
@@ -276,23 +277,27 @@ class PermohonanInformasiController extends Controller
             $post = Yii::$app->request->post();
 
             $oldKtp = $model->ktp_pribadi; // simpan KTP sebelumnya
-            $model->load($this->request->post());
+            $oldAkta = $model->akta_notaris; 
+            $oldKuasa = $model->surat_kuasa; 
+            $oldJK = $model->jenis_kelamin; 
 
-            $uploadedFile = UploadedFile::getInstance($model, 'ktp_pribadi');
-            if ($uploadedFile) {
-                // Simpan file baru
-                $model->ktp_pribadi = file_get_contents($uploadedFile->tempName);
-            } else {
-                // Jika tidak upload ulang, pakai yang lama
-                $model->ktp_pribadi = $oldKtp;
-            }
+            $model->load($this->request->post());
+            // KTP Pribadi
+            $model->ktp_pribadi = PpidHelper::handleFileUpload($model, 'ktp_pribadi', $oldKtp);
+
+            // Akta Notaris
+            $model->akta_notaris = PpidHelper::handleFileUpload($model, 'akta_notaris', $oldAkta);
+            
+            $model->surat_kuasa = PpidHelper::handleFileUpload($model, 'surat_kuasa', $oldKuasa);
+
             if(PpidHelper::isPpidDinas() || PpidHelper::isPpidStaff()){
                 $model->checklist_formulir = Yii::$app->request->post('checklist_formulir');
                 $model->checklist_ktp = Yii::$app->request->post('checklist_ktp');
                 $model->catatan_pemohon = Yii::$app->request->post('catatan_pemohon');
             }
             
-
+            $model->jenis_kelamin = ($post['PermohonanInformasi']['jenis_kelamin'] == '' ? $oldJK : $post['PermohonanInformasi']['jenis_kelamin']);
+            
              if(Yii::$app->request->post('dokumen-lengkap') == 1) {
                 $model->addTracer('Diproses', 'Verifikasi kelengkapan dokumen oleh Petugas', Yii::$app->user->id);
              }
@@ -356,17 +361,24 @@ class PermohonanInformasiController extends Controller
         throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
     }
 
-   public function actionPreviewKtp($uuid)
+   public function actionPreviewFile($uuid, $jenis)
     {
         $model = $this->findModel($uuid);
 
-        if ($model && $model->ktp_pribadi) {
-            $data = $model->ktp_pribadi;
+        // Pastikan nama atribut valid
+        $allowedFields = ['ktp_pribadi', 'akta_notaris', 'surat_kuasa'];
+        if (!in_array($jenis, $allowedFields)) {
+            throw new \yii\web\BadRequestHttpException('Jenis file tidak dikenal.');
+        }
 
-            // Deteksi MIME dari isi file
+        $data = $model->{$jenis};
+
+        if ($data) {
+            // Deteksi MIME type
             $finfo = new \finfo(FILEINFO_MIME_TYPE);
             $mimeType = $finfo->buffer($data);
-            // Tambahan manual untuk file PDF/gambar
+
+            // Manual fallback
             if (strncmp($data, '%PDF', 4) === 0) {
                 $mimeType = 'application/pdf';
             } elseif (substr($data, 0, 4) === "\x89PNG") {
@@ -376,16 +388,18 @@ class PermohonanInformasiController extends Controller
             } elseif (substr($data, 0, 2) === "BM") {
                 $mimeType = 'image/bmp';
             }
-            // var_dump($mimeType);die();
 
             Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
             Yii::$app->response->headers->add('Content-Type', $mimeType);
-            Yii::$app->response->headers->add('Content-Disposition', 'inline; filename="ktp-preview.' . explode('/', $mimeType)[1] . '"');
+            Yii::$app->response->headers->add('Content-Disposition', 'inline; filename="'.$jenis.'.' . explode('/', $mimeType)[1] . '"');
 
             return $data;
         }
 
         throw new \yii\web\NotFoundHttpException('File tidak ditemukan.');
     }
+
+
+    
 
 }
