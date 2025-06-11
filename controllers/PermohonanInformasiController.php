@@ -96,19 +96,26 @@ class PermohonanInformasiController extends Controller
 
         // set model untuk history
         $model->revisi_jawaban = $post['JawabanPermohonan']['revisi_jawaban'] ?? null;
-        $model->catatan = $post['JawabanPermohonan']['catatan'] ?? null;
-
-        
-    
+        $model->catatan = $post['JawabanPermohonan']['catatan'] ?? null ;
+        // set createdBy 
+        if($model->isNewRecord){
+            $model->created_by = Yii::$app->user->id;
+        }
 
         if ($model->save(false)) {
+            $statusJawaban = $post['JawabanPermohonan']['status'];
                 // jika revisi 
-        if($post['JawabanPermohonan']['status'] == 'Revisi') {
-        // echo "<pre>";
-        // print_r($post['JawabanPermohonan']['status']);
-        // exit();
-            $model->addHistory($model->draft_jawaban, $model->revisi_jawaban, $model->catatan, Yii::$app->user->id);
-        }
+            if(isset($statusJawaban) && $statusJawaban == 'Revisi') {
+                $permohonan->addTracer('Diproses', 'Menunggu Revisi dari PIC PPID Dinas',  Yii::$app->user->id);
+                $model->addHistory($model->draft_jawaban, $model->revisi_jawaban, $model->catatan, Yii::$app->user->id);
+            } else {
+                $permohonan->status_verifikasi = $statusJawaban;
+                $permohonan->verified_at = date('Y-m-d H:i:s');
+                $permohonan->verified_by = Yii::$app->user->id;
+                if($permohonan->save(false)){
+                    $permohonan->addTracer($statusJawaban, 'Draf jawaban disetujui oleh PPID Utama',  Yii::$app->user->id);
+                }
+            }
             Yii::$app->session->setFlash('success', 'Jawaban permohonan berhasil dikirim.');
             return $this->redirect(Yii::$app->request->referrer);
         }

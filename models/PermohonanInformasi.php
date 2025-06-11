@@ -161,7 +161,7 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
         }
 
         // Jika status berubah menjadi 'disetujui' dan nomor_pendaftaran belum ada
-        if ($this->status_verifikasi === 'disetujui' && empty($this->nomor_pendaftaran)) {
+        if ($this->status_verifikasi === 'Disetujui' && empty($this->nomor_pendaftaran)) {
             $bulanRomawi = $this->getRomanMonth((int) date('m'));
 
             $kodeKlasifikasi = '500.12.18.1';
@@ -197,7 +197,7 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             'metode' => 'Metode',
             'kategori_permintaan' => 'Kategori Permintaan',
             'nik' => 'NIK',
-            'nama_lengkap' => 'Nama Lengkap',
+            'nama_lengkap' => 'Nama Pemohon',
             'ktp_pribadi' => 'Upload KTP',
             'alamat' => 'Alamat',
             'email' => 'Email',

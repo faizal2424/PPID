@@ -9,6 +9,7 @@ use yii\widgets\Pjax;
 use kartik\select2\Select2;
 use kartik\daterange\DateRangePicker;
 use yii\helpers\ArrayHelper;
+use app\components\PpidHelper;
 /** @var yii\web\View $this */
 /** @var app\models\search\PermohonanInformasi $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
@@ -86,10 +87,32 @@ $this->params['breadcrumbs'][] = $this->title;
                 ]),
                 'visible' =>!Yii::$app->user->can("ppid-dinas"),
             ],
-            'kode_permohonan',
+            [
+                'attribute' => 'kode_permohonan',
+                'label' => 'Kode Permohonan',
+                'format' => 'raw', // ini penting untuk render <br />
+                'value' => function ($model) {
+                    return '<strong>' . $model->kode_permohonan . '</strong><br /><small>' . $model->nomor_pendaftaran . '</small>';
+                },
+            ],
+            
+            [
+                'attribute' => 'nama_lengkap',
+                'format' => 'raw', // ini penting untuk render <br />
+                'value' => function ($model) {
+                    return '<strong>' . $model->nama_lengkap . '</strong><br /><small>' . $model->nik . '</small>';
+                },
+                 
+            ],
+            
+            [
+                'attribute' => 'rincian_informasi',
+                'format' => 'ntext',
+                'contentOptions' => ['style' => 'max-width: 300px; white-space: normal;'],
+            ],
             [
                 'attribute' => 'tanggal_permohonan',
-                'format' => ['date', 'php:d-m-Y'],
+                'format' => ['date', 'php:d F Y'],
                 'filter' => DateRangePicker::widget([
                     'model' => $searchModel,
                     'attribute' => 'tanggal_permohonan',
@@ -101,28 +124,84 @@ $this->params['breadcrumbs'][] = $this->title;
                     'presetDropdown' => true,
                 ]),
             ],
-            'nama_lengkap',
             [
-                'attribute' => 'rincian_informasi',
-                'format' => 'ntext',
-                'contentOptions' => ['style' => 'max-width: 300px; white-space: normal;'],
+                'label' => 'Batas Waktu',
+                'attribute' => 'batas_waktu',
+                'value' => function ($model) {
+                    return $model->getBatasWaktu();
+                },
+            ],
+            [
+                'label' => 'Kelengkapan Dokumen',
+                'format' => 'raw',
+                'value' => function ($model) {
+                    $formulir = $model->checklist_formulir === 'Y';
+                    $ktp = $model->checklist_ktp === 'Y';
+
+                    if ($formulir && $ktp) {
+                        return '<span class="badge bg-success">Lengkap</span>';
+                    }
+
+                    $status = [];
+                    if (!$formulir) {
+                        $status[] = 'Formulir tidak lengkap';
+                    }
+                    if (!$ktp) {
+                        $status[] = 'KTP tidak lengkap';
+                    }
+
+                    return '<span class="badge bg-danger">' . implode(' & ', $status) . '</span>';
+                },
             ],
             [
                 'attribute' => 'status_verifikasi',
                 'format' => 'raw',
+                'filter' => PermohonanInformasi::optsStatusVerifikasi(), // sesuaikan dengan nama model kamu
                 'value' => function ($model) {
                     $status = $model->status_verifikasi;
                     switch ($status) {
-                        case 'Diverifikasi':
-                            return '<span class="badge badge-success">Diverifikasi</span>';
+                        case 'Menunggu':
+                            return '<span class="badge badge-secondary">Belum Diperiksa</span>';
+                        case 'Disetujui':
+                            return '<span class="badge badge-success">Disetujui</span>';
                         case 'Ditolak':
                             return '<span class="badge badge-danger">Ditolak</span>';
-                        case 'Menunggu':
+                        case 'Diproses':
                             return '<span class="badge badge-warning">Dalam proses</span>';
                         default:
                             return $status;
                     }
                 },
+            ],
+            [
+                'attribute' => 'verified_at',
+                'label' => 'Tanggal Selesai',
+                'format' => ['date', 'php:d F Y'],
+                'filter' => DateRangePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'verified_at',
+                    'convertFormat' => true,
+                    'pluginOptions' => [
+                        'locale' => ['format' => 'Y-m-d'],
+                        'autoUpdateInput' => false,
+                    ],
+                    'presetDropdown' => true,
+                ]),
+                'value' => function ($model) {
+                    return $model->status_verifikasi === 'Disetujui' && $model->verified_at
+                        ? Yii::$app->formatter->asDate($model->verified_at, 'php:d-m-Y')
+                        : null;
+                },
+            ],
+
+            [
+                'label' => 'Nama PIC',
+                'value' => function ($model) {
+                    return $model->createdBy && $model->createdBy->profile
+                        ? $model->createdBy->profile->name
+                        : '-';
+                },
+                'visible' => PpidHelper::isNotPpidDinas()
             ],
 
             [

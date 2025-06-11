@@ -8,9 +8,14 @@ use yii\helpers\Url;
 use yii\helpers\ArrayHelper;
 use kartik\date\DatePicker;
 use kartik\file\FileInput;
+use app\components\PpidHelper;
 /** @var yii\web\View $this */
 /** @var app\models\PermohonanInformasi $model */
 /** @var yii\widgets\ActiveForm $form */
+$isJawabanSet = !empty($model->jawaban);
+
+$isNotPpidDinas = !Yii::$app->user->can('ppid-dinas');
+$isPpidDinas = Yii::$app->user->can('ppid-dinas');
 ?>
 
 <div class="permohonan-informasi-form">
@@ -223,12 +228,12 @@ use kartik\file\FileInput;
                                     <td>Formulir Permohonan</td>
                                     <td class="text-center">
                                         <?= Html::radio('checklist_formulir', $model->checklist_formulir === 'Y', [
-                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'formulir'
+                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'formulir','disabled' => $isJawabanSet,
                                         ]) ?>
                                     </td>
                                     <td class="text-center">
                                         <?= Html::radio('checklist_formulir', $model->checklist_formulir === 'N', [
-                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'formulir'
+                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'formulir','disabled' => $isJawabanSet,
                                         ]) ?>
                                     </td>
                                 </tr>
@@ -236,12 +241,12 @@ use kartik\file\FileInput;
                                     <td>Fotokopi KTP / Identitas Pribadi</td>
                                     <td class="text-center">
                                         <?= Html::radio('checklist_ktp', $model->checklist_ktp === 'Y', [
-                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'ktp'
+                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'ktp','disabled' => $isJawabanSet,
                                         ]) ?>
                                     </td>
                                     <td class="text-center">
                                         <?= Html::radio('checklist_ktp', $model->checklist_ktp === 'N', [
-                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'ktp'
+                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'ktp','disabled' => $isJawabanSet,
                                         ]) ?>
                                     </td>
                                 </tr>
@@ -269,10 +274,16 @@ use kartik\file\FileInput;
                                         'readonly' => true,
                                         'value' => $model->getBatasWaktu(),
                                     ]) ?>
+                                <?php if (PpidHelper::isNotPpidDinas()) { ?>
+                                    <p><strong>PIC PPID Dinas</strong></p>
+                                    <div class="alert alert-info p-2 mb-0"><?= nl2br(Html::encode($model->createdBy->profile->name)) ?></div>
+                                <?php } ?>
+                                <?php if (PpidHelper::isPpidDinas()) { ?>
                                 <p><b>Jawab Langsung</b></p>
                                 <?= Html::a('<i class="fas fa-hand-point-right"></i> Lanjutkan jawaban permohonan', 
                                 ['jawaban', 'uuid' => $model->uuid], 
                                 ['class' => 'btn btn-primary btn-block']) ?>
+                                <?php } ?>
 
                             <?php endif; ?>
                         </div>

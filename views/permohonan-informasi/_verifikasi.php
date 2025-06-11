@@ -16,8 +16,8 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
 ?>
 
 <div class="card">
-    <div class="card-header bg-danger text-white">
-        <h4 class="mb-0">Form Verifikasi Permohonan Informasi</h4>
+    <div class="card-header <?= ($model->status == 'Disetujui') ? 'bg-success' : 'bg-danger' ?> text-white">
+        <h4 class="mb-0">Form Verifikasi Permohonan Informasi ( <?= $model->status ?? '-'?> )</h4>
     </div>
 
     <div class="card-body">
@@ -41,12 +41,35 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
             </tr>
             <tr>
                 <th>Hasil Jawaban Permohonan</th>
-                <td><?= $model->hasil_jawaban ?></td>
+                <td>
+                    <?php if ($model->hasil_jawaban === 'Disetujui'): ?>
+                        <span class="badge bg-success"><?= Html::encode($model->hasil_jawaban) ?></span>
+                    <?php elseif ($model->hasil_jawaban === 'Ditolak'): ?>
+                        <span class="badge bg-danger"><?= Html::encode($model->hasil_jawaban) ?></span>
+                    <?php else: ?>
+                        <span class="badge bg-secondary">Belum Ditentukan</span>
+                    <?php endif; ?>
+                </td>
             </tr>
             <tr>
+                <th>OPD</th>
+                <td>
+                    <div class="alert alert-secondary p-2 mb-0"><?= nl2br(Html::encode($model->createdBy->profile->opd->nama_opd)) ?></div>
+                </td>
+            </tr> 
+            <tr>
+                <th>PIC PPID Dinas</th>
+                <td>
+                    <div class="alert alert-info p-2 mb-0"><?= nl2br(Html::encode($model->createdBy->profile->name)) ?></div>
+                </td>
+            </tr>            
+            <tr>
                 <th>Pesan dari PPID Dinas</th>
-                <td><?= $model->pesan_admin ?></td>
+                <td>
+                    <div class="alert alert-warning p-2 mb-0"><?= nl2br(Html::encode($model->pesan_admin)) ?></div>
+                </td>
             </tr>
+
         </table>
         <?php } ?>
         
@@ -148,11 +171,44 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
         <ul class="list-group">
             <?php foreach ($model->histories as $history): ?>
                 <li class="list-group-item">
-                    <strong><?= Yii::$app->formatter->asDatetime($history->created_at) ?></strong><br>
-                    <?= nl2br(Html::encode($history->catatan)) ?>
+                    <div class="row" style="<?= ($isPpidDinas) ? 'background-color: #c4e1c4' : 'background-color: antiquewhite'?>; padding: 10px">
+                        <!-- Kolom Kiri -->
+                        <div class="col-md-6">
+                            <strong><?= $history->creator->profile->name ?></strong><br>
+                            <div class="mb-2">
+                                <label><b>History Draft:</b></label>
+                                <?= Html::textarea('history_draft', Html::encode(strip_tags($history->history_draft)), [
+                                    'class' => 'form-control',
+                                    'readonly' => true, // atau gunakan 'disabled' => true
+                                    'rows' => 5,
+                                ]) ?>
+                            </div>
+
+                        </div>
+
+                        <!-- Kolom Kanan -->
+                        <div class="col-md-6 ">
+                            <div><b>Tanggal:</b> <?= Yii::$app->formatter->asDatetime($history->created_at) ?></div>
+                            <div class="mb-2">
+                                <label><b>Revisi:</b></label>
+                                <?= Html::textarea('revisi_draft', Html::encode(strip_tags($history->revisi_draft)), [
+                                    'class' => 'form-control',
+                                    'readonly' => true, // atau gunakan 'disabled' => true
+                                    'rows' => 5,
+                                ]) ?>
+                            </div>
+                            <div>
+                                <b>Catatan:</b><br>
+                                <div class="alert alert-warning p-2"><?= nl2br(Html::encode(strip_tags($history->catatan))) ?></div>
+                            </div>
+
+
+                        </div>
+                    </div>
                 </li>
             <?php endforeach; ?>
         </ul>
     </div>
 </div>
+
 <?php endif; ?>

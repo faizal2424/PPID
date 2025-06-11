@@ -50,6 +50,11 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
             [['permohonan_id', 'hasil_jawaban', 'draft_jawaban', 'created_by'], 'required'],
             [['permohonan_id', 'created_by','verified_by'], 'integer'],
             [['hasil_jawaban', 'draft_jawaban', 'pesan_admin','catatan','revisi_jawaban'], 'string'],
+            [['catatan','revisi_jawaban'], 'required', 'when' => function($model) {
+                    return $model->status === 'Revisi';
+                }, 'whenClient' => "function (attribute, value) {
+                    return $('#jawabanpermohonan-status').val() === 'Revisi';
+                }", 'message' => 'Field wajib diisi jika status Revisi.'],
             [['lampiran', 'created_at', 'updated_at'], 'safe'],
             ['hasil_jawaban', 'in', 'range' => array_keys(self::optsHasilJawaban())],
             ['status', 'in', 'range' => array_keys(self::optsStatus())],
@@ -68,7 +73,7 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
             'permohonan_id' => 'Permohonan ID',
             'hasil_jawaban' => 'Hasil Jawaban Permohonan',
             'draft_jawaban' => 'Draft Jawaban',
-            'revisi_jawaban' => 'Revisi',
+            'revisi_jawaban' => 'Revisi Jawaban',
             'pesan_admin' => 'Pesan untuk Admin PIC',
             'lampiran' => 'Lampiran',
             'created_by' => 'Created By',
@@ -82,14 +87,14 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
         return $this->hasMany(JawabanPermohonanHistory::class, ['jawaban_id' => 'id'])->orderBy(['created_at' => SORT_DESC]);
     }
 
-    public function beforeSave($insert)
-    {
-        if (parent::beforeSave($insert)) {
-            $this->created_by = Yii::$app->user->id;
-            return true;
-        }
-        return false;
-    }
+    // public function beforeSave($insert)
+    // {
+    //     if (parent::beforeSave($insert)) {
+    //         $this->created_by = Yii::$app->user->id;
+    //         return true;
+    //     }
+    //     return false;
+    // }
 
     /**
      * Gets query for [[CreatedBy]].

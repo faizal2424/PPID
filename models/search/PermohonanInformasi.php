@@ -50,8 +50,6 @@ class PermohonanInformasi extends PermohonanInformasiModel
         }
         
 
-       
-
         // add conditions that should always apply here
 
         $dataProvider = new ActiveDataProvider([
@@ -70,7 +68,7 @@ class PermohonanInformasi extends PermohonanInformasiModel
         $query->andFilterWhere([
             'id' => $this->id,
             'verified_by' => $this->verified_by,
-            'verified_at' => $this->verified_at,
+            // 'verified_at' => $this->verified_at,
             'opd_id' => $this->opd_id,
             // 'tanggal_permohonan' => $this->tanggal_permohonan,
             'created_by' => $this->created_by,
@@ -82,12 +80,39 @@ class PermohonanInformasi extends PermohonanInformasiModel
             [$start_date, $end_date] = explode(' - ', $this->tanggal_permohonan);
             $query->andFilterWhere(['between', 'tanggal_permohonan', $start_date, $end_date]);
         }
+        if (!empty($this->verified_at) && strpos($this->verified_at, ' - ') !== false) {
+            [$start_date, $end_date] = explode(' - ', $this->verified_at);
+
+            // Pastikan format sesuai untuk timestamp
+            $start_date = date('Y-m-d 00:00:00', strtotime($start_date));
+            $end_date = date('Y-m-d 23:59:59', strtotime($end_date));
+
+            $query->andFilterWhere(['between', 'verified_at', $start_date, $end_date]);
+        }
+
+        if (!empty($this->nama_lengkap)) {
+            $query->andFilterWhere([
+                'or',
+                ['like', 'nama_lengkap', $this->nama_lengkap],
+                ['like', 'nik', $this->nama_lengkap],
+            ]);
+        }
+
+        if (!empty($this->kode_permohonan)) {
+            $query->andFilterWhere([
+                'or',
+                ['like', 'kode_permohonan', $this->kode_permohonan],
+                ['like', 'nomor_pendaftaran', $this->kode_permohonan],
+            ]);
+        }
+
+
 
         $query->andFilterWhere(['like', 'metode', $this->metode])
             ->andFilterWhere(['like', 'kategori_permintaan', $this->kategori_permintaan])
             ->andFilterWhere(['like', 'kode_permohonan', $this->kode_permohonan])
-            ->andFilterWhere(['like', 'nik', $this->nik])
-            ->andFilterWhere(['like', 'nama_lengkap', $this->nama_lengkap])
+            // ->andFilterWhere(['like', 'nik', $this->nik])
+            // ->andFilterWhere(['like', 'nama_lengkap', $this->nama_lengkap])
             ->andFilterWhere(['like', 'jenis_kelamin', $this->jenis_kelamin])
             ->andFilterWhere(['like', 'ktp_pribadi', $this->ktp_pribadi])
             ->andFilterWhere(['like', 'alamat', $this->alamat])
