@@ -74,6 +74,7 @@ class PermohonanInformasiController extends Controller
     }
 
     if ($this->request->isPost) {
+        $post = Yii::$app->request->post();
         $model->load($this->request->post());
 
         // Handle multiple file upload
@@ -93,7 +94,21 @@ class PermohonanInformasiController extends Controller
         $allFiles = array_merge($existing, $newFiles);
         $model->lampiran = json_encode($allFiles);
 
+        // set model untuk history
+        $model->revisi_jawaban = $post['JawabanPermohonan']['revisi_jawaban'] ?? null;
+        $model->catatan = $post['JawabanPermohonan']['catatan'] ?? null;
+
+        
+    
+
         if ($model->save(false)) {
+                // jika revisi 
+        if($post['JawabanPermohonan']['status'] == 'Revisi') {
+        // echo "<pre>";
+        // print_r($post['JawabanPermohonan']['status']);
+        // exit();
+            $model->addHistory($model->draft_jawaban, $model->revisi_jawaban, $model->catatan, Yii::$app->user->id);
+        }
             Yii::$app->session->setFlash('success', 'Jawaban permohonan berhasil dikirim.');
             return $this->redirect(Yii::$app->request->referrer);
         }

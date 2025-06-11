@@ -4,6 +4,7 @@ namespace app\models;
 
 use Yii;
 use yii\helpers\Url;
+use app\models\JawabanPermohonanHistory;
 /**
  * This is the model class for table "jawaban_permohonan".
  *
@@ -28,6 +29,8 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
      */
     const HASIL_JAWABAN_DISETUJUI = 'Disetujui';
     const HASIL_JAWABAN_DITOLAK = 'Ditolak';
+    const STATUS_DIREVISI = 'Revisi';
+    const STATUS_DISETUJUI = 'Disetujui';
 
     /**
      * {@inheritdoc}
@@ -45,10 +48,11 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
         return [
             [['pesan_admin', 'lampiran'], 'default', 'value' => null],
             [['permohonan_id', 'hasil_jawaban', 'draft_jawaban', 'created_by'], 'required'],
-            [['permohonan_id', 'created_by'], 'integer'],
-            [['hasil_jawaban', 'draft_jawaban', 'pesan_admin'], 'string'],
+            [['permohonan_id', 'created_by','verified_by'], 'integer'],
+            [['hasil_jawaban', 'draft_jawaban', 'pesan_admin','catatan','revisi_jawaban'], 'string'],
             [['lampiran', 'created_at', 'updated_at'], 'safe'],
             ['hasil_jawaban', 'in', 'range' => array_keys(self::optsHasilJawaban())],
+            ['status', 'in', 'range' => array_keys(self::optsStatus())],
             [['created_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['created_by' => 'id']],
             [['permohonan_id'], 'exist', 'skipOnError' => true, 'targetClass' => PermohonanInformasi::class, 'targetAttribute' => ['permohonan_id' => 'id']],
         ];
@@ -62,9 +66,10 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'permohonan_id' => 'Permohonan ID',
-            'hasil_jawaban' => 'Hasil Jawaban',
+            'hasil_jawaban' => 'Hasil Jawaban Permohonan',
             'draft_jawaban' => 'Draft Jawaban',
-            'pesan_admin' => 'Pesan Admin',
+            'revisi_jawaban' => 'Revisi',
+            'pesan_admin' => 'Pesan untuk Admin PIC',
             'lampiran' => 'Lampiran',
             'created_by' => 'Created By',
             'created_at' => 'Created At',
@@ -116,6 +121,14 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
         return [
             self::HASIL_JAWABAN_DISETUJUI => 'Disetujui',
             self::HASIL_JAWABAN_DITOLAK => 'Ditolak',
+        ];
+    }
+
+    public static function optsStatus()
+    {
+        return [
+            self::STATUS_DISETUJUI => 'Disetujui',
+            self::STATUS_DIREVISI => 'Revisi',
         ];
     }
 
@@ -190,6 +203,18 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
 
         return is_string($this->lampiran) ? json_decode($this->lampiran, true) : $this->lampiran;
     }
+
+    public function addHistory($history, $revisi, $catatan, $userId)
+    {
+        $tracer = new JawabanPermohonanHistory();
+        $tracer->jawaban_id = $this->id;
+        $tracer->history_draft = $history;
+        $tracer->revisi_draft = $revisi;
+        $tracer->catatan = $catatan;
+        $tracer->created_by = $userId;
+        return $tracer->save(false);
+    }
+
 
 
 }
