@@ -70,10 +70,13 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                         </div>
 
 
-                        <?= $form->field($model, 'jenis_kelamin')->dropDownList([
-                            'Laki-laki' => 'Laki-laki',
-                            'Perempuan' => 'Perempuan'
-                        ], ['prompt' => '== Pilih Jenis Kelamin']) ?>
+                        <div id="field-jenis-kelamin">
+                            <?= $form->field($model, 'jenis_kelamin')->dropDownList([
+                                'Laki-laki' => 'Laki-laki',
+                                'Perempuan' => 'Perempuan'
+                            ], ['prompt' => '== Pilih Jenis Kelamin']) ?>
+                        </div>
+
 
                         <div id="field-ktp-pribadi">
                             <?= $form->field($model, 'ktp_pribadi')->widget(FileInput::class, [
@@ -375,6 +378,7 @@ function toggleKategoriForm() {
         $('#kelompok-fields').slideUp();
         $('#kelompok-fields-surat-kuasa').slideUp();
         $('#field-nama-lengkap').slideUp();
+        $('#field-jenis-kelamin').slideUp(); // hide
 
         $("label[for='permohonaninformasi-nik']").text('NIK Pimpinan');
         $("#field-ktp-pribadi-wrapper label.control-label").text('KTP Pimpinan');
@@ -385,6 +389,7 @@ function toggleKategoriForm() {
         $('#kelompok-fields').slideDown();
         $('#kelompok-fields-surat-kuasa').slideDown();
         $('#field-nama-lengkap').slideUp();
+        $('#field-jenis-kelamin').slideUp(); // hide
 
         $("label[for='permohonaninformasi-nik']").text('NIK Perwakilan Kelompok');
         $("#field-ktp-pribadi-wrapper label.control-label").text('KTP Perwakilan');
@@ -395,6 +400,7 @@ function toggleKategoriForm() {
         $('#kelompok-fields').slideUp();
         $('#kelompok-fields-surat-kuasa').slideUp();
         $('#field-nama-lengkap').slideDown();
+        $('#field-jenis-kelamin').slideDown(); // show
 
         $("label[for='permohonaninformasi-nik']").text('NIK');
         $("#field-ktp-pribadi-wrapper label.control-label").text('KTP Pribadi');
@@ -405,4 +411,5 @@ $(document).ready(toggleKategoriForm);
 $('#kategori-permintaan').on('change', toggleKategoriForm);
 JS);
 ?>
+
 

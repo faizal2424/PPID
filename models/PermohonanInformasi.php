@@ -78,7 +78,7 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             [['verified_by', 'verified_at', 'opd_id', 'created_by'], 'default', 'value' => null],
             [['metode'], 'default', 'value' => 'Online'],
             [['status_verifikasi'], 'default', 'value' => 'Menunggu'],
-            [['tanggal_permohonan','tahun','nomor_urut','jenis_kelamin','uuid','kode_permohonan', 'kategori_permintaan', 'nik', 'nama_lengkap', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan'], 'required'],
+            [['tanggal_permohonan','tahun','nomor_urut','uuid','kode_permohonan', 'kategori_permintaan', 'nik', 'nama_lengkap', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan'], 'required'],
             [['checklist_formulir','checklist_ktp','catatan_pemohon','nomor_pendaftaran','metode', 'kategori_permintaan', 'alamat', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan','status_verifikasi'], 'string'],
             [['verified_by', 'opd_id', 'created_by'], 'integer'],
             [['verified_at', 'created_at', 'updated_at','batas_waktu'], 'safe'],
@@ -92,6 +92,11 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
                 return $model->kategori_permintaan === 'Lembaga / Organisasi';
             }, 'whenClient' => "function (attribute, value) {
                 return $('#kategori-permintaan').val() === 'Lembaga / Organisasi';
+            }"],
+            [['jenis_kelamin'], 'required', 'when' => function ($model) {
+                return $model->kategori_permintaan === 'Perorangan';
+            }, 'whenClient' => "function (attribute, value) {
+                return $('#kategori-permintaan').val() === 'Perorangan';
             }"],
             [['ktp_pribadi'], 'required', 'on' => self::SCENARIO_CREATE],
             [['ktp_pribadi'], 'file', 
