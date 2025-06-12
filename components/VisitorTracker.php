@@ -31,6 +31,7 @@ class VisitorTracker extends Component
         // Simpan kunjungan baru
         $visitor = new VisitorStats();
         $visitor->ip_address = $ip;
+        $visitor->type = 'Backend';
         $visitor->user_agent = $agent;
         $visitor->url = $request->url;
         $visitor->referer = $request->referrer;
