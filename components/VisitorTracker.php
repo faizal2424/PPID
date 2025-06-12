@@ -8,7 +8,7 @@ use app\models\VisitorStats;
 
 class VisitorTracker extends Component
 {
-    public $intervalSeconds = 600; // 10 menit
+    public $intervalSeconds = 0; // 10 menit
     public $dailyLimitPerIP = false; // aktifkan limiter default per IP per hari
 
     public function track()
