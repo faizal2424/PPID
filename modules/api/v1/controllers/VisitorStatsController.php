@@ -53,13 +53,18 @@ class VisitorStatsController extends Controller
      * GET /api/visitor-stats?month=2025-06
      * or     /api/visitor-stats?month=2025-06&count=1
      */
-    public function actionIndex($month = null, $count = null)
+    public function actionIndex($month = null, $count = null, $type = null)
     {
         $query = VisitorStats::find();
 
         if ($month) {
             $query->andWhere(['like', 'visit_time', $month . '%']);
         }
+
+        if ($type) {
+            $query->andWhere(['type' => $type]);
+        }
+
 
         if ($count) {
             $total = $query->count();
