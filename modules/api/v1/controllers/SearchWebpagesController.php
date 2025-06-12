@@ -1,35 +1,32 @@
 <?php
 namespace app\modules\api\v1\controllers;
 
-use yii\rest\ActiveController;
+use yii\rest\Controller;
 use Yii;
 use yii\web\Response;
-use yii\data\ActiveDataProvider;
 use app\models\InformasiPublikInstansi;
 use app\models\DokumenInformasiPublik;
 
-class SearchWebpagesController extends ActiveController
+class SearchWebpagesController extends Controller
 {
-    public $modelClass = 'app\models\AplikasiOpd';
-
-    
     public function behaviors()
     {
         $behaviors = parent::behaviors();
 
-        // remove authentication filter
-        $auth = $behaviors['authenticator'];
+        // Simpan autentikasi lalu hapus untuk sementara
+        $auth = $behaviors['authenticator'] ?? null;
         unset($behaviors['authenticator']);
-        
-        // add CORS filter
+
+        // Tambahkan CORS
         $behaviors['corsFilter'] = [
             'class' => \yii\filters\Cors::class,
         ];
-        
-        // re-add authentication filter
-        $behaviors['authenticator'] = $auth;
-        // avoid authentication on CORS-pre-flight requests (HTTP OPTIONS method)
-        $behaviors['authenticator']['except'] = ['options'];
+
+        // Tambahkan kembali autentikasi, kecuali untuk OPTIONS
+        if ($auth) {
+            $behaviors['authenticator'] = $auth;
+            $behaviors['authenticator']['except'] = ['options'];
+        }
 
         return $behaviors;
     }
@@ -37,14 +34,15 @@ class SearchWebpagesController extends ActiveController
     public function actions()
     {
         $actions = parent::actions();
-        
-        // Nonaktifkan aksi create, update, delete
         unset($actions['create'], $actions['update'], $actions['delete']);
-        
-        // Sesuaikan data provider untuk index
-        $actions['index']['prepareDataProvider'] = [$this, 'prepareDataProvider'];
         return $actions;
     }
+
+    /**
+     * Endpoint pencarian sederhana
+     * @param string $q kata kunci pencarian
+     * @return array hasil pencarian
+     */
     public function actionIndex($q = '')
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
@@ -56,11 +54,12 @@ class SearchWebpagesController extends ActiveController
 
         $results = [];
 
+        // Informasi Publik Instansi
         $informasi = InformasiPublikInstansi::find()
             ->select(['uuid', 'judul'])
             ->where(['like', 'judul', $q])
-            ->asArray()
             ->limit(10)
+            ->asArray()
             ->all();
 
         foreach ($informasi as $item) {
@@ -71,20 +70,25 @@ class SearchWebpagesController extends ActiveController
             ];
         }
 
+        // Dokumen Informasi Publik + OPD
         $dokumen = DokumenInformasiPublik::find()
-            ->select(['dokumen_informasi_publik.uuid', 'dokumen_informasi_publik.nama_dokumen'])
-            ->joinWith('fkOpd') // pastikan relasi ini benar
-            ->where(['like', 'dokumen_informasi_publik.nama_dokumen', $q])
-            ->orWhere(['like', 'fk_opd.nama_opd', $q]) // gunakan alias tabel, bukan relasi
-            ->asArray()
+            ->alias('d')
+            ->select(['d.uuid', 'd.nama_dokumen', 'opd.nama_opd'])
+            ->joinWith(['fkOpd opd'], false)
+            ->where([
+                'or',
+                ['like', 'd.nama_dokumen', $q],
+                ['like', 'opd.nama_opd', $q],
+            ])
             ->limit(10)
+            ->asArray()
             ->all();
 
         foreach ($dokumen as $item) {
             $results[] = [
                 'type' => 'Dokumen Informasi Publik',
                 'judul' => $item['nama_dokumen'],
-                'opd' => $item['fkOpd']['nama_opd'] ?? '',
+                'opd' => $item['nama_opd'] ?? '',
                 'url' => '/dokumen-informasi-publik/' . $item['uuid'],
             ];
         }
