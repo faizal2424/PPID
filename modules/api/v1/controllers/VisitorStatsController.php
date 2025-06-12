@@ -58,7 +58,7 @@ class VisitorStatsController extends Controller
         $query = VisitorStats::find();
         // Jika hanya ingin hitungan (GET ?count=1&month=YYYY-MM)
         if ($month) {
-            $query->andWhere(new Expression("DATE_FORMAT(visit_time, '%Y-%m') = :month", [':month' => $month]));
+            $query->andWhere(new \yii\db\Expression("DATE_FORMAT(visit_time, '%Y-%m') = :month", [':month' => $month]));
         }
 
         if ($type) {
