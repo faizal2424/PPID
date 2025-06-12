@@ -38,6 +38,8 @@ class VisitorStatsController extends Controller
     // GET /api/visitor-stats
     public function actionIndex($month = null)
     {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+
         $query = VisitorStats::find();
 
         if ($month) {
