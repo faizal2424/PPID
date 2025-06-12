@@ -26,7 +26,7 @@ class VisitorStatsController extends Controller
         // Cegah spam: hanya satu kali per IP per hari
         $today = date('Y-m-d');
         $exists = VisitorStats::find()
-            ->where(['ip_address' => $request->userIP])
+            ->where(['ip_address' => $request->post('userType')])
             ->andWhere(['>=', 'visit_time', "$today 00:00:00"])
             ->andWhere(['<=', 'visit_time', "$today 23:59:59"])
             ->exists();
@@ -36,8 +36,9 @@ class VisitorStatsController extends Controller
         }
 
         $model = new VisitorStats();
-        $model->ip_address = $request->userIP;
-        $model->user_agent = $request->userAgent;
+        $model->type =  $request->post('userType');
+        $model->ip_address = $request->post('userIP');
+        $model->user_agent = $request->post('userAgent');
         $model->url = $request->post('url', Yii::$app->request->referrer ?? '');
         $model->referer = $request->post('referer', Yii::$app->request->referrer ?? '');
         $model->visit_time = date('Y-m-d H:i:s');
