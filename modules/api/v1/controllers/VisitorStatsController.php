@@ -51,14 +51,14 @@ class VisitorStatsController extends Controller
 
     /**
      * GET /api/visitor-stats?month=2025-06
-     * or     /api/visitor-stats?month=2025-06&count=1
+     * or     /api/visitor-stats?month=2025-06&count=1&type=backend
      */
     public function actionIndex($month = null, $count = null, $type = null)
     {
         $query = VisitorStats::find();
-
+        // Jika hanya ingin hitungan (GET ?count=1&month=YYYY-MM)
         if ($month) {
-            $query->andWhere(['like', 'visit_time', $month . '%']);
+            $query->andWhere(new Expression("DATE_FORMAT(visit_time, '%Y-%m') = :month", [':month' => $month]));
         }
 
         if ($type) {
