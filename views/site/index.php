@@ -65,11 +65,10 @@ $dataTahun = array_combine($years = array_reverse(range(2020, date('Y'))), $year
     <div class="row">
         <!-- filter -->
         <div class="col-12">
-            
-            <div class="card card-default">
-                <div class="card-header">
+            <div class="card ">
+                <!-- <div class="card-header">
                     <h5 class="card-title">Filter Chart</h5>
-                </div>
+                </div> -->
                 <div class="card-body">
                         <?php $form = ActiveForm::begin([
                         'method' => 'get',
