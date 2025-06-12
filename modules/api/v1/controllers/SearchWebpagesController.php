@@ -1,14 +1,14 @@
 <?php
-namespace app\controllers;
+namespace app\modules\api\v1\controllers;
 
-use yii\rest\Controller;
+use yii\rest\ActiveController;
 use Yii;
 use yii\web\Response;
 use yii\data\ActiveDataProvider;
 use app\models\InformasiPublikInstansi;
 use app\models\DokumenInformasiPublik;
 
-class SearchWebpagesController extends Controller
+class SearchWebpagesController extends ActiveController
 {
     public function actionIndex($q = '')
     {
