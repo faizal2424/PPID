@@ -114,13 +114,14 @@ class PermohonanInformasiController extends Controller
                     $permohonan->addTracer('Diproses', 'Menunggu Revisi dari PIC PPID Dinas',  Yii::$app->user->id);
                     $model->addHistory($model->draft_jawaban, $model->revisi_jawaban, $model->catatan, Yii::$app->user->id);
                 } else {
-                    $permohonan->addTracer($statusJawaban, 'Draf jawaban disetujui oleh PIC PPID Utama',  Yii::$app->user->id);
-                    // $permohonan->status_verifikasi = $statusJawaban;
+                    // $permohonan->addTracer($statusJawaban, 'Draf jawaban disetujui oleh PIC PPID Utama',  Yii::$app->user->id);
+                    $permohonan->status_verifikasi = 'Diproses';
                     // $permohonan->verified_at = date('Y-m-d H:i:s');
                     // $permohonan->verified_by = Yii::$app->user->id;
-                    // if($permohonan->save(false)){
-                    //     $permohonan->addTracer($statusJawaban, 'Draf jawaban disetujui oleh PPID Utama',  Yii::$app->user->id);
-                    // }
+                    if($permohonan->save(false)){
+                        $permohonan->addTracer($permohonan->status_verifikasi, 'Draf jawaban disetujui oleh PPID Utama',  Yii::$app->user->id);
+                    }
+                   return $this->redirect(['update', 'uuid' => $permohonan->uuid]);
                 }
             } else {
                 $permohonan->addTracer('Diproses', 'Verifikasi Oleh PIC Utama',  Yii::$app->user->id);
@@ -318,7 +319,8 @@ class PermohonanInformasiController extends Controller
                 $model->verified_by = $userId;
 
                 if ($status === 'Disetujui') {
-                    $model->addTracer('Selesai', 'Permohonan Informasi telah selesai dan jawaban dikirim melalui Email / Whatsapp', $userId);
+                    $model->tanggal_selesai = $now;
+                    $model->addTracer('Disetujui', 'Permohonan Informasi telah selesai dan jawaban dikirim melalui Email / Whatsapp', $userId);
                 } elseif ($status === 'Ditolak') {
                     $model->addTracer('Ditolak', 'Permohonan Informasi ditolak dan jawaban dikirim melalui Email / Whatsapp', $userId);
                 } else {

@@ -81,7 +81,7 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             [['tanggal_permohonan','tahun','nomor_urut','uuid','kode_permohonan', 'kategori_permintaan', 'nik', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan'], 'required'],
             [['checklist_formulir','checklist_ktp','catatan_pemohon','nomor_pendaftaran','metode', 'kategori_permintaan', 'alamat', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan','status_verifikasi'], 'string'],
             [['verified_by', 'opd_id', 'created_by'], 'integer'],
-            [['verified_at', 'created_at', 'updated_at','batas_waktu'], 'safe'],
+            [['verified_at', 'created_at', 'updated_at','batas_waktu','tanggal_selesai'], 'safe'],
             [['uuid','kode_permohonan'], 'string', 'max' => 36],
             [['nik', 'telepon'], 'string', 'max' => 20],
             [['nama_lengkap',  'email','jenis_kelamin'], 'string', 'max' => 255],

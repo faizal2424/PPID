@@ -11,7 +11,7 @@ use app\models\LoginForm;
 use app\models\ContactForm;
 use yii\web\ForbiddenHttpException;
 use app\helpers\PermohonanStatHelper;
-
+use app\components\PpidHelper;
 class SiteController extends Controller
 {
     /**
@@ -107,7 +107,7 @@ class SiteController extends Controller
     public function actionDashboard()
     {
         $user = Yii::$app->user;
-        if ($user->isGuest) {
+        // if (!$user->isGuest) {
             if ($user->can('ppid-dinas')) {
                 $profile = $user->identity->profile;
                 if (empty($profile->opd_id)) {
@@ -115,7 +115,7 @@ class SiteController extends Controller
                 } 
                 return $this->render('index');
             } 
-        }
+        // }
 
         // Render view untuk dashboard
         return $this->render('index');
@@ -188,14 +188,21 @@ class SiteController extends Controller
 
     public function actionChartData($tahun = null, $opdId = null)
     {
+        if (PpidHelper::isPpidDinas()) {
+        $opdId = Yii::$app->user->identity->profile->opd_id ?? null;
+        }
         Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
         $statusStats = PermohonanStatHelper::countByStatus($tahun, $opdId);
         $monthlyStats = PermohonanStatHelper::countMonthly($tahun, $opdId);
+        $timeStats = PermohonanStatHelper::avgProcessTimeMonthly($tahun, $opdId);
+        $statusTrend = PermohonanStatHelper::countMonthlyByStatus($tahun, $opdId);
 
         return [
             'status' => $statusStats,
             'bulanan' => $monthlyStats,
+            'waktuProses' => $timeStats,
+            'statusTrend' => $statusTrend,
         ];
     }
 }

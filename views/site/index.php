@@ -1,7 +1,17 @@
 <?php
+use kartik\select2\Select2;
+use app\components\PpidHelper;
+use yii\helpers\Html;
+use yii\helpers\ArrayHelper;
+use app\models\Opd;
+use yii\widgets\ActiveForm;
+
 $this->title = Yii::$app->name;
 $this->params['breadcrumbs'] = [['label' => $this->title]];
 $summary = \app\helpers\PermohonanStatHelper::summary();
+
+$tahunSelected = Yii::$app->request->get('tahun', date('Y'));
+$opdIdSelected = Yii::$app->request->get('opdId');
 ?>
 <div class="container-fluid">
     <!-- <div class="row">
@@ -42,7 +52,7 @@ $summary = \app\helpers\PermohonanStatHelper::summary();
     <div class="col-12 col-sm-6 col-md-3">
         <?= \hail812\adminlte\widgets\InfoBox::widget([
             'text' => 'Permohonan Diproses',
-            'number' => $summary['menunggu'].' <small>On Process</small>',
+            'number' => $summary['diproses'].' <small>On Process</small>',
             'icon' => 'fas fa-clock',
         ]) ?>
     </div>
@@ -196,53 +206,56 @@ $summary = \app\helpers\PermohonanStatHelper::summary();
     <div class="row">
         <!-- filter -->
         <div class="col-12">
-            <?php
-                use yii\helpers\Html;
-                use yii\helpers\ArrayHelper;
-                use app\models\Opd;
-            ?>
+         
             <div class="card">
                 <div class="card-header">
                     <h5 class="card-title">Filter Chart</h5>
                 </div>
                 <div class="card-body">
-                    <?php echo Html::beginForm(['site/index'], 'get', ['class' => 'form-inline row']); ?>
+                     <?php $form = ActiveForm::begin([
+                        'method' => 'get',
+                        'action' => ['site/index'],
+                        'options' => ['class' => 'form-group row', 'id' => 'filter-form'],
+                    ]); ?>
 
-                        <div class="form-group col-md-4 mb-2">
-                            <?= Html::dropDownList(
-                                'tahun',
-                                Yii::$app->request->get('tahun'),
-                                array_combine(range(date('Y'), 2020), range(date('Y'), 2020)),
-                                ['prompt' => 'Pilih Tahun', 'class' => 'form-control w-100']
-                            ) ?>
-                        </div>
+                    <div class="form-group col-md-4 mb-2">
+                        <?= Select2::widget([
+                            'name' => 'tahun',
+                            'value' => $tahunSelected,
+                            'data' => array_combine(range(date('Y'), 2020), range(date('Y'), 2020)),
+                            'options' => ['placeholder' => 'Pilih Tahun'],
+                            'pluginOptions' => ['allowClear' => true],
+                        ]) ?>
+                    </div>
 
+                    <?php if (PpidHelper::isPpidUtama() || PpidHelper::isPpidStaff()): ?>
                         <div class="form-group col-md-5 mb-2">
-                            <?= Html::dropDownList(
-                                'opdId',
-                                Yii::$app->request->get('opdId'),
-                                ArrayHelper::map(Opd::find()->all(), 'id', 'nama_opd'),
-                                ['prompt' => 'Pilih OPD', 'class' => 'form-control w-100']
-                            ) ?>
+                            <?= Select2::widget([
+                                'name' => 'opdId',
+                                'value' => $opdIdSelected,
+                                'data' => ArrayHelper::map(Opd::find()->all(), 'id', 'nama_opd'),
+                                'options' => ['placeholder' => 'Pilih OPD'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ]) ?>
                         </div>
+                    <?php endif; ?>
 
-                        <div class="form-group col-md-3 mb-2">
-                            <?= Html::submitButton('Tampilkan', ['class' => 'btn btn-primary w-100']) ?>
-                        </div>
+                    <div class="form-group col-md-3 mb-2">
+                        <?= Html::submitButton('Tampilkan', ['class' => 'btn btn-primary w-100']) ?>
+                    </div>
 
-                    <?php echo Html::endForm(); ?>
+                    <?php ActiveForm::end(); ?>
                 </div>
             </div>
         </div>
 
-        <!-- Bar Chart Card -->
+        <!-- Pie Chart Card -->
         <div class="col-12 col-sm-6 col-md-4">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="card-title">Bar Chart - Jumlah Permohonan</h5>
+                    <h5 class="card-title">Statistik - Distribusi Permohonan</h5>
                 </div>
                 <div class="card-body">
-                    <!-- <canvas id="barChart" width="400" height="400"></canvas> -->
                     <canvas id="statusChart" width="400" height="400"></canvas>
                 </div>
             </div>
@@ -252,118 +265,186 @@ $summary = \app\helpers\PermohonanStatHelper::summary();
         <div class="col-12 col-sm-6 col-md-4">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="card-title">Line Chart - Waktu Proses</h5>
+                    <h5 class="card-title">Statistik - Waktu Proses</h5>
                 </div>
                 <div class="card-body">
-                    <!-- <canvas id="lineChart" width="400" height="400"></canvas> -->
-                    <canvas id="monthlyChart" width="400" height="400"></canvas>
+                    <canvas id="timeProcessChart" width="400" height="400"></canvas>
                 </div>
             </div>
         </div>
 
-        <!-- Pie Chart Card -->
+        <!-- Stacked Bar Chart Card -->
         <div class="col-12 col-sm-6 col-md-4">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="card-title">Pie Chart - Distribusi Permohonan</h5>
+                    <h5 class="card-title">Statistik - Tren Status Permohonan per Bulan</h5>
                 </div>
                 <div class="card-body">
-                    <canvas id="pieChart" width="400" height="400"></canvas>
+                    <canvas id="statusTrendChart" width="400" height="400"></canvas>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<script>
-   
-    // Pie Chart
-    var ctxPie = document.getElementById('pieChart').getContext('2d');
-    var pieChart = new Chart(ctxPie, {
-        type: 'pie',
-        data: {
-            labels: ['Permohonan Diterima', 'Permohonan Ditolak', 'Permohonan Diproses'],
-            datasets: [{
-                data: [300, 50, 100], // Dummy data
-                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56'],
-                hoverOffset: 4
-            }]
-        }
-    });
-</script>
 
 <?php
+
 $url = \yii\helpers\Url::to(['/site/chart-data', 'tahun' => date('Y')]);
+
 $script = <<<JS
+const bulanLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const statusTypes = ['Menunggu', 'Diproses', 'Disetujui', 'Ditolak'];
+const statusColors = {
+    'Menunggu': '#36A2EB',
+    'Diproses': '#FFCE56',
+    'Disetujui': '#63ff93',
+    'Ditolak': '#FF6384'
+};
+
+// === FETCH DATA CHART ===
 fetch('$url')
     .then(response => response.json())
     .then(data => {
-        // // Status chart
-        // const statusData = {
-        //     labels: data.status.map(item => item.status_verifikasi),
-        //     datasets: [{
-        //         label: 'Permohonan per Status',
-        //         data: data.status.map(item => item.jumlah),
-        //         backgroundColor: ['#f39c12', '#00a65a', '#f56954', '#00c0ef']
-        //     }]
-        // };
-        // new Chart(document.getElementById('statusChart'), {
-        //     type: 'bar',
-        //     data: statusData
-        // });
+        renderStatusPieChart(data.status);
+        renderWaktuProsesChart(data.waktuProses);
+        renderStatusTrendChart(data.statusTrend);
+    });
 
-        // Monthly chart
-        const monthlyData = {
-            labels: data.bulanan.map(item => 'Bulan ' + item.bulan),
-            datasets: [{
-                label: 'Permohonan per Bulan',
-                data: data.bulanan.map(item => item.jumlah),
-                backgroundColor: '#3c8dbc'
-            }]
-        };
-        new Chart(document.getElementById('monthlyChart'), {
-            type: 'line',
-            data: monthlyData
-        });
-
-        // Status Pie Chart
-        const statusPieData = {
-            labels: data.status.map(item => item.status_verifikasi),
+// === STATUS PIE CHART ===
+function renderStatusPieChart(statusData) {
+    const ctx = document.getElementById('statusChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: statusData.map(item => item.status_verifikasi),
             datasets: [{
                 label: 'Permohonan per Status',
-                data: data.status.map(item => item.jumlah),
-                backgroundColor: ['#f39c12', '#00a65a', '#f56954', '#00c0ef'],
+                data: statusData.map(item => item.jumlah),
+                backgroundColor: statusData.map(item => statusColors[item.status_verifikasi] || '#ccc'),
                 borderColor: '#fff',
                 borderWidth: 2
             }]
-        };
-
-        new Chart(document.getElementById('statusChart'), {
-            type: 'pie',
-            data: statusPieData,
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'top'
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                const label = context.label || '';
-                                const value = context.parsed;
-                                return label;
-                            }
-                        }
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: {
+                    callbacks: {
+                        label: context => context.parsed + ' Permohonan'
                     }
                 }
             }
-        });
-
+        }
     });
+}
+
+// === LINE CHART: WAKTU PROSES ===
+function renderWaktuProsesChart(waktuData) {
+    const ctx = document.getElementById('timeProcessChart').getContext('2d');
+    const values = Array(12).fill(null);
+    waktuData.forEach(item => {
+        const idx = parseInt(item.bulan) - 1;
+        values[idx] = parseFloat(item.rata_hari);
+    });
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: bulanLabels,
+            datasets: [{
+                label: 'Rata-rata Waktu Proses (hari)',
+                data: values,
+                borderColor: '#00a65a',
+                backgroundColor: 'rgba(0, 166, 90, 0.2)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: true },
+                tooltip: {
+                    callbacks: {
+                        label: context => context.parsed.y + ' hari'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Hari'
+                    }
+                }
+            }
+        }
+    });
+}
+
+// === STACKED BAR CHART: STATUS PER BULAN ===
+function renderStatusTrendChart(statusTrendData) {
+    const ctx = document.getElementById('statusTrendChart').getContext('2d');
+    
+    // Inisialisasi 0 untuk tiap bulan x status
+    const monthlyStatus = {};
+    statusTypes.forEach(status => {
+        monthlyStatus[status] = Array(12).fill(0);
+    });
+
+    statusTrendData.forEach(item => {
+        const monthIndex = parseInt(item.bulan) - 1;
+        const status = item.status_verifikasi;
+        if (monthlyStatus[status] !== undefined) {
+            monthlyStatus[status][monthIndex] = parseInt(item.jumlah);
+        }
+    });
+
+    const datasets = statusTypes.map(status => ({
+        label: status,
+        data: monthlyStatus[status],
+        backgroundColor: statusColors[status],
+        stack: 'permohonan'
+    }));
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: bulanLabels,
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                tooltip: {
+                    mode: 'index',
+                    intersect: false
+                },
+                legend: {
+                    position: 'top'
+                }
+            },
+            scales: {
+                x: { stacked: true },
+                y: {
+                    stacked: true,
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Jumlah Permohonan'
+                    }
+                }
+            }
+        }
+    });
+}
 JS;
 
 $this->registerJs($script);
 ?>
+
 
 </div>

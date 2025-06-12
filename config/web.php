@@ -228,6 +228,16 @@ $config = [
                             '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
                         ],
                     ],
+
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/aplikasi-opd'],
+                        'pluralize' => false,
+                        // 'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                        ],
+                    ],
                 ],
         ],  
 

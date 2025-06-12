@@ -4,6 +4,7 @@ namespace app\helpers;
 
 use Yii;
 use app\models\PermohonanInformasi;
+use app\components\PpidHelper;
 use yii\db\Expression;
 
 class PermohonanStatHelper
@@ -13,19 +14,32 @@ class PermohonanStatHelper
      */
     public static function total()
     {
-        return PermohonanInformasi::find()
-            ->andWhere(['status_verifikasi' => ['Menunggu', 'Diproses']])
-            ->count();
-    }
+        $query = PermohonanInformasi::find()
+            ->andWhere(['status_verifikasi' => ['Menunggu', 'Diproses']]);
+        if (PpidHelper::isPpidDinas()) {
+            $opdIdSet = Yii::$app->user->identity->profile->opd_id;
+            if ($opdIdSet !== null) {
+                $query->andWhere(['opd_id' => $opdIdSet]);
+            }
+        }
 
+        return $query->count();
+    }
     /**
      * Total permohonan dengan status tertentu (misal: 'menunggu', 'disetujui', dll)
      */
     public static function totalByStatus($status)
     {
-        return PermohonanInformasi::find()
-            ->andWhere(['status_verifikasi' => $status])
-            ->count();
+        $query = PermohonanInformasi::find()
+            ->andWhere(['status_verifikasi' => $status]);
+
+        if (PpidHelper::isPpidDinas()) {
+            $opdIdSet = Yii::$app->user->identity->profile->opd_id;
+            if ($opdIdSet !== null) {
+                $query->andWhere(['opd_id' => $opdIdSet]);
+            }
+        }
+        return $query->count();
     }
 
     /**
@@ -57,6 +71,7 @@ class PermohonanStatHelper
             'total' => self::total(),
             'menunggu' => self::totalByStatus('menunggu'),
             'ditolak' => self::totalByStatus('ditolak'),
+            'diproses' => self::totalByStatus(['menunggu', 'diproses']),
             'disetujui' => self::totalByStatus('disetujui'),
         ];
     }
@@ -108,4 +123,50 @@ class PermohonanStatHelper
 
         return $query->asArray()->all();
     }
+
+    public static function countMonthlyByStatus($tahun = null, $opdId = null)
+    {
+        $query = PermohonanInformasi::find()
+            ->select([
+                new Expression('MONTH(tanggal_permohonan) AS bulan'),
+                'status_verifikasi',
+                new Expression('COUNT(*) AS jumlah')
+            ])
+            ->groupBy(['bulan', 'status_verifikasi'])
+            ->orderBy(['bulan' => SORT_ASC]);
+
+        if ($tahun) {
+            $query->andWhere(new Expression('YEAR(tanggal_permohonan) = :tahun', [':tahun' => $tahun]));
+        }
+
+        if ($opdId) {
+            $query->andWhere(['opd_id' => $opdId]);
+        }
+
+        return $query->asArray()->all();
+    }
+
+
+    public static function avgProcessTimeMonthly($tahun = null, $opdId = null)
+    {
+        $query = PermohonanInformasi::find()
+            ->select([
+                new Expression('MONTH(tanggal_permohonan) AS bulan'),
+                new Expression('AVG(DATEDIFF(tanggal_selesai, tanggal_permohonan)) AS rata_hari')
+            ])
+            ->andWhere(['not', ['tanggal_selesai' => null]])
+            ->groupBy(['bulan'])
+            ->orderBy(['bulan' => SORT_ASC]);
+
+        if ($tahun) {
+            $query->andWhere(new Expression('YEAR(tanggal_permohonan) = :tahun', [':tahun' => $tahun]));
+        }
+
+        if ($opdId) {
+            $query->andWhere(['opd_id' => $opdId]);
+        }
+
+        return $query->asArray()->all();
+    }
+
 }
