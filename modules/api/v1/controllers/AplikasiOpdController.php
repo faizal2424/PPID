@@ -56,7 +56,7 @@ class AplikasiOpdController extends ActiveController
         $dataProvider =  new ActiveDataProvider([
             'query' => $query->orderBy(['created_at' => SORT_ASC]),
             'pagination' => [
-                'pageSize' => Yii::$app->request->get('per-page', 10),
+                'pageSize' => Yii::$app->request->get('per-page', 100),
             ],
         ]);
 
