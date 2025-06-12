@@ -15,14 +15,28 @@ class VisitorStatsController extends Controller
         return $behaviors;
     }
 
-    // POST /api/visitor-stats
+    /**
+     * POST /api/visitor-stats
+     * Simpan data kunjungan
+     */
     public function actionCreate()
     {
         $request = Yii::$app->request;
 
+        // Cegah spam: hanya satu kali per IP per hari
+        $today = date('Y-m-d');
+        $exists = VisitorStats::find()
+            ->where(['ip_address' => $request->userIP])
+            ->andWhere(['>=', 'visit_time', "$today 00:00:00"])
+            ->andWhere(['<=', 'visit_time', "$today 23:59:59"])
+            ->exists();
+
+        if ($exists) {
+            return ['message' => 'Already logged today'];
+        }
+
         $model = new VisitorStats();
         $model->ip_address = $request->userIP;
-        $model->type = $request->userType;
         $model->user_agent = $request->userAgent;
         $model->url = $request->post('url', Yii::$app->request->referrer ?? '');
         $model->referer = $request->post('referer', Yii::$app->request->referrer ?? '');
@@ -35,15 +49,21 @@ class VisitorStatsController extends Controller
         return ['error' => 'Failed to log visitor', 'details' => $model->errors];
     }
 
-    // GET /api/visitor-stats
-    public function actionIndex($month = null)
+    /**
+     * GET /api/visitor-stats?month=2025-06
+     * or     /api/visitor-stats?month=2025-06&count=1
+     */
+    public function actionIndex($month = null, $count = null)
     {
-        Yii::$app->response->format = Response::FORMAT_JSON;
-
         $query = VisitorStats::find();
 
         if ($month) {
-            $query->where(['like', 'visit_time', $month . '%']); // format: YYYY-MM
+            $query->andWhere(['like', 'visit_time', $month . '%']);
+        }
+
+        if ($count) {
+            $total = $query->count();
+            return ['count' => (int) $total];
         }
 
         return $query
@@ -52,5 +72,4 @@ class VisitorStatsController extends Controller
             ->asArray()
             ->all();
     }
-
 }
