@@ -27,6 +27,7 @@ class VisitorStatsController extends Controller
         $today = date('Y-m-d');
         $exists = VisitorStats::find()
             ->where(['ip_address' => $request->post('userIP')])
+            ->andWhere(['type' => $request->post('userType')])
             ->andWhere(['>=', 'visit_time', "$today 00:00:00"])
             ->andWhere(['<=', 'visit_time', "$today 23:59:59"])
             ->exists();
