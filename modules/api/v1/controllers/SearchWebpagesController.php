@@ -89,7 +89,7 @@ class SearchWebpagesController extends Controller
                 'type' => 'Dokumen Informasi Publik',
                 'judul' => $item['nama_dokumen'],
                 'opd' => $item['nama_opd'] ?? '',
-                'url' => '/dokumen-informasi-publik/' . $item['uuid'],
+                'url' => '/dokumen-informasi-publik',
             ];
         }
 
