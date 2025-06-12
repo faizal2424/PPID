@@ -26,7 +26,7 @@ class VisitorStatsController extends Controller
         // Cegah spam: hanya satu kali per IP per hari
         $today = date('Y-m-d');
         $exists = VisitorStats::find()
-            ->where(['ip_address' => $request->post('userType')])
+            ->where(['ip_address' => $request->post('userIP')])
             ->andWhere(['>=', 'visit_time', "$today 00:00:00"])
             ->andWhere(['<=', 'visit_time', "$today 23:59:59"])
             ->exists();
