@@ -12,19 +12,22 @@ class PermohonanStatHelper
     /**
      * Total semua permohonan
      */
-    public static function total()
+    public static function total($sidebar = null)
     {
-        $query = PermohonanInformasi::find()
-            ->andWhere(['status_verifikasi' => ['Menunggu', 'Diproses']]);
+        $statuses = $sidebar ? ['Menunggu', 'Diproses'] : ['Menunggu', 'Diproses', 'Disetujui', 'Ditolak'];
+
+        $query = PermohonanInformasi::find()->andWhere(['status_verifikasi' => $statuses]);
+
         if (PpidHelper::isPpidDinas()) {
-            $opdIdSet = Yii::$app->user->identity->profile->opd_id;
-            if ($opdIdSet !== null) {
-                $query->andWhere(['opd_id' => $opdIdSet]);
+            $opdId = Yii::$app->user->identity->profile->opd_id;
+            if ($opdId !== null) {
+                $query->andWhere(['opd_id' => $opdId]);
             }
         }
 
         return $query->count();
     }
+
     /**
      * Total permohonan dengan status tertentu (misal: 'menunggu', 'disetujui', dll)
      */

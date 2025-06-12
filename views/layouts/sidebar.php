@@ -85,7 +85,7 @@ use app\models\search\KeberatanInformasi;
                         'label' => 'Permohonan',
                         'icon' => 'fas fa-file-alt', // ikon file dokumen permohonan
                         'url' => ['/permohonan-informasi'],
-                        'badge' => '<span class="right badge badge-warning">' . PermohonanStatHelper::total() . '</span>',
+                        'badge' => '<span class="right badge badge-warning">' . PermohonanStatHelper::total(true) . '</span>',
                         'visible' => Yii::$app->user->can("layanan-ppid") || Yii::$app->user->can('layanan-ppid-dinas'),
                     ],
                     [

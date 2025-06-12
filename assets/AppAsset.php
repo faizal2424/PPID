@@ -24,7 +24,7 @@ class AppAsset extends AssetBundle
     ];
     public $js = [
         'js/handler.js',
-        'js/script.js',
+        // 'js/script.js',
     ];
     public $depends = [
         'yii\web\YiiAsset',

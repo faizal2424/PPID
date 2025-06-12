@@ -5,224 +5,78 @@ use yii\helpers\Html;
 use yii\helpers\ArrayHelper;
 use app\models\Opd;
 use yii\widgets\ActiveForm;
-
+use kartik\daterange\DateRangePicker;
+use yii\web\JsExpression;
 $this->title = Yii::$app->name;
 $this->params['breadcrumbs'] = [['label' => $this->title]];
 $summary = \app\helpers\PermohonanStatHelper::summary();
 
 $tahunSelected = Yii::$app->request->get('tahun', date('Y'));
 $opdIdSelected = Yii::$app->request->get('opdId');
+$dataTahun = array_combine($years = array_reverse(range(2020, date('Y'))), $years);
+
 ?>
 <div class="container-fluid">
-    <!-- <div class="row">
-        <div class="col-lg-6">
-            <?= \hail812\adminlte\widgets\Alert::widget([
-                'type' => 'success',
-                'body' => '<h3>Congratulation!</h3>',
-            ]) ?>
-            <?= \hail812\adminlte\widgets\Callout::widget([
-                'type' => 'danger',
-                'head' => 'I am a danger callout!',
-                'body' => 'There is a problem that we need to fix. A wonderful serenity has taken possession of my entire soul, like these sweet mornings of spring which I enjoy with my whole heart.'
-            ]) ?>
-        </div>
-    </div> -->
     <div class="row">
-    <!-- Dummy Data for PPID Stats -->
-
-    <!-- Total Requests -->
-    <div class="col-12 col-sm-6 col-md-3">
-        <?= \hail812\adminlte\widgets\InfoBox::widget([
-            'text' => 'Total Permohonan',
-            'number' =>  $summary['total'].' <small>Requests</small>',
-            'icon' => 'fas fa-file-alt',
-        ]) ?>
-    </div>
-
-    <!-- Approved Requests -->
-    <div class="col-12 col-sm-6 col-md-3">
-        <?= \hail812\adminlte\widgets\InfoBox::widget([
-            'text' => 'Permohonan Disetujui',
-            'number' =>  $summary['disetujui'].' <small>Approved</small>',
-            'icon' => 'fas fa-check-circle',
-        ]) ?>
-    </div>
-
-    <!-- Pending Requests -->
-    <div class="col-12 col-sm-6 col-md-3">
-        <?= \hail812\adminlte\widgets\InfoBox::widget([
-            'text' => 'Permohonan Diproses',
-            'number' => $summary['diproses'].' <small>On Process</small>',
-            'icon' => 'fas fa-clock',
-        ]) ?>
-    </div>
-
-    <!-- Rejected Requests -->
-    <div class="col-12 col-sm-6 col-md-3">
-        <?= \hail812\adminlte\widgets\InfoBox::widget([
-            'text' => 'Permohonan Ditolak',
-            'number' => $summary['ditolak'].' <small>Rejected</small>',
-            'icon' => 'fas fa-times-circle',
-        ]) ?>
-    </div>
-</div>
-
-    <!-- <div class="row">
+        <!-- Total Requests -->
         <div class="col-12 col-sm-6 col-md-3">
             <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'CPU Traffic',
-                'number' => '10 <small>%</small>',
-                'icon' => 'fas fa-cog',
-                
+                'text' => 'Total Permohonan',
+                'number' => Html::encode($summary['total'] ?? 0) . ' <small>Requests</small>',
+                'icon' => 'fas fa-file-alt',
             ]) ?>
         </div>
-        <div class="col-12 col-sm-6 col-md-3">
-            <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'CPU Traffic',
-                'number' => '10 <small>%</small>',
-                'icon' => 'fas fa-cog',
-            ]) ?>
-        </div>
-        <div class="col-12 col-sm-6 col-md-3">
-            <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'CPU Traffic',
-                'number' => '10 <small>%</small>',
-                'icon' => 'fas fa-cog',
-            ]) ?>
-        </div>
-        <div class="col-12 col-sm-6 col-md-3">
-            <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'CPU Traffic',
-                'number' => '10 <small>%</small>',
-                'icon' => 'fas fa-cog',
-            ]) ?>
-        </div>
-    </div> -->
 
-    <!-- <div class="row">
-        <div class="col-md-4 col-sm-6 col-12">
+        <!-- Approved Requests -->
+        <div class="col-12 col-sm-6 col-md-3">
             <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'Messages',
-                'number' => '1,410',
-                'icon' => 'far fa-envelope',
+                'text' => 'Permohonan Disetujui',
+                'number' => $summary['disetujui'] . ' <small>Approved</small>',
+                'icon' => 'fas fa-check-circle',
+                // 'iconOptions' => ['class' => 'bg-success'],
             ]) ?>
         </div>
-        <div class="col-md-4 col-sm-6 col-12">
+
+        <!-- Pending Requests -->
+        <div class="col-12 col-sm-6 col-md-3">
             <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'Bookmarks',
-                'number' => '410',
-                 'theme' => 'success',
-                'icon' => 'far fa-flag',
+                'text' => 'Permohonan Diproses',
+                'number' => $summary['diproses'].' <small>On Process</small>',
+                'icon' => 'fas fa-clock',
             ]) ?>
         </div>
-        <div class="col-md-4 col-sm-6 col-12">
+
+        <!-- Rejected Requests -->
+        <div class="col-12 col-sm-6 col-md-3">
             <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'Uploads',
-                'number' => '13,648',
-                'theme' => 'gradient-warning',
-                'icon' => 'far fa-copy',
+                'text' => 'Permohonan Ditolak',
+                'number' => $summary['ditolak'].' <small>Rejected</small>',
+                'icon' => 'fas fa-times-circle',
             ]) ?>
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-md-4 col-sm-6 col-12">
-            <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'Bookmarks',
-                'number' => '41,410',
-                'icon' => 'far fa-bookmark',
-                'progress' => [
-                    'width' => '70%',
-                    'description' => '70% Increase in 30 Days'
-                ]
-            ]) ?>
-        </div>
-        <div class="col-md-4 col-sm-6 col-12">
-            <?php $infoBox = \hail812\adminlte\widgets\InfoBox::begin([
-                'text' => 'Likes',
-                'number' => '41,410',
-                'theme' => 'success',
-                'icon' => 'far fa-thumbs-up',
-                'progress' => [
-                    'width' => '70%',
-                    'description' => '70% Increase in 30 Days'
-                ]
-            ]) ?>
-            <?= \hail812\adminlte\widgets\Ribbon::widget([
-                'id' => $infoBox->id.'-ribbon',
-                'text' => 'Ribbon',
-            ]) ?>
-            <?php \hail812\adminlte\widgets\InfoBox::end() ?>
-        </div>
-        <div class="col-md-4 col-sm-6 col-12">
-            <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'Events',
-                'number' => '41,410',
-                'theme' => 'gradient-warning',
-                'icon' => 'far fa-calendar-alt',
-                'progress' => [
-                    'width' => '70%',
-                    'description' => '70% Increase in 30 Days'
-                ],
-                'loadingStyle' => true
-            ]) ?>
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="col-lg-4 col-md-6 col-sm-6 col-12">
-            <?= \hail812\adminlte\widgets\SmallBox::widget([
-                'title' => '150',
-                'text' => 'New Orders',
-                'icon' => 'fas fa-shopping-cart',
-            ]) ?>
-        </div>
-        <div class="col-lg-4 col-md-6 col-sm-6 col-12">
-            <?php $smallBox = \hail812\adminlte\widgets\SmallBox::begin([
-                'title' => '150',
-                'text' => 'New Orders',
-                'icon' => 'fas fa-shopping-cart',
-                'theme' => 'success'
-            ]) ?>
-            <?= \hail812\adminlte\widgets\Ribbon::widget([
-                'id' => $smallBox->id.'-ribbon',
-                'text' => 'Ribbon',
-                'theme' => 'warning',
-                'size' => 'lg',
-                'textSize' => 'lg'
-            ]) ?>
-            <?php \hail812\adminlte\widgets\SmallBox::end() ?>
-        </div>
-        <div class="col-lg-4 col-md-6 col-sm-6 col-12">
-            <?= \hail812\adminlte\widgets\SmallBox::widget([
-                'title' => '44',
-                'text' => 'User Registrations',
-                'icon' => 'fas fa-user-plus',
-                'theme' => 'gradient-success',
-                'loadingStyle' => true
-            ]) ?>
-        </div>
-    </div> -->
     <div class="row">
         <!-- filter -->
         <div class="col-12">
-         
-            <div class="card">
+            
+            <div class="card card-default">
                 <div class="card-header">
                     <h5 class="card-title">Filter Chart</h5>
                 </div>
                 <div class="card-body">
-                     <?php $form = ActiveForm::begin([
+                        <?php $form = ActiveForm::begin([
                         'method' => 'get',
                         'action' => ['site/index'],
                         'options' => ['class' => 'form-group row', 'id' => 'filter-form'],
                     ]); ?>
 
                     <div class="form-group col-md-4 mb-2">
+                        <?= Html::label('Tahun', 'tahun', ['class' => 'form-label']) ?>
                         <?= Select2::widget([
                             'name' => 'tahun',
                             'value' => $tahunSelected,
-                            'data' => array_combine(range(date('Y'), 2020), range(date('Y'), 2020)),
+                            'data' => $dataTahun,
                             'options' => ['placeholder' => 'Pilih Tahun'],
                             'pluginOptions' => ['allowClear' => true],
                         ]) ?>
@@ -230,6 +84,7 @@ $opdIdSelected = Yii::$app->request->get('opdId');
 
                     <?php if (PpidHelper::isPpidUtama() || PpidHelper::isPpidStaff()): ?>
                         <div class="form-group col-md-5 mb-2">
+                            <?= Html::label('Perangkat Daerah', 'opdId', ['class' => 'form-label']) ?>
                             <?= Select2::widget([
                                 'name' => 'opdId',
                                 'value' => $opdIdSelected,
@@ -241,8 +96,12 @@ $opdIdSelected = Yii::$app->request->get('opdId');
                     <?php endif; ?>
 
                     <div class="form-group col-md-3 mb-2">
+                        <label class="form-label" for="button">Aksi</label>
                         <?= Html::submitButton('Tampilkan', ['class' => 'btn btn-primary w-100']) ?>
                     </div>
+                        <!-- <div class="form-group col-md-3 mb-2">
+                        <?= Html::a('Reset', ['site/index'], ['class' => 'btn btn-secondary w-100']) ?>
+                        </div> -->
 
                     <?php ActiveForm::end(); ?>
                 </div>
@@ -251,7 +110,7 @@ $opdIdSelected = Yii::$app->request->get('opdId');
 
         <!-- Pie Chart Card -->
         <div class="col-12 col-sm-6 col-md-4">
-            <div class="card">
+            <div class="card card-primary">
                 <div class="card-header">
                     <h5 class="card-title">Statistik - Distribusi Permohonan</h5>
                 </div>
@@ -263,7 +122,7 @@ $opdIdSelected = Yii::$app->request->get('opdId');
 
         <!-- Line Chart Card -->
         <div class="col-12 col-sm-6 col-md-4">
-            <div class="card">
+            <div class="card card-warning">
                 <div class="card-header">
                     <h5 class="card-title">Statistik - Waktu Proses</h5>
                 </div>
@@ -275,7 +134,7 @@ $opdIdSelected = Yii::$app->request->get('opdId');
 
         <!-- Stacked Bar Chart Card -->
         <div class="col-12 col-sm-6 col-md-4">
-            <div class="card">
+            <div class="card card-info">
                 <div class="card-header">
                     <h5 class="card-title">Statistik - Tren Status Permohonan per Bulan</h5>
                 </div>
@@ -285,14 +144,56 @@ $opdIdSelected = Yii::$app->request->get('opdId');
             </div>
         </div>
     </div>
-</div>
 
+    <?php if(PpidHelper::isPpidUtama() || PpidHelper::isPpidStaff()): ?>
+    <!-- visitor chart -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-danger shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Statistik - Visitor</h5>
+                </div>
+                <div class="card-body">
+                    <select id="filterType" class="form-select w-auto">
+                        <option value="month">Bulan Ini</option>
+                        <option value="day">Hari Ini</option>
+                        <option value="year">Tahun Ini</option>
+                        <option value="custom">== Custom Range ==</option>
+                    </select>
+                    <br />                
+                    <div id="customRange" class="row g-3 mb-3 d-none">
+                        <div class="col-md-5">
+                            <?= Html::label('Tanggal Awal', 'awal', ['class' => 'form-label']) ?>
+                            <input type="date" id="startDate" class="form-control" placeholder="Mulai">
+                        </div>
+                        <div class="col-md-5">
+                            <?= Html::label('Tanggal Akhir', 'akhir', ['class' => 'form-label']) ?>
+                            <input type="date" id="endDate" class="form-control" placeholder="Selesai">
+                        </div>
+                        <div class="col-md-2">
+                            <?= Html::label('Aksi', 'aksi', ['class' => 'form-label']) ?>
+                            <button id="applyCustomRange" class="btn btn-primary w-100">Terapkan</button>
+                        </div>
+                    </div>
+
+                    <canvas id="visitorChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+</div>
 
 <?php
 
 $url = \yii\helpers\Url::to(['/site/chart-data', 'tahun' => date('Y')]);
 
 $script = <<<JS
+// ganti backgorund
+document.getElementById('w1-icon').className = 'info-box-icon bg-success';
+document.getElementById('w2-icon').className = 'info-box-icon bg-warning';
+document.getElementById('w3-icon').className = 'info-box-icon bg-danger';
+
 const bulanLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const statusTypes = ['Menunggu', 'Diproses', 'Disetujui', 'Ditolak'];
 const statusColors = {
@@ -302,19 +203,58 @@ const statusColors = {
     'Ditolak': '#FF6384'
 };
 
+$('#filter-form').on('submit', function(e) {
+    e.preventDefault(); // cegah reload halaman
+    const formData = $(this).serialize();
+    $.ajax({
+        url: '/site/chart-data?' + formData,
+        method: 'GET',
+        dataType: 'json',
+        success: function(data) {
+            renderStatusPieChart(data.status);
+            renderWaktuProsesChart(data.waktuProses);
+            renderStatusTrendChart(data.statusTrend);
+        },
+        error: function(xhr, status, error) {
+            console.error('Gagal memuat data chart:', error);
+        }
+    });
+});
+
 // === FETCH DATA CHART ===
-fetch('$url')
-    .then(response => response.json())
-    .then(data => {
+// fetch('$url')
+//     .then(response => response.json())
+//     .then(data => {
+//         renderStatusPieChart(data.status);
+//         renderWaktuProsesChart(data.waktuProses);
+//         renderStatusTrendChart(data.statusTrend);
+//     });
+// === AJAX DATA CHART ===
+$.ajax({
+    url: '$url',
+    method: 'GET',
+    dataType: 'json',
+    success: function(data) {
         renderStatusPieChart(data.status);
         renderWaktuProsesChart(data.waktuProses);
         renderStatusTrendChart(data.statusTrend);
-    });
+    },
+    error: function(xhr, status, error) {
+        console.error('Gagal memuat data chart:', error);
+    }
+});
 
 // === STATUS PIE CHART ===
+let statusChartInstance = null; 
 function renderStatusPieChart(statusData) {
     const ctx = document.getElementById('statusChart').getContext('2d');
-    new Chart(ctx, {
+
+    // Hancurkan chart lama jika sudah ada
+    if (statusChartInstance !== null) {
+        statusChartInstance.destroy();
+    }
+
+    statusChartInstance = new Chart(ctx, {
         type: 'pie',
         data: {
             labels: statusData.map(item => item.status_verifikasi),
@@ -341,15 +281,21 @@ function renderStatusPieChart(statusData) {
 }
 
 // === LINE CHART: WAKTU PROSES ===
+let timeProcessChartInstance = null;
 function renderWaktuProsesChart(waktuData) {
     const ctx = document.getElementById('timeProcessChart').getContext('2d');
+    // Hancurkan chart lama jika sudah ada
+    if (timeProcessChartInstance !== null) {
+        timeProcessChartInstance.destroy();
+    }
+
     const values = Array(12).fill(null);
     waktuData.forEach(item => {
         const idx = parseInt(item.bulan) - 1;
         values[idx] = parseFloat(item.rata_hari);
     });
 
-    new Chart(ctx, {
+    timeProcessChartInstance = new Chart(ctx, {
         type: 'line',
         data: {
             labels: bulanLabels,
@@ -386,9 +332,13 @@ function renderWaktuProsesChart(waktuData) {
 }
 
 // === STACKED BAR CHART: STATUS PER BULAN ===
+let statusTrendDataInstance = null;
 function renderStatusTrendChart(statusTrendData) {
     const ctx = document.getElementById('statusTrendChart').getContext('2d');
-    
+    // Hancurkan chart lama jika sudah ada
+    if (statusTrendDataInstance !== null) {
+        statusTrendDataInstance.destroy();
+    }
     // Inisialisasi 0 untuk tiap bulan x status
     const monthlyStatus = {};
     statusTypes.forEach(status => {
@@ -410,7 +360,7 @@ function renderStatusTrendChart(statusTrendData) {
         stack: 'permohonan'
     }));
 
-    new Chart(ctx, {
+    statusTrendDataInstance = new Chart(ctx, {
         type: 'bar',
         data: {
             labels: bulanLabels,
@@ -441,9 +391,86 @@ function renderStatusTrendChart(statusTrendData) {
         }
     });
 }
+
 JS;
 
 $this->registerJs($script);
+?>
+<!-- visitor begin -->
+<?php
+$this->registerJs(<<<JS
+let visitorChart;
+
+function initVisitorChart() {
+    const ctx = document.getElementById('visitorChart').getContext('2d');
+    visitorChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Jumlah Kunjungan',
+                data: [],
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+}
+
+function loadVisitorData(type, start = '', end = '') {
+    const customDiv = $('#customRange');
+    customDiv.toggleClass('d-none', type !== 'custom');
+
+    let url = '/api/visitor-stats/dashboard?type=' + type;
+
+    if (type === 'custom') {
+        if (!start || !end) {
+            alert('Isi kedua tanggal terlebih dahulu.');
+            return;
+        }
+        url += `&start=`+start+`&end=`+end;
+    }
+
+    $.ajax({
+        url: url,
+        method: 'GET',
+        dataType: 'json',
+        success: function(data) {
+            visitorChart.data.labels = data.labels;
+            visitorChart.data.datasets[0].data = data.values;
+            visitorChart.update();
+        },
+        error: function(err) {
+            console.error('Gagal fetch data:', err);
+        }
+    });
+}
+
+$(document).ready(function() {
+    initVisitorChart();
+
+    // Saat select diubah
+    $('#filterType').on('change', function() {
+        const type = $(this).val();
+        loadVisitorData(type);
+    });
+
+    // Saat tombol "Terapkan" diklik
+    $('#applyCustomRange').on('click', function() {
+        const start = $('#startDate').val();
+        const end = $('#endDate').val();
+        loadVisitorData('custom', start, end);
+    });
+
+    // Load awal
+    loadVisitorData($('#filterType').val());
+});
+JS);
 ?>
 
 

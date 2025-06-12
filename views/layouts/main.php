@@ -80,6 +80,7 @@ if ($flashScript) {
 </div>
 
 <?php $this->endBody() ?>
+
 </body>
 </html>
 <?php $this->endPage() ?>

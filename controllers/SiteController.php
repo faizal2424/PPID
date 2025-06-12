@@ -59,7 +59,7 @@ class SiteController extends Controller
         //         $this->layout = 'main'; // atau layout default yang Anda pakai
         //     }
         // }
-        \Yii::$app->visitorTracker->track();
+        // \Yii::$app->visitorTracker->track();
     
     
         return true;

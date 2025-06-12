@@ -232,10 +232,10 @@ function activateSpeech(active) {
     }
 }
 // toogle button nav
-document.getElementById("menu-toggle").addEventListener("click", function () {
-    const menu = document.getElementById("main-menu");
-    menu.classList.toggle("active");
-});
+// document.getElementById("menu-toggle").addEventListener("click", function () {
+//     const menu = document.getElementById("main-menu");
+//     menu.classList.toggle("active");
+// });
 
 // Untuk submenu klik di mobile
 document.querySelectorAll("nav ul li > a").forEach(link => {
