@@ -238,6 +238,16 @@ $config = [
                             '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
                         ],
                     ],
+
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/search-webpages'],
+                        'pluralize' => false,
+                        // 'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                        ],
+                    ],
                 ],
         ],  
 
