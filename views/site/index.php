@@ -16,42 +16,48 @@ $opdIdSelected = Yii::$app->request->get('opdId');
 $dataTahun = array_combine($years = array_reverse(range(2020, date('Y'))), $years);
 
 ?>
+
 <div class="container-fluid">
     <div class="row">
         <!-- Total Requests -->
         <div class="col-12 col-sm-6 col-md-3">
             <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'Total Permohonan',
+                'text' => '<strong>Total Permohonan</strong>',
                 'number' => Html::encode($summary['total'] ?? 0) . ' <small>Requests</small>',
                 'icon' => 'fas fa-file-alt',
+                'contentOptions' => ['class' => 'info-box-content shimmer']
             ]) ?>
         </div>
 
         <!-- Approved Requests -->
         <div class="col-12 col-sm-6 col-md-3">
             <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'Permohonan Disetujui',
+                'text' => '<strong>Permohonan Disetujui</strong>',
                 'number' => $summary['disetujui'] . ' <small>Approved</small>',
                 'icon' => 'fas fa-check-circle',
-                // 'iconOptions' => ['class' => 'bg-success'],
+                'contentOptions' => ['class' => 'info-box-content shimmer']
             ]) ?>
         </div>
 
         <!-- Pending Requests -->
         <div class="col-12 col-sm-6 col-md-3">
             <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'Permohonan Diproses',
+                'text' => '<strong>Permohonan Diproses</strong>',
                 'number' => $summary['diproses'].' <small>On Process</small>',
                 'icon' => 'fas fa-clock',
+                'contentOptions' => ['class' => 'info-box-content shimmer']
+
             ]) ?>
         </div>
 
         <!-- Rejected Requests -->
         <div class="col-12 col-sm-6 col-md-3">
             <?= \hail812\adminlte\widgets\InfoBox::widget([
-                'text' => 'Permohonan Ditolak',
+                'text' => '<strong>Permohonan Ditolak</strong>',
                 'number' => $summary['ditolak'].' <small>Rejected</small>',
                 'icon' => 'fas fa-times-circle',
+                'contentOptions' => ['class' => 'info-box-content shimmer']
+
             ]) ?>
         </div>
     </div>
