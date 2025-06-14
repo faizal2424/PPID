@@ -6,7 +6,7 @@ use Yii;
 use yii\rest\Controller;
 use yii\web\Response;
 use app\models\PermohonanInformasi;
-
+use yii\web\UploadedFile;
 class WebpagesPermohonanInformasiController extends Controller
 {
     public function behaviors()
@@ -22,12 +22,14 @@ class WebpagesPermohonanInformasiController extends Controller
     public function actionCreate()
     {
         try {
-            $post = Yii::$app->request->bodyParams;
+            $post = Yii::$app->request->post();
+
+            $uploadedFile = UploadedFile::getInstanceByName('ktp_pribadi');
 
             $model = new PermohonanInformasi();
             $model->attributes = [
                 'kategori_permintaan' => $post['kategori_permintaan'] ?? null,
-                'tanggal_permohonan' => date('Y-m-d'), // ✅ tanggal hari ini format DATE
+                'tanggal_permohonan' => date('Y-m-d'),
                 'nik' => $post['nik'] ?? null,
                 'nama_lengkap' => $post['nama_lengkap'] ?? null,
                 'jenis_kelamin' => $post['jenis_kelamin'] ?? null,
@@ -41,10 +43,9 @@ class WebpagesPermohonanInformasiController extends Controller
                 'salinan_informasi' => $post['salinan_informasi'] ?? null,
                 'cara_mendapatkan' => $post['cara_mendapatkan'] ?? null,
                 'status_verifikasi' => 'menunggu',
-                'ktp_pribadi' => $post['ktp_pribadi'] ?? NULL,
+                'ktp_pribadi' => $uploadedFile ? file_get_contents($uploadedFile->tempName) : null,
                 'tahun' => date('Y'),
                 'metode' => 'Online',
-                // 'uuid' => Yii::$app->security->generateRandomString(36),
             ];
 
             if ($model->save(false)) {
