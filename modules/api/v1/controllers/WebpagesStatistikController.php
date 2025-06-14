@@ -11,6 +11,11 @@ class WebpagesStatistikController extends Controller
     public function behaviors()
     {
         $behaviors = parent::behaviors();
+         // Tambahkan CORS agar bisa diakses publik
+        $behaviors['corsFilter'] = [
+            'class' => \yii\filters\Cors::class,
+        ];
+
         $behaviors['contentNegotiator']['formats']['application/json'] = Response::FORMAT_JSON;
         return $behaviors;
     }
