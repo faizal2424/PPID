@@ -40,7 +40,7 @@ class WebpagesPermohonanInformasiController extends Controller
                 'salinan_informasi' => $post['salinan_informasi'] ?? null,
                 'cara_mendapatkan' => $post['cara_mendapatkan'] ?? null,
                 'status_verifikasi' => 'menunggu',
-                'ktp_pribadi' => base64_decode($post['ktp_pribadi'] ?? ''),
+                'ktp_pribadi' => $post['ktp_pribadi'] ?? NULL,
                 'tahun' => date('Y'),
                 'metode' => 'Online',
                 'uuid' => Yii::$app->security->generateRandomString(36),
