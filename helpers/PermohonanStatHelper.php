@@ -176,17 +176,18 @@ class PermohonanStatHelper
     {
         $data = (new \yii\db\Query())
             ->select([
-                'bulan' => new Expression("DATE_FORMAT(created_at, '%b')"),
+                'bulan' => new Expression("DATE_FORMAT(tanggal_selesai, '%b')"),
                 'jumlah' => new Expression("COUNT(*)")
             ])
-            ->from(PermohonanInformasi::tableName())
-            ->where(['status_verifikasi' => 'Disetujui']) // Selesai = Disetujui
+            ->from('permohonan_informasi')
+            ->where(['status_verifikasi' => 'Disetujui'])
             ->andWhere(['>=', 'tanggal_selesai', new Expression("DATE_SUB(CURDATE(), INTERVAL 6 MONTH)")])
-            ->groupBy(new Expression("DATE_FORMAT(tanggal_selesai, '%Y-%m')"))
-            ->orderBy(new Expression("DATE_FORMAT(tanggal_selesai, '%Y-%m')"))
+            ->groupBy(new Expression("YEAR(tanggal_selesai), MONTH(tanggal_selesai)"))
+            ->orderBy(new Expression("YEAR(tanggal_selesai), MONTH(tanggal_selesai)"))
             ->all();
 
         return $data;
     }
+
 
 }
