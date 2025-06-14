@@ -6,6 +6,7 @@ use Yii;
 use yii\rest\Controller;
 use yii\web\Response;
 use app\models\PermohonanInformasi;
+use app\models\PermohonanTracer;
 use yii\web\UploadedFile;
 class WebpagesPermohonanInformasiController extends Controller
 {
@@ -101,21 +102,32 @@ class WebpagesPermohonanInformasiController extends Controller
             ->where(['nik' => $nik, 'kode_permohonan' => $kode])
             ->one();
 
-        if ($model) {
+        if (!$model) {
             return [
-                'status' => 'success',
-                'data' => [
-                    'nama' => $model->nama_lengkap,
-                    'kode' => $model->kode_permohonan,
-                    'nik' => $model->nik,
-                    'tanggal' => $model->tanggal_permohonan,
-                    'status_verifikasi' => $model->status_verifikasi,
-                    'kategori' => $model->kategori_permintaan,
-                ]
+                'status' => 'error',
+                'message' => 'Permohonan tidak ditemukan.'
             ];
         }
 
-        return ['status' => 'error', 'message' => 'Permohonan tidak ditemukan.'];
+        // Ambil tracer terbaru berdasarkan field `change_at`
+        $getTracer = PermohonanTracer::find()
+            ->where(['permohonan_id' => $model->id])
+            ->orderBy(['change_at' => SORT_DESC])
+            ->one();
+
+        return [
+            'status' => 'success',
+            'data' => [
+                'nama' => $model->nama_lengkap,
+                'kode' => $model->kode_permohonan,
+                'nik' => $model->nik,
+                'tanggal' => $model->tanggal_permohonan,
+                'kategori' => ucfirst($model->kategori_permintaan),
+                'status_verifikasi' => $model->status_verifikasi,
+                'statusAkhir' => $getTracer->catatan ?? null,
+                'tanggalStatusAkhir' => $getTracer->change_at ?? null,
+            ]
+        ];
     }
 
 
