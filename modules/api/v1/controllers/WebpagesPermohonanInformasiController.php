@@ -24,15 +24,46 @@ class WebpagesPermohonanInformasiController extends Controller
         try {
             $post = Yii::$app->request->post();
 
-            $uploadedFile = UploadedFile::getInstanceByName('ktp_pribadi');
-
             $model = new PermohonanInformasi();
+            $kategori = $post['kategori_permintaan'] ?? null;
+
+            // Penanganan file utama (KTP)
+            $uploadedFile = UploadedFile::getInstanceByName('ktp_pribadi');
+            if ($uploadedFile && !$uploadedFile->hasError) {
+                $model->ktp_pribadi = file_get_contents($uploadedFile->tempName);
+            }
+
+            // Penanganan tambahan berdasarkan kategori
+            if ($kategori === 'lembaga') {
+                $model->nama_lembaga = $post['nama_lembaga'] ?? null;
+                $akte = UploadedFile::getInstanceByName('akta_notaris');
+                if ($akte && !$akte->hasError) {
+                    $model->akta_notaris = file_get_contents($akte->tempName);
+                }
+            } elseif ($kategori === 'kelompok') {
+                $model->nama_kelompok = $post['nama_kelompok'] ?? null;
+                $kuasa = UploadedFile::getInstanceByName('surat_kuasa');
+                if ($kuasa && !$kuasa->hasError) {
+                    $model->surat_kuasa = file_get_contents($kuasa->tempName);
+                }
+            }
+
+            $kategoriLabel = 'Tidak Diketahui';
+            if ($kategori === 'lembaga') {
+                $kategoriLabel = 'Lembaga / Organisasi';
+            } elseif ($kategori === 'kelompok') {
+                $kategoriLabel = 'Kelompok Orang';
+            } elseif ($kategori === 'perorangan') {
+                $kategoriLabel = 'Perorangan';
+            }
+
+            // Data utama
             $model->attributes = [
-                'kategori_permintaan' => $post['kategori_permintaan'] ?? null,
+                'kategori_permintaan' => $kategoriLabel,
                 'tanggal_permohonan' => date('Y-m-d'),
                 'nik' => $post['nik'] ?? null,
                 'nama_lengkap' => $post['nama_lengkap'] ?? null,
-                'jenis_kelamin' => $post['jenis_kelamin'] ?? null,
+                'jenis_kelamin' => $post['jenis_kelamin'] ?? 'Other',
                 'alamat' => $post['alamat'] ?? null,
                 'email' => $post['email'] ?? null,
                 'telepon' => $post['telepon'] ?? null,
@@ -43,7 +74,6 @@ class WebpagesPermohonanInformasiController extends Controller
                 'salinan_informasi' => $post['salinan_informasi'] ?? null,
                 'cara_mendapatkan' => $post['cara_mendapatkan'] ?? null,
                 'status_verifikasi' => 'menunggu',
-                'ktp_pribadi' => $uploadedFile ? file_get_contents($uploadedFile->tempName) : null,
                 'tahun' => date('Y'),
                 'metode' => 'Online',
             ];
@@ -59,5 +89,6 @@ class WebpagesPermohonanInformasiController extends Controller
             return ['status' => 'exception', 'message' => $e->getMessage()];
         }
     }
+
 
 }
