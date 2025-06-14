@@ -23,11 +23,14 @@ class WebpagesStatistikController extends Controller
 
     public function actionChartData($tahun = null, $opdId = null)
     {
-    
+        $tahun = date('Y'); 
         Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
         $statusStats = PermohonanStatHelper::countByStatus($tahun, $opdId);
-        $permohonanSelesaiPerMonthStats = PermohonanStatHelper::getStatistikPermohonanSelesaiBulanan();
+        $stats6Bulan  = PermohonanStatHelper::getStatistikPermohonanSelesai('6bulan');
+        $statsQ1      = PermohonanStatHelper::getStatistikPermohonanSelesai('triwulan1', $tahun);
+        $statsQ2      = PermohonanStatHelper::getStatistikPermohonanSelesai('triwulan2', $tahun);
+        $statsTahunan = PermohonanStatHelper::getStatistikPermohonanSelesai('tahun', $tahun);
         $informasipublikByKategori = InformasiPublikHelper::getStatistikKategori();
         $alasanKeberatan = KeberatanInformasiHelper::getStatistikAlasan();
 
@@ -35,7 +38,7 @@ class WebpagesStatistikController extends Controller
             'status' => $statusStats,
             'kategori' => $informasipublikByKategori,
             'alasan' => $alasanKeberatan,
-            'bulanan' => $permohonanSelesaiPerMonthStats,
+            'permohonan_selesai' => $statsTahunan,
         ];
     }
 

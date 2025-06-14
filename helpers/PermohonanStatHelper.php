@@ -6,7 +6,7 @@ use Yii;
 use app\models\PermohonanInformasi;
 use app\components\PpidHelper;
 use yii\db\Expression;
-
+use DateTime;
 class PermohonanStatHelper
 {
     /**
@@ -172,22 +172,87 @@ class PermohonanStatHelper
         return $query->asArray()->all();
     }
 
-    public static function getStatistikPermohonanSelesaiBulanan()
+    public static function getStatistikPermohonanSelesai($tipe = '6bulan', $tahun = null)
     {
-        $data = (new \yii\db\Query())
+        $db = \Yii::$app->db;
+        $query = (new \yii\db\Query())
             ->select([
-                'bulan' => new Expression("DATE_FORMAT(tanggal_selesai, '%b')"),
+                'kode' => new Expression("DATE_FORMAT(tanggal_selesai, '%Y-%m')"),
                 'jumlah' => new Expression("COUNT(*)")
             ])
             ->from('permohonan_informasi')
-            ->where(['status_verifikasi' => 'Disetujui'])
-            ->andWhere(['>=', 'tanggal_selesai', new Expression("DATE_SUB(CURDATE(), INTERVAL 6 MONTH)")])
-            ->groupBy(new Expression("YEAR(tanggal_selesai), MONTH(tanggal_selesai)"))
-            ->orderBy(new Expression("YEAR(tanggal_selesai), MONTH(tanggal_selesai)"))
-            ->all();
+            ->where(['status_verifikasi' => 'Disetujui']);
 
-        return $data;
+        $now = new \DateTime();
+        $tahun = $tahun ?: $now->format('Y');
+
+        switch ($tipe) {
+            case 'triwulan1':
+                $start = "$tahun-01-01";
+                $end   = "$tahun-03-31";
+                break;
+            case 'triwulan2':
+                $start = "$tahun-04-01";
+                $end   = "$tahun-06-30";
+                break;
+            case 'triwulan3':
+                $start = "$tahun-07-01";
+                $end   = "$tahun-09-30";
+                break;
+            case 'triwulan4':
+                $start = "$tahun-10-01";
+                $end   = "$tahun-12-31";
+                break;
+            case 'tahun':
+                $start = "$tahun-01-01";
+                $end   = "$tahun-12-31";
+                break;
+            case '6bulan':
+            default:
+                $start = (clone $now)->modify('-5 months')->format('Y-m-01');
+                $end   = $now->format('Y-m-t');
+                break;
+        }
+
+        $query->andWhere(['between', 'tanggal_selesai', $start, $end])
+            ->groupBy(new Expression("DATE_FORMAT(tanggal_selesai, '%Y-%m')"))
+            ->orderBy(new Expression("DATE_FORMAT(tanggal_selesai, '%Y-%m')"));
+
+        $result = $query->all($db);
+
+        // Petakan data by bulan
+        $dataMap = [];
+        foreach ($result as $row) {
+            $tanggal = \DateTime::createFromFormat('Y-m', $row['kode']);
+            $dataMap[$row['kode']] = [
+                'bulan' => $tanggal->format('M Y'),
+                'jumlah' => (int)$row['jumlah'],
+            ];
+        }
+
+        // Hitung range bulan yang relevan
+        $startDate = new \DateTime($start);
+        $endDate   = new \DateTime($end);
+        $endDate->modify('first day of next month');
+
+        $period = new \DatePeriod($startDate, new \DateInterval('P1M'), $endDate);
+
+        $final = [];
+        foreach ($period as $date) {
+            $kode = $date->format('Y-m');
+            $bulan = $date->format('M Y');
+
+            if (isset($dataMap[$kode])) {
+                $final[] = $dataMap[$kode];
+            } else {
+                $final[] = [
+                    'bulan' => $bulan,
+                    'jumlah' => 0,
+                ];
+            }
+        }
+
+        return $final;
     }
-
 
 }
