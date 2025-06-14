@@ -260,7 +260,16 @@ $config = [
                     ],
                     [
                         'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/wepages-statsistik'],
+                        'controller' => ['api/webpages-statsistik'],
+                        'pluralize' => false,
+                        // 'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                        ],
+                    ],
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/webpages-permohonan-informasi'],
                         'pluralize' => false,
                         // 'prefix' => 'api',
                         'tokens' => [
