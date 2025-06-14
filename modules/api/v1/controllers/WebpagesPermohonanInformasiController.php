@@ -44,7 +44,7 @@ class WebpagesPermohonanInformasiController extends Controller
                 'ktp_pribadi' => $post['ktp_pribadi'] ?? NULL,
                 'tahun' => date('Y'),
                 'metode' => 'Online',
-                'uuid' => Yii::$app->security->generateRandomString(36),
+                // 'uuid' => Yii::$app->security->generateRandomString(36),
             ];
 
             if ($model->save(false)) {
