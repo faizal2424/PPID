@@ -27,6 +27,7 @@ class WebpagesPermohonanInformasiController extends Controller
             $model = new PermohonanInformasi();
             $model->attributes = [
                 'kategori_permintaan' => $post['kategori_permintaan'] ?? null,
+                'tanggal_permohonan' => date('Y-m-d'), // ✅ tanggal hari ini format DATE
                 'nik' => $post['nik'] ?? null,
                 'nama_lengkap' => $post['nama_lengkap'] ?? null,
                 'jenis_kelamin' => $post['jenis_kelamin'] ?? null,
