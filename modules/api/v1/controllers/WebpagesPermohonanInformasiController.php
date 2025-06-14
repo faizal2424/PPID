@@ -19,37 +19,43 @@ class WebpagesPermohonanInformasiController extends Controller
         ];
     }
 
-     public function actionCreate()
+    public function actionCreate()
     {
-        $post = Yii::$app->request->bodyParams;
-        // echo "<pre>";
-        // print_r($post);
-        // exit();
-        $model = new PermohonanInformasi();
-        $model->attributes = [
-            'kategori_permintaan' => $post['kategori_permintaan'],
-            'nik' => $post['nik'],
-            'nama_lengkap' => $post['nama_lengkap'],
-            'jenis_kelamin' => $post['jenis_kelamin'],
-            'alamat' => $post['alamat'],
-            'email' => $post['email'],
-            'telepon' => $post['telepon'],
-            'pekerjaan' => $post['pekerjaan'],
-            'rincian_informasi' => $post['rincian_informasi'],
-            'tujuan_penggunaan' => $post['tujuan_penggunaan'],
-            'cara_memperoleh' => $post['cara_memperoleh'],
-            'salinan_informasi' => $post['salinan_informasi'],
-            'cara_mendapatkan' => $post['cara_mendapatkan'],
-            'status_verifikasi' => 'menunggu',
-            'ktp_pribadi' => base64_decode($post['ktp_pribadi']),
-            'tahun' => date('Y'),
-            'metode' => 'Online',
-            'uuid' => Yii::$app->security->generateRandomString(36),
-        ];
+        try {
+            $post = Yii::$app->request->bodyParams;
 
-        if ($model->save(false)) {
-            return ['status' => 'success', 'id' => $model->id];
+            $model = new PermohonanInformasi();
+            $model->attributes = [
+                'kategori_permintaan' => $post['kategori_permintaan'] ?? null,
+                'nik' => $post['nik'] ?? null,
+                'nama_lengkap' => $post['nama_lengkap'] ?? null,
+                'jenis_kelamin' => $post['jenis_kelamin'] ?? null,
+                'alamat' => $post['alamat'] ?? null,
+                'email' => $post['email'] ?? null,
+                'telepon' => $post['telepon'] ?? null,
+                'pekerjaan' => $post['pekerjaan'] ?? null,
+                'rincian_informasi' => $post['rincian_informasi'] ?? null,
+                'tujuan_penggunaan' => $post['tujuan_penggunaan'] ?? null,
+                'cara_memperoleh' => $post['cara_memperoleh'] ?? null,
+                'salinan_informasi' => $post['salinan_informasi'] ?? null,
+                'cara_mendapatkan' => $post['cara_mendapatkan'] ?? null,
+                'status_verifikasi' => 'menunggu',
+                'ktp_pribadi' => base64_decode($post['ktp_pribadi'] ?? ''),
+                'tahun' => date('Y'),
+                'metode' => 'Online',
+                'uuid' => Yii::$app->security->generateRandomString(36),
+            ];
+
+            if ($model->save(false)) {
+                return ['status' => 'success', 'id' => $model->id];
+            }
+
+            return ['status' => 'error', 'errors' => $model->getErrors()];
+        } catch (\Throwable $e) {
+            Yii::error($e->getMessage() . "\n" . $e->getTraceAsString(), __METHOD__);
+            Yii::$app->response->statusCode = 500;
+            return ['status' => 'exception', 'message' => $e->getMessage()];
         }
-        return ['status' => 'error', 'errors' => $model->errors];
     }
+
 }
