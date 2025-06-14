@@ -40,7 +40,7 @@ class WebpagesPermohonanInformasiController extends Controller
             'cara_memperoleh' => $post['cara_memperoleh'],
             'salinan_informasi' => $post['salinan_informasi'],
             'cara_mendapatkan' => $post['cara_mendapatkan'],
-            'status_verifikasi' => $post['status_verifikasi'],
+            'status_verifikasi' => 'menunggu',
             'ktp_pribadi' => base64_decode($post['ktp_pribadi']),
             'tahun' => date('Y'),
             'metode' => 'Online',
