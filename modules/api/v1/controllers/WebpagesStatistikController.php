@@ -1,0 +1,36 @@
+<?php
+namespace app\modules\api\v1\controllers;
+
+use yii\rest\Controller;
+use Yii;
+use yii\web\Response;
+use app\helpers\PermohonanStatHelper;
+
+class WebpagesStatistikController extends Controller
+{
+    public function behaviors()
+    {
+        $behaviors = parent::behaviors();
+        $behaviors['contentNegotiator']['formats']['application/json'] = Response::FORMAT_JSON;
+        return $behaviors;
+    }
+
+    public function actionChartData($tahun = null, $opdId = null)
+    {
+    
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        $statusStats = PermohonanStatHelper::countByStatus($tahun, $opdId);
+        // $monthlyStats = PermohonanStatHelper::countMonthly($tahun, $opdId);
+        // $timeStats = PermohonanStatHelper::avgProcessTimeMonthly($tahun, $opdId);
+        // $statusTrend = PermohonanStatHelper::countMonthlyByStatus($tahun, $opdId);
+
+        return [
+            'status' => $statusStats,
+            // 'bulanan' => $monthlyStats,
+            // 'waktuProses' => $timeStats,
+            // 'statusTrend' => $statusTrend,
+        ];
+    }
+
+}
