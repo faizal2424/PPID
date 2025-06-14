@@ -213,8 +213,8 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'label' => 'Nama PIC',
                 'value' => function ($model) {
-                    return $model->createdBy && $model->createdBy->profile
-                        ? $model->createdBy->profile->name
+                    return $model->opd && $model->opd->pic
+                        ? $model->opd->pic->name
                         : '-';
                 },
                 'visible' => PpidHelper::isNotPpidDinas()
