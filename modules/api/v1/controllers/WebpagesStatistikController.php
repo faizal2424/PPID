@@ -27,6 +27,7 @@ class WebpagesStatistikController extends Controller
         Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
         $statusStats = PermohonanStatHelper::countByStatus($tahun, $opdId);
+        $permohonanSelesaiPerMonthStats = PermohonanStatHelper::getStatistikPermohonanSelesaiBulanan();
         $informasipublikByKategori = InformasiPublikHelper::getStatistikKategori();
         $alasanKeberatan = KeberatanInformasiHelper::getStatistikAlasan();
 
@@ -34,7 +35,7 @@ class WebpagesStatistikController extends Controller
             'status' => $statusStats,
             'kategori' => $informasipublikByKategori,
             'alasan' => $alasanKeberatan,
-            // 'statusTrend' => $statusTrend,
+            'bulanan' => $permohonanSelesaiPerMonthStats,
         ];
     }
 

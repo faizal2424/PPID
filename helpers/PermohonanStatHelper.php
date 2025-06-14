@@ -172,4 +172,21 @@ class PermohonanStatHelper
         return $query->asArray()->all();
     }
 
+    public static function getStatistikPermohonanSelesaiBulanan()
+    {
+        $data = (new \yii\db\Query())
+            ->select([
+                'bulan' => new Expression("DATE_FORMAT(created_at, '%b')"),
+                'jumlah' => new Expression("COUNT(*)")
+            ])
+            ->from(PermohonanInformasi::tableName())
+            ->where(['status_verifikasi' => 'Disetujui']) // Selesai = Disetujui
+            ->andWhere(['>=', 'created_at', new Expression("DATE_SUB(CURDATE(), INTERVAL 6 MONTH)")])
+            ->groupBy(new Expression("DATE_FORMAT(created_at, '%Y-%m')"))
+            ->orderBy(new Expression("DATE_FORMAT(created_at, '%Y-%m')"))
+            ->all();
+
+        return $data;
+    }
+
 }
