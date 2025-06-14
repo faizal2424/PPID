@@ -5,6 +5,7 @@ use yii\rest\Controller;
 use Yii;
 use yii\web\Response;
 use app\helpers\PermohonanStatHelper;
+use app\helpers\InformasiPublikHelper;
 
 class WebpagesStatistikController extends Controller
 {
@@ -26,13 +27,14 @@ class WebpagesStatistikController extends Controller
         Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
         $statusStats = PermohonanStatHelper::countByStatus($tahun, $opdId);
-        // $monthlyStats = PermohonanStatHelper::countMonthly($tahun, $opdId);
+        $informasipublikByKategori = InformasiPublikHelper::getStatistikKategori();
+        
         // $timeStats = PermohonanStatHelper::avgProcessTimeMonthly($tahun, $opdId);
         // $statusTrend = PermohonanStatHelper::countMonthlyByStatus($tahun, $opdId);
 
         return [
             'status' => $statusStats,
-            // 'bulanan' => $monthlyStats,
+            'kategori' => $informasipublikByKategori,
             // 'waktuProses' => $timeStats,
             // 'statusTrend' => $statusTrend,
         ];
