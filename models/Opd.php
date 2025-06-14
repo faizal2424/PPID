@@ -77,6 +77,12 @@ class Opd extends \yii\db\ActiveRecord
         ];
     }
 
+     public function getPic()
+    {
+
+        return $this->hasOne(Profile::class, ['opd_id' => 'id']);
+    }
+
     /**
      * Gets query for [[DaftarInformasiPubliks]].
      *

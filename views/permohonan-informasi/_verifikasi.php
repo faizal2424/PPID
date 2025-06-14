@@ -14,6 +14,7 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
  } else { 
     $cols = 'col-md-12';
  }
+
 ?>
 
 <div class="card">
@@ -58,13 +59,13 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
             <tr>
                 <th>OPD</th>
                 <td>
-                    <div class="alert alert-secondary p-2 mb-0"><?= nl2br(Html::encode($model->permohonan->createdBy->profile->opd->nama_opd)) ?></div>
+                    <div class="alert alert-secondary p-2 mb-0"><?= nl2br(Html::encode($model->permohonan->opd->nama_opd)) ?></div>
                 </td>
             </tr> 
             <tr>
                 <th>PIC PPID Dinas</th>
                 <td>
-                    <div class="alert alert-info p-2 mb-0"><?= nl2br(Html::encode($model->permohonan->createdBy->profile->name)) ?></div>
+                    <div class="alert alert-info p-2 mb-0"><?= nl2br(Html::encode($model->permohonan->opd->pic->name)) ?></div>
                 </td>
             </tr>            
             <tr>
