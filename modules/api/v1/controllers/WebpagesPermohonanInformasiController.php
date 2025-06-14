@@ -90,5 +90,32 @@ class WebpagesPermohonanInformasiController extends Controller
         }
     }
 
+    public function actionCheckPermohonan()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        $nik = Yii::$app->request->post('nik');
+        $kode = Yii::$app->request->post('kode_permohonan');
+
+        $model = PermohonanInformasi::find()
+            ->where(['nik' => $nik, 'kode_permohonan' => $kode])
+            ->one();
+
+        if ($model) {
+            return [
+                'status' => 'success',
+                'data' => [
+                    'nama' => $model->nama_lengkap,
+                    'tanggal' => $model->tanggal_permohonan,
+                    'status_verifikasi' => $model->status_verifikasi,
+                    'kategori' => $model->kategori_permintaan,
+                ]
+            ];
+        }
+
+        return ['status' => 'error', 'message' => 'Permohonan tidak ditemukan.'];
+    }
+
+
 
 }
