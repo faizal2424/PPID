@@ -6,7 +6,7 @@ use Yii;
 use yii\web\Response;
 use app\helpers\PermohonanStatHelper;
 use app\helpers\InformasiPublikHelper;
-
+use app\helpers\KeberatanInformasiHelper;
 class WebpagesStatistikController extends Controller
 {
     public function behaviors()
@@ -28,14 +28,12 @@ class WebpagesStatistikController extends Controller
 
         $statusStats = PermohonanStatHelper::countByStatus($tahun, $opdId);
         $informasipublikByKategori = InformasiPublikHelper::getStatistikKategori();
-        
-        // $timeStats = PermohonanStatHelper::avgProcessTimeMonthly($tahun, $opdId);
-        // $statusTrend = PermohonanStatHelper::countMonthlyByStatus($tahun, $opdId);
+        $alasanKeberatan = KeberatanInformasiHelper::getStatistikAlasan();
 
         return [
             'status' => $statusStats,
             'kategori' => $informasipublikByKategori,
-            // 'waktuProses' => $timeStats,
+            'alasan' => $alasanKeberatan,
             // 'statusTrend' => $statusTrend,
         ];
     }
