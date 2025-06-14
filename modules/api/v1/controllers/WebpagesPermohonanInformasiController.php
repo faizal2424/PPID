@@ -22,9 +22,9 @@ class WebpagesPermohonanInformasiController extends Controller
      public function actionCreate()
     {
         $post = Yii::$app->request->bodyParams;
-        echo "<pre>";
-        print_r($post);
-        exit();
+        // echo "<pre>";
+        // print_r($post);
+        // exit();
         $model = new PermohonanInformasi();
         $model->attributes = [
             'kategori_permintaan' => $post['kategori_permintaan'],
