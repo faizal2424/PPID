@@ -118,7 +118,7 @@ class WebpagesPermohonanInformasiController extends Controller
         return [
             'status' => 'success',
             'data' => [
-                'nama' => $model->nama_lengkap,
+                'nama' => $model->nama_lengkap ?? $model->nama_lembaga ?? $model->nama_kelompok ?? '-',
                 'kode' => $model->kode_permohonan,
                 'nik' => $model->nik,
                 'tanggal' => $model->tanggal_permohonan,
