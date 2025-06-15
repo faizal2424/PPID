@@ -7,6 +7,7 @@ use yii\rest\Controller;
 use yii\web\Response;
 use app\models\PermohonanInformasi;
 use app\models\PermohonanTracer;
+use app\models\search\KeberatanInformasi;
 use yii\web\UploadedFile;
 class WebpagesPermohonanInformasiController extends Controller
 {
@@ -133,6 +134,51 @@ class WebpagesPermohonanInformasiController extends Controller
         ];
     }
 
+    public function actionCheckKeberatan()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
+        $nik = Yii::$app->request->post('nik');
+        $kode = Yii::$app->request->post('kode_keberatan');
+
+        // Ambil data keberatan berdasarkan kode
+        $keberatan = KeberatanInformasi::find()->where(['kode_keberatan' => $kode])->one();
+
+        if (!$keberatan || !$keberatan->permohonan) {
+            return [
+                'status' => 'error',
+                'message' => 'Data keberatan tidak ditemukan atau tidak valid.'
+            ];
+        }
+
+        // Cek apakah NIK cocok dan status permohonan ditolak
+        $permohonan = $keberatan->permohonan;
+
+        if ($permohonan->nik !== $nik || $permohonan->status !== 'Ditolak') {
+            return [
+                'status' => 'error',
+                'message' => 'Permohonan tidak ditemukan atau tidak sesuai.'
+            ];
+        }
+
+        // Ambil tracer terbaru
+        $getTracer = PermohonanTracer::find()
+            ->where(['permohonan_id' => $permohonan->id])
+            ->orderBy(['change_at' => SORT_DESC])
+            ->one();
+
+        return [
+            'status' => 'success',
+            'data' => [
+                'nama' => $permohonan->nama_lengkap
+                        ?? $permohonan->nama_lembaga
+                        ?? $permohonan->nama_kelompok
+                        ?? '-',
+                'kode' => $keberatan->kode_keberatan,
+                'nik' => $permohonan->nik,
+                'status_verifikasi' => $keberatan->status,
+            ]
+        ];
+    }
 
 }
