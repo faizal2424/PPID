@@ -100,7 +100,7 @@ class KeberatanInformasi extends \yii\db\ActiveRecord
                 // Generate kode_permohonan: YY-0001
                 $tahun2Digit = substr($tahun, -2);
                 $noUrutFormatted = str_pad($this->nomor_urut, 4, '0', STR_PAD_LEFT);
-                $this->kode_keberatan = "{$tahun2Digit}-{$noUrutFormatted}";
+                $this->kode_keberatan = "KB-{$tahun2Digit}-{$noUrutFormatted}";
 
                 $transaction->commit();
             } catch (\Throwable $e) {
