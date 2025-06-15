@@ -7,7 +7,7 @@ use yii\rest\Controller;
 use yii\web\Response;
 use app\models\PermohonanInformasi;
 use app\models\PermohonanTracer;
-use app\models\search\KeberatanInformasi;
+use app\models\KeberatanInformasi;
 use yii\web\UploadedFile;
 class WebpagesPermohonanInformasiController extends Controller
 {
@@ -89,6 +89,77 @@ class WebpagesPermohonanInformasiController extends Controller
             Yii::error($e->getMessage() . "\n" . $e->getTraceAsString(), __METHOD__);
             Yii::$app->response->statusCode = 500;
             return ['status' => 'exception', 'message' => $e->getMessage()];
+        }
+    }
+
+   public function actionCreateKeberatan()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        try {
+            $post = Yii::$app->request->post();
+            $dikuasakan = $post['dikuasakan'] ?? 0;
+
+            $model = new KeberatanInformasi();
+
+            // Handle file upload surat keberatan (utama)
+            $uploadedFile = UploadedFile::getInstanceByName('upload_surat_keberatan');
+            if ($uploadedFile && !$uploadedFile->hasError) {
+                $model->upload_surat_keberatan = file_get_contents($uploadedFile->tempName);
+            }
+
+            // Handle jika dikuasakan
+            if ($dikuasakan == 1) {
+                $identitas_kuasa = UploadedFile::getInstanceByName('identitas_kuasa');
+                $surat_kuasa = UploadedFile::getInstanceByName('surat_kuasa');
+
+                if ($identitas_kuasa && !$identitas_kuasa->hasError) {
+                    $model->upload_identitas_kuasa = file_get_contents($identitas_kuasa->tempName);
+                }
+
+                if ($surat_kuasa && !$surat_kuasa->hasError) {
+                    $model->upload_surat_kuasa = file_get_contents($surat_kuasa->tempName);
+                }
+
+                $model->nama_kuasa = $post['nama_kuasa'] ?? null;
+                $model->alamat_kuasa = $post['alamat_kuasa'] ?? null;
+                $model->telepon_kuasa = $post['telp_kuasa'] ?? null;
+            }
+
+            // Validasi isian alasan (dari Laravel checkbox)
+            $alasan = $post['alasan'] ?? [];
+            if (!is_array($alasan)) {
+                $alasan = explode(',', $alasan); // fallback jika dikirim sebagai string comma-separated
+            }
+
+            // Set field-field utama
+            $model->tahun = date('Y');
+            $model->alasan = json_encode($alasan); // simpan sebagai JSON string
+            $model->kronologi = $post['kronologi'] ?? null;
+            $model->dikuasakan = $dikuasakan;
+            $model->permohonan_id = $post['permohonan_id'] ?? null; // penting: relasi ke permohonan
+            $model->status = 'Diproses';
+
+            if ($model->save(false)) {
+                return [
+                    'status' => 'success',
+                    'id' => $model->id,
+                    'kode_keberatan' => $model->kode_keberatan ?? null,
+                ];
+            }
+
+            return [
+                'status' => 'error',
+                'errors' => $model->getErrors(),
+            ];
+
+        } catch (\Throwable $e) {
+            Yii::error($e->getMessage() . "\n" . $e->getTraceAsString(), __METHOD__);
+            Yii::$app->response->statusCode = 500;
+            return [
+                'status' => 'exception',
+                'message' => $e->getMessage(),
+            ];
         }
     }
 
