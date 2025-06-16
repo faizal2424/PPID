@@ -7,18 +7,20 @@ use app\models\Notification;
 
 class EventRegistry
 {
-    public static function register()
+   public static function register()
     {
-        // Saat permohonan dibuat
+        // Saat permohonan informasi publik dibuat
         Event::on(PermohonanInformasi::class, PermohonanInformasi::EVENT_AFTER_INSERT, function ($event) {
+            /** @var PermohonanInformasi $model */
+            $model = $event->sender;
+
             Notification::createNotif(
                 'permintaan',
-                '1 permintaan informasi publik baru',
+                '1 permohonan informasi publik baru dengan kode #' . $model->kode_permohonan,
                 '/permohonan-informasi/index'
             );
         });
 
-        // Tambahkan event lain jika perlu
-        // Event::on(ModelLain::class, ModelLain::EVENT_AFTER_INSERT, function ($event) { ... });
+        // Tambahkan event lainnya jika dibutuhkan
     }
 }
