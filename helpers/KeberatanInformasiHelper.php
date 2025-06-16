@@ -6,40 +6,35 @@ use yii\db\Query;
 
 class KeberatanInformasiHelper
 {
-    public static function getStatistikAlasan()
+   public static function getStatistikAlasan()
     {
-        $db = Yii::$app->db;
-
-        // Ambil seluruh alasan sebagai array
-        $rawData = (new Query())
+        $data = (new \yii\db\Query())
             ->select(['alasan'])
             ->from('keberatan_informasi')
+            ->where(['IS NOT', 'alasan', null])
             ->all();
 
-        // Hitung frekuensi tiap alasan
         $counter = [];
 
-        foreach ($rawData as $row) {
+        foreach ($data as $row) {
             $alasanArray = json_decode($row['alasan'], true);
-            if (is_array($alasanArray)) {
+            if (json_last_error() === JSON_ERROR_NONE && is_array($alasanArray)) {
                 foreach ($alasanArray as $alasan) {
-                    if (!isset($counter[$alasan])) {
-                        $counter[$alasan] = 0;
-                    }
-                    $counter[$alasan]++;
+                    $counter[$alasan] = ($counter[$alasan] ?? 0) + 1;
                 }
             }
         }
 
-        // Ubah ke format array numerik untuk API
+        // Format hasil akhir
         $result = [];
         foreach ($counter as $alasan => $jumlah) {
             $result[] = [
                 'alasan' => $alasan,
-                'jumlah' => $jumlah
+                'jumlah' => $jumlah,
             ];
         }
 
         return $result;
     }
+
 }
