@@ -187,15 +187,23 @@ class WebpagesPermohonanInformasiController extends Controller
         if ($inJect == 1) {
             $existingKeberatan = KeberatanInformasi::find()
                 ->where(['id_permohonan' => $model->id])
-                ->exists();
+                ->one();
 
             if ($existingKeberatan) {
-                return [
-                    'status' => 'error',
-                    'message' => 'Keberatan atas permohonan ini sudah pernah diajukan.'
-                ];
+                if ($existingKeberatan->status === 'Diproses') {
+                    return [
+                        'status' => 'duplicate',
+                        'message' => 'Keberatan atas permohonan ini sedang diproses.'
+                    ];
+                } else {
+                    return [
+                        'status' => 'duplicate',
+                        'message' => 'Keberatan atas permohonan ini sudah pernah diajukan.'
+                    ];
+                }
             }
         }
+
 
         // Ambil tracer terbaru berdasarkan field `change_at`
         $getTracer = PermohonanTracer::find()
