@@ -12,24 +12,30 @@ class KeberatanInformasiHelper
             ->select(['alasan'])
             ->from('keberatan_informasi')
             ->where(['IS NOT', 'alasan', null])
+            ->andWhere(['<>', 'alasan', '[]']) // hindari data kosong
             ->all();
 
         $counter = [];
 
         foreach ($data as $row) {
-            // Decode JSON ke array
-            $alasanArray = json_decode($row['alasan'], true);
+            $alasanString = $row['alasan'];
 
-            // Pastikan decoding berhasil dan bertipe array
-            if (json_last_error() === JSON_ERROR_NONE && is_array($alasanArray)) {
-                foreach ($alasanArray as $alasan) {
-                    // Hitung jumlah kemunculan tiap alasan
-                    $counter[$alasan] = ($counter[$alasan] ?? 0) + 1;
+            // Coba decode JSON
+            $decoded = json_decode($alasanString, true);
+
+            // Validasi: harus array dan tidak kosong
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded) && !empty($decoded)) {
+                foreach ($decoded as $item) {
+                    // Sanitasi string (trim)
+                    $item = trim($item);
+                    if (!empty($item)) {
+                        $counter[$item] = ($counter[$item] ?? 0) + 1;
+                    }
                 }
             }
         }
 
-        // Format data menjadi array asosiatif numerik
+        // Ubah ke array numerik (untuk chart atau API)
         $result = [];
         foreach ($counter as $alasan => $jumlah) {
             $result[] = [
@@ -40,6 +46,7 @@ class KeberatanInformasiHelper
 
         return $result;
     }
+
 
 
 }
