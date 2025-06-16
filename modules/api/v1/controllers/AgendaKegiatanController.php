@@ -22,7 +22,7 @@ class AgendaKegiatanController extends Controller
             Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
             Yii::$app->response->statusCode = 403;
             echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
-            return false;
+            return ;
         }
 
         return parent::beforeAction($action);
