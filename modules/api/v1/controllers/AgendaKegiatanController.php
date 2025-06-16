@@ -15,18 +15,7 @@ class AgendaKegiatanController extends Controller
         return $behaviors;
     }
 
-    public function beforeAction($action)
-    {
-        $token = Yii::$app->request->headers->get('X-Access-Token');
-        if ($token !== Yii::$app->params['frontendToken']) {
-            Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-            Yii::$app->response->statusCode = 403;
-            echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
-            return ;
-        }
-
-        return parent::beforeAction($action);
-    }
+    
 
     public function actionIndex()
     {
