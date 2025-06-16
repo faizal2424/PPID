@@ -8,7 +8,7 @@ $latest = Notification::latest();
 ?>
 <style>
     .dropdown-menu-notif {
-        max-width: 400px; /* batas maksimum agar tidak terlalu lebar */
+        max-width: 500px; /* batas maksimum agar tidak terlalu lebar */
         min-width: 300px; /* batas minimum */
         width: auto !important; /* agar tidak mengikuti default bootstrap */
         white-space: normal; /* biar teks panjang bisa turun ke bawah */
