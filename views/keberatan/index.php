@@ -76,26 +76,62 @@ $this->params['breadcrumbs'][] = $this->title;
                 ),
                 'label' => 'Kode Permohonan',
             ],
-            
-            'alasan',
+            'kode_keberatan', 
+            [
+                'attribute' => 'created_at',
+                'label' => 'Tanggal Pengajuan',
+                'format' => ['date', 'php:d-m-Y H:i'],
+                'filterType' => GridView::FILTER_DATE_RANGE,
+                'filterWidgetOptions' => [
+                    'presetDropdown' => true,
+                    'convertFormat' => true,
+                    'pluginOptions' => [
+                        'locale' => ['format' => 'Y-m-d'],
+                    ],
+                ],
+            ],
+
+            [
+                'attribute' => 'alasan',
+                'format' => 'raw',
+                'value' => fn($model) => '<ul><li>' . implode('</li><li>', $model->alasan) . '</li></ul>',
+            ],
             'kronologi:ntext',
+            [
+                'attribute' => 'status',
+                'format' => 'html',
+                'value' => function ($model) {
+                    switch ($model->status) {
+                        case 'Diproses':
+                            return '<span class="badge badge-warning">Diproses</span>';
+                        case 'Selesai':
+                            return '<span class="badge badge-success">Selesai</span>';
+                        default:
+                            return '<span class="badge badge-secondary">' . Html::encode($model->status) . '</span>';
+                    }
+                },
+                'filter' => [
+                    'Diproses' => 'Diproses',
+                    'Selesai' => 'Selesai',
+                ],
+            ],
             [
                 'class' => ActionColumn::class,
                 'dropdown' => true,
                 'headerOptions' => ['style' => 'max-width:5%; text-align: center;'],
                 'contentOptions' => ['style' => 'text-align: center; vertical-align: middle;'],
-                'template' => '{view} {update} {delete}',
+                'template' => '{view}',
                 'buttons' => [
                     'view' => function ($url, $model, $key) {
-                        return Html::a('<i class="fas fa-eye"></i> Detail',  Url::to(['view', 'id' => $model->id]), [
-                            'class' => 'dropdown-item openModal',
+                        return Html::a('<i class="fas fa-eye"></i> Periksa Permohonan',  Url::to(['view', 'id' => $model->id]), [
+                            'class' => 'dropdown-item',
                             // 'value' => Url::to(['view', 'id' => $model->id]),
                             'data-title' => 'Detail data '.$this->title
                         ]);
                     },
                     'update' => function ($url, $model, $key) {
                         return Html::a('<i class="fas fa-edit"></i> Ubah', Url::to(['update', 'id' => $model->id]), [
-                            'class' => 'dropdown-item openModal',
+                            'class' => 'dropdown-item',
                             // 'value' => Url::to(['update', 'id' => $model->id]),
                             'data-title' => 'Ubah data '.$this->title
                         ]);

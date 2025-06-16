@@ -31,6 +31,55 @@ class KeberatanController extends Controller
         );
     }
 
+    public function actionDownload($id, $field)
+    {
+        $model = KeberatanInformasi::findOne($id);
+
+        if (!$model || !isset($model->$field)) {
+            throw new NotFoundHttpException('File tidak ditemukan.');
+        }
+
+        $content = $model->$field;
+
+        if (empty($content)) {
+            throw new NotFoundHttpException('File kosong.');
+        }
+
+        // Deteksi mime-type
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mimeType = finfo_buffer($finfo, $content);
+        finfo_close($finfo);
+
+        $ext = explode('/', $mimeType)[1] ?? 'bin';
+        $filename = $field . '-' . $model->id . '.' . $ext;
+
+        Yii::$app->response->headers->set('Content-Type', $mimeType);
+        Yii::$app->response->headers->set('Content-Disposition', 'inline; filename="' . $filename . '"');
+        Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
+
+        return $content;
+    }
+
+    public function actionUpdateStatus($id)
+    {
+        $model = KeberatanInformasi::findOne($id);
+
+        if (!$model) {
+            throw new NotFoundHttpException('Data tidak ditemukan.');
+        }
+
+        $model->status = 'Selesai';
+
+        if ($model->save(false)) {
+            Yii::$app->session->setFlash('success', 'Status berhasil diubah menjadi "Selesai".');
+        } else {
+            Yii::$app->session->setFlash('error', 'Gagal mengubah status.');
+        }
+
+        return $this->redirect(['view', 'id' => $id]);
+    }
+
+
     /**
      * Lists all KeberatanInformasi models.
      *

@@ -5,16 +5,30 @@ namespace app\helpers;
 use Yii;
 use app\models\KeberatanInformasi;
 use yii\db\Expression;
-
+use app\components\PpidHelper;
 class KeberatanStatHelper
 {
     /**
      * Total semua permohonan
      */
-    public static function total()
+   public static function total($sidebar = null)
     {
-        return KeberatanInformasi::find()->count();
+        $statuses = $sidebar ? ['Diproses'] : ['Diproses', 'Disetujui'];
+
+        $query = KeberatanInformasi::find()
+            ->joinWith('permohonan') // penting untuk akses kolom dari relasi
+            ->where(['keberatan_informasi.status' => $statuses]);
+
+        if (PpidHelper::isPpidDinas()) {
+            $opdId = Yii::$app->user->identity->profile->opd_id;
+            if ($opdId !== null) {
+                $query->andWhere(['permohonan_informasi.opd_id' => $opdId]);
+            }
+        }
+
+        return $query->count();
     }
+
 
     /**
      * Total permohonan dengan status tertentu (misal: 'menunggu', 'disetujui', dll)

@@ -92,7 +92,7 @@ use app\models\search\KeberatanInformasi;
                         'label' => 'Keberatan',
                         'icon' => 'fas fa-comment-dots', // ikon percakapan/keberatan
                         'url' => ['/keberatan'],
-                        'badge' => '<span class="right badge badge-warning">' . KeberatanStatHelper::total() . '</span>',
+                        'badge' => '<span class="right badge badge-warning">' . KeberatanStatHelper::total(true) . '</span>',
                         'visible' => Yii::$app->user->can("layanan-ppid") || Yii::$app->user->can('layanan-ppid-dinas'),
                     ],
 
