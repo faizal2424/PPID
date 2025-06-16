@@ -243,7 +243,7 @@ class WebpagesPermohonanInformasiController extends Controller
         if (!$keberatan || !$keberatan->permohonan) {
             return [
                 'status' => 'error',
-                'message' => 'Data keberatan tidak ditemukan atau tidak valid.'
+                'message' => 'Data keberatan tidak ditemukan atau tidak valid. Cek kembali NIK dan kode Anda !'
             ];
         }
 
@@ -253,7 +253,7 @@ class WebpagesPermohonanInformasiController extends Controller
         if ($permohonan->nik !== $nik || $permohonan->status !== 'Ditolak') {
             return [
                 'status' => 'error',
-                'message' => 'Permohonan tidak ditemukan atau tidak sesuai.'
+                'message' => 'Permohonan tidak ditemukan atau tidak sesuai. Cek kembali NIK dan Kode Anda ! '
             ];
         }
 
