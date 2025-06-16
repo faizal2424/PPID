@@ -125,7 +125,7 @@ class WebpagesPermohonanInformasiController extends Controller
             }
 
             // ✅ Alasan keberatan (dari Laravel, dikirim sebagai JSON string)
-           $alasan = $post['alasan'] ?? '[]';
+            $alasan = $post['alasan'] ?? '[]';
             $decodedAlasan = json_decode($alasan, true);
             $model->alasan = json_encode($decodedAlasan, JSON_UNESCAPED_UNICODE);
 
