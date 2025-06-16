@@ -14,7 +14,7 @@ class EventRegistry
             Notification::createNotif(
                 'permintaan',
                 '1 permintaan informasi publik baru',
-                ['/permohonan-informasi/index']
+                '/permohonan-informasi/index'
             );
         });
 
