@@ -6,6 +6,18 @@ use app\models\Notification;
 $unreadCount = Notification::unreadCount();
 $latest = Notification::latest();
 ?>
+<style>
+    .dropdown-menu-notif {
+        max-width: 400px; /* batas maksimum agar tidak terlalu lebar */
+        min-width: 300px; /* batas minimum */
+        width: auto !important; /* agar tidak mengikuti default bootstrap */
+        white-space: normal; /* biar teks panjang bisa turun ke bawah */
+    }
+
+    .dropdown-menu-notif .dropdown-item {
+        white-space: normal; /* biar teks tidak terpotong satu baris */
+    }
+</style>
 <!-- Navbar -->
 <nav class="main-header navbar navbar-expand navbar-white navbar-light">
     <!-- Left navbar links -->
@@ -41,7 +53,7 @@ $latest = Notification::latest();
                 <i class="far fa-bell"></i>
                 <span id="notif-badge" class="badge badge-warning navbar-badge">0</span>
             </a>
-            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right dropdown-menu-notif">
                 <span class="dropdown-header">0 Notifikasi Baru</span>
                 <div class="dropdown-divider"></div>
                 <div id="notif-list">

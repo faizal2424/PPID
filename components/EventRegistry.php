@@ -16,8 +16,8 @@ class EventRegistry
 
             Notification::createNotif(
                 'permintaan',
-                '1 permohonan informasi publik baru dengan kode #' . $model->kode_permohonan,
-                '/permohonan-informasi/index'
+                '1 permohonan informasi publik baru #' . $model->kode_permohonan,
+                '/permohonan-informasi/update?uuid='.$model->uuid
             );
         });
 
