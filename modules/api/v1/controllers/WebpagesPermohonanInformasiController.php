@@ -274,6 +274,7 @@ class WebpagesPermohonanInformasiController extends Controller
                 'nik' => $permohonan->nik,
                 'tanggal' => $keberatan->created_at,
                 'status_verifikasi' => $keberatan->status,
+                'statusAkhir' => 'Permohonan sedang diproses oleh Petugas',
                 'tanggalStatusAkhir' => $keberatan->updated_at,
             ]
         ];
