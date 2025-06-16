@@ -17,6 +17,7 @@ class AgendaKegiatanController extends Controller
 
     public function actionIndex()
     {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
         $data = AgendaKegiatan::find()
             ->with('fotos') // pastikan relasi dibuat di model
             ->orderBy(['tanggal' => SORT_DESC])
