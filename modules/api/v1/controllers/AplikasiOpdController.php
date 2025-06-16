@@ -11,15 +11,32 @@ class AplikasiOpdController extends ActiveController
     public $modelClass = 'app\models\AplikasiOpd';
     public function beforeAction($action)
     {
-        $token = Yii::$app->request->headers->get('X-Access-Token');
-        if ($token !== Yii::$app->params['frontendToken']) {
-            Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-            Yii::$app->response->statusCode = 403;
-            echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
-            return ;
+        $headerToken = Yii::$app->request->headers->get('Authorization');
+
+        // Harus berupa "Bearer <token>"
+        if (strpos($headerToken, 'Bearer ') !== 0) {
+            return $this->unauthorizedResponse();
+        }
+
+        $providedToken = trim(str_replace('Bearer', '', $headerToken));
+
+        $secretKey = Yii::$app->params['whyalwaysme'] ?? 'default-secret';
+        $currentInterval = floor(time() / 300); // Token berlaku per 5 menit
+        $expectedToken = hash('sha256', $secretKey . $currentInterval);
+
+        if ($providedToken !== $expectedToken) {
+            return $this->unauthorizedResponse();
         }
 
         return parent::beforeAction($action);
+    }
+
+    private function unauthorizedResponse()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        Yii::$app->response->statusCode = 403;
+        echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
+        return false;
     }
     public function behaviors()
     {

@@ -24,7 +24,7 @@ class TokenController extends Controller
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
 
-        $secretKey = Yii::$app->params['sliderApiSecret'] ?? 'default-secret';
+        $secretKey = Yii::$app->params['whyalwaysme'] ?? 'default-secret';
         $currentInterval = floor(time() / 300); // Token berlaku per 5 menit
         $token = hash('sha256', $secretKey . $currentInterval);
 
