@@ -5,6 +5,7 @@ return [
     'senderEmail' => 'noreply@semarangkab.go.id',
     'senderName' => 'Admin PPID Kab. Semarang',
     'sliderApiSecret' => 'whenthesungoesdown',
+    'frontendToken' => 'tokenFrontendisMyWay',
     'bsVersion' => '4.x',
     // 'bsDependencyEnabled' => false,
     'hail812/yii2-adminlte3' => [
