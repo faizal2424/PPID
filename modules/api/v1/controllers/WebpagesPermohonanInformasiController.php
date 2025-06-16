@@ -123,21 +123,18 @@ class WebpagesPermohonanInformasiController extends Controller
 
                 $model->nama_kuasa = $post['nama_kuasa'] ?? null;
                 $model->alamat_kuasa = $post['alamat_kuasa'] ?? null;
-                $model->telepon_kuasa = $post['telp_kuasa'] ?? null;
+                $model->telepon_kuasa = $post['telepon_kuasa'] ?? null;
             }
 
             // Validasi isian alasan (dari Laravel checkbox)
             $alasan = $post['alasan'] ?? [];
-            if (!is_array($alasan)) {
-                $alasan = explode(',', $alasan); // fallback jika dikirim sebagai string comma-separated
-            }
 
             // Set field-field utama
             $model->tahun = date('Y');
             $model->alasan = json_encode($alasan); // simpan sebagai JSON string
             $model->kronologi = $post['kronologi'] ?? null;
             $model->dikuasakan = $dikuasakan;
-            $model->id_permohonan = $post['permohonan_id'] ?? null; // penting: relasi ke permohonan
+            $model->id_permohonan = $post['id_permohonan'] ?? null; // penting: relasi ke permohonan
             $model->status = 'Diproses';
 
             if ($model->save(false)) {
