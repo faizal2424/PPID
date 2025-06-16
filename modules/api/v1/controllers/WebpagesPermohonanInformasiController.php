@@ -274,6 +274,7 @@ class WebpagesPermohonanInformasiController extends Controller
                 'nik' => $permohonan->nik,
                 'tanggal' => $keberatan->created_at,
                 'status_verifikasi' => $keberatan->status,
+                'tanggalStatusAkhir' => $keberatan->updated_at,
             ]
         ];
     }
