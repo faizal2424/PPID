@@ -16,7 +16,7 @@ class BeritaController extends ActiveController
 
         // Pastikan Authorization header ada
         if (empty($authHeader) || !preg_match('/^Bearer\s+(\S+)$/', $authHeader, $matches)) {
-            return ApiHelper::unauthorized('Token tidak ditemukan atau format salah');
+            return ApiHelper::unauthorized();
         }
 
         $providedToken = $matches[1];
