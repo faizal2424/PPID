@@ -179,7 +179,7 @@ class WebpagesPermohonanInformasiController extends Controller
         if (!$model) {
             return [
                 'status' => 'error',
-                'message' => 'Permohonan tidak ditemukan.'
+                'message' => 'Permohonan tidak ditemukan. Pastikan kode dan NIK benar ! '
             ];
         }
 
