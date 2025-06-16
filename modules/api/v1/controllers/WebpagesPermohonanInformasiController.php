@@ -137,7 +137,7 @@ class WebpagesPermohonanInformasiController extends Controller
             $model->alasan = json_encode($alasan); // simpan sebagai JSON string
             $model->kronologi = $post['kronologi'] ?? null;
             $model->dikuasakan = $dikuasakan;
-            $model->permohonan_id = $post['permohonan_id'] ?? null; // penting: relasi ke permohonan
+            $model->id_permohonan = $post['permohonan_id'] ?? null; // penting: relasi ke permohonan
             $model->status = 'Diproses';
 
             if ($model->save(false)) {
