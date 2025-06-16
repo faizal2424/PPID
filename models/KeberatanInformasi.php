@@ -76,7 +76,7 @@ class KeberatanInformasi extends \yii\db\ActiveRecord
         ];
     }
 
-        public function beforeSave($insert)
+    public function beforeSave($insert)
     {
         if (!parent::beforeSave($insert)) {
             return false;
