@@ -195,6 +195,7 @@ class WebpagesPermohonanInformasiController extends Controller
                         : (!empty($model->nama_kelompok) ? $model->nama_kelompok : '-')),
 
                 'kode' => $model->kode_permohonan,
+                'id' => $model->id,
                 'nik' => $model->nik,
                 'tanggal' => $model->tanggal_permohonan,
                 'kategori' => ucfirst($model->kategori_permintaan),
