@@ -7,7 +7,9 @@ $config = [
     'id' => 'PPID Kabupaten Semarang',
     'name' => 'PPID Kabupaten Semarang',
     'basePath' => dirname(__DIR__),
-    'bootstrap' => ['log'],
+    'bootstrap' => ['log', function () {
+        \app\components\EventRegistry::register();
+    }],
     'language' => 'id',
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
@@ -280,6 +282,15 @@ $config = [
                     [
                         'class' => 'yii\rest\UrlRule',
                         'controller' => ['api/agenda-kegiatan'],
+                        'pluralize' => false,
+                        // 'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                        ],
+                    ],
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/notification'],
                         'pluralize' => false,
                         // 'prefix' => 'api',
                         'tokens' => [

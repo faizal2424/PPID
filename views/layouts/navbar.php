@@ -1,7 +1,10 @@
 <?php
 
 use yii\helpers\Html;
+use app\models\Notification;
 
+$unreadCount = Notification::unreadCount();
+$latest = Notification::latest();
 ?>
 <!-- Navbar -->
 <nav class="main-header navbar navbar-expand navbar-white navbar-light">
@@ -33,54 +36,29 @@ use yii\helpers\Html;
     <ul class="navbar-nav ml-auto">
         
         <!-- Notifications Dropdown Menu -->
-    <li class="nav-item dropdown">
-        <a class="nav-link" data-toggle="dropdown" href="#">
-            <i class="far fa-bell"></i>
-            <span class="badge badge-warning navbar-badge">10</span>
-        </a>
-        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-            <span class="dropdown-header">10 Notifikasi Baru</span>
-            <div class="dropdown-divider"></div>
-            
-            <!-- Notifikasi Permintaan Baru -->
-            <a href="#" class="dropdown-item">
-                <i class="fas fa-file-alt mr-2"></i> 5 permintaan informasi publik baru
-                <span class="float-right text-muted text-sm">5 menit yang lalu</span>
+        <li class="nav-item dropdown">
+            <a class="nav-link" data-toggle="dropdown" href="#">
+                <i class="far fa-bell"></i>
+                <span id="notif-badge" class="badge badge-warning navbar-badge">0</span>
             </a>
-            <div class="dropdown-divider"></div>
-            
-            <!-- Notifikasi Dokumen Baru -->
-            <a href="#" class="dropdown-item">
-                <i class="fas fa-file mr-2"></i> 3 dokumen baru diunggah
-                <span class="float-right text-muted text-sm">1 jam yang lalu</span>
-            </a>
-            <div class="dropdown-divider"></div>
-            
-            <!-- Notifikasi Permintaan Akses Pengguna -->
-            <a href="#" class="dropdown-item">
-                <i class="fas fa-users mr-2"></i> 2 permintaan akses pengguna baru
-                <span class="float-right text-muted text-sm">3 jam yang lalu</span>
-            </a>
-            <div class="dropdown-divider"></div>
-            
-            <!-- Notifikasi Laporan -->
-            <a href="#" class="dropdown-item">
-                <i class="fas fa-chart-line mr-2"></i> 1 laporan baru dihasilkan
-                <span class="float-right text-muted text-sm">5 jam yang lalu</span>
-            </a>
-            <div class="dropdown-divider"></div>
-            
-            <!-- Notifikasi Tindak Lanjut -->
-            <a href="#" class="dropdown-item">
-                <i class="fas fa-exclamation-triangle mr-2"></i> Tindak lanjut untuk 3 permintaan
-                <span class="float-right text-muted text-sm">1 hari yang lalu</span>
-            </a>
-            <div class="dropdown-divider"></div>
-            
-            <!-- Footer Link -->
-            <a href="#" class="dropdown-item dropdown-footer">Lihat Semua Notifikasi</a>
-        </div>
-    </li>
+            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+                <span class="dropdown-header">0 Notifikasi Baru</span>
+                <div class="dropdown-divider"></div>
+                <div id="notif-list">
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-info-circle mr-2"></i> Tidak ada notifikasi
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="<?= \yii\helpers\Url::to(['/notification/index']) ?>" class="dropdown-item dropdown-footer">Lihat Semua Notifikasi</a>
+                    <div class="dropdown-divider"></div>
+                    <?= Html::a('Tandai Semua Dibaca', ['read-all'], [
+                        'class' => "dropdown-item dropdown-footer",
+                        'data-confirm' => 'Yakin ingin menandai semua notifikasi sebagai dibaca?',
+                        'data-method' => 'post'
+                    ]) ?>
+                </div>
+            </div>
+        </li>
 
         <li class="nav-item">
             <?= Html::a('<i class="fas fa-sign-out-alt"></i>', ['/site/logout'], ['data-method' => 'post', 'class' => 'nav-link', 'title' => 'Keluar']) ?>
@@ -98,3 +76,20 @@ use yii\helpers\Html;
     </ul>
 </nav>
 <!-- /.navbar -->
+ <?php
+$notifApiUrl = \yii\helpers\Url::to(['/notification/latest']);
+$this->registerJs(<<<JS
+    function loadNotification() {
+        $.get('$notifApiUrl', function(data) {
+            $('#notif-badge').text(data.unreadCount);
+            $('.dropdown-header').text(data.unreadCount + ' Notifikasi Baru');
+            $('#notif-list').html(data.html);
+        });
+    }
+
+    $(document).ready(function() {
+        loadNotification();
+        setInterval(loadNotification, 5000);
+    });
+JS);
+?>
