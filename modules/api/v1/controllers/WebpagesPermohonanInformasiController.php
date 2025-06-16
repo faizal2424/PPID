@@ -171,6 +171,7 @@ class WebpagesPermohonanInformasiController extends Controller
             // cek dulu apakah Permohonan informasi mempunyai Keberatan 
             // jika iyaa keluarkan me
         }
+
         $model = PermohonanInformasi::find()
             ->where(['nik' => $nik, 'kode_permohonan' => $kode])
             ->one();
@@ -180,6 +181,20 @@ class WebpagesPermohonanInformasiController extends Controller
                 'status' => 'error',
                 'message' => 'Permohonan tidak ditemukan.'
             ];
+        }
+
+         // ✅ Jika dari form keberatan, cek apakah sudah ada pengajuan keberatan sebelumnya
+        if ($inJect == 1) {
+            $existingKeberatan = KeberatanInformasi::find()
+                ->where(['id_permohonan' => $model->id])
+                ->exists();
+
+            if ($existingKeberatan) {
+                return [
+                    'status' => 'error',
+                    'message' => 'Keberatan atas permohonan ini sudah pernah diajukan.'
+                ];
+            }
         }
 
         // Ambil tracer terbaru berdasarkan field `change_at`
