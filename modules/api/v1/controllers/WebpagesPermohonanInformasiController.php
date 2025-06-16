@@ -272,7 +272,7 @@ class WebpagesPermohonanInformasiController extends Controller
                         ?? '-',
                 'kode' => $keberatan->kode_keberatan,
                 'nik' => $permohonan->nik,
-                'tanggal' => Yii::$app->formatter->asDatetime($keberatan->created_at, 'php:d F Y H:i'),
+                'tanggal' => $keberatan->created_at,
                 'status_verifikasi' => $keberatan->status,
             ]
         ];
