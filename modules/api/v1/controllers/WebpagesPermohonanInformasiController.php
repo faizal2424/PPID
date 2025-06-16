@@ -125,14 +125,16 @@ class WebpagesPermohonanInformasiController extends Controller
             }
 
             // ✅ Alasan keberatan (dari Laravel, dikirim sebagai JSON string)
+            // Laravel kirim sebagai JSON string (sudah aman UTF-8)
             $alasan = $post['alasan'] ?? '[]';
+
+            // Decode JSON string dari Laravel
             $decodedAlasan = json_decode($alasan, true);
 
-            // Pastikan array valid dan encode ulang dengan unescaped unicode
+            // Validasi dan simpan langsung sebagai array (bukan encode lagi)
             if (is_array($decodedAlasan)) {
-                $model->alasan = json_encode($decodedAlasan, JSON_UNESCAPED_UNICODE);
+                $model->alasan = $decodedAlasan;
             }
-
             // ✅ Isian wajib
             $model->id_permohonan = $post['id_permohonan'] ?? null;
             $model->kronologi = $post['kronologi'] ?? null;
