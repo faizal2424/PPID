@@ -5,11 +5,42 @@ use yii\rest\ActiveController;
 use yii\data\ActiveDataProvider;
 use Yii;
 use app\models\HeroSlider;
-
+use app\components\ApiHelper;
 class SliderController extends ActiveController
 {
     public $modelClass = 'app\models\HeroSlider';
+     public function beforeAction($action)
+    {
+        $authHeader = Yii::$app->request->headers->get('Authorization');
 
+        // Pastikan Authorization header ada
+        if (empty($authHeader) || !preg_match('/^Bearer\s+(\S+)$/', $authHeader, $matches)) {
+            return ApiHelper::unauthorized();
+        }
+
+        $providedToken = $matches[1];
+
+        // Gunakan key rahasia dari params
+        $secretKey = Yii::$app->params['whyalwaysme'] ?? null;
+
+        if (empty($secretKey)) {
+            Yii::error('Secret key (whyalwaysme) tidak diset di params.php', __METHOD__);
+            return ApiHelper::unauthorized('Konfigurasi server tidak lengkap');
+        }
+
+        // Token berlaku setiap 5 menit
+        $currentInterval = floor(time() / 300);
+        $expectedToken = hash('sha256', $secretKey . $currentInterval);
+
+        // Untuk toleransi waktu: cek juga interval sebelumnya (grace period)
+        $previousToken = hash('sha256', $secretKey . ($currentInterval - 1));
+
+        if (!hash_equals($expectedToken, $providedToken) && !hash_equals($previousToken, $providedToken)) {
+            return ApiHelper::unauthorized('Token tidak valid atau kedaluwarsa');
+        }
+
+        return parent::beforeAction($action);
+    }
     public function behaviors()
     {
         $behaviors = parent::behaviors();
