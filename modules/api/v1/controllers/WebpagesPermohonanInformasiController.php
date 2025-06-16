@@ -96,8 +96,7 @@ class WebpagesPermohonanInformasiController extends Controller
     {
         try {
             $post = Yii::$app->request->post();
-            print_r($post);
-            exit();
+
             $dikuasakan = $post['dikuasakan'] ?? 0;
 
             $model = new KeberatanInformasi();
