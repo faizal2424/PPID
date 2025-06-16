@@ -277,6 +277,15 @@ $config = [
                             '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
                         ],
                     ],
+                    [
+                        'class' => 'yii\rest\UrlRule',
+                        'controller' => ['api/agenda-kegiatan'],
+                        'pluralize' => false,
+                        // 'prefix' => 'api',
+                        'tokens' => [
+                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                        ],
+                    ],
                 ],
         ],  
 
