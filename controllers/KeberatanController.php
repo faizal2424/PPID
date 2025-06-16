@@ -7,7 +7,7 @@ use app\models\search\KeberatanInformasi as KeberatanInformasiSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
-
+use Yii;
 /**
  * KeberatanController implements the CRUD actions for KeberatanInformasi model.
  */

@@ -165,7 +165,12 @@ class WebpagesPermohonanInformasiController extends Controller
 
         $nik = Yii::$app->request->post('nik');
         $kode = Yii::$app->request->post('kode_permohonan');
+        $inJect = Yii::$app->request->post('from_keberatan');
 
+        if($inJect == 1){
+            // cek dulu apakah Permohonan informasi mempunyai Keberatan 
+            // jika iyaa keluarkan me
+        }
         $model = PermohonanInformasi::find()
             ->where(['nik' => $nik, 'kode_permohonan' => $kode])
             ->one();

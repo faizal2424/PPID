@@ -87,22 +87,22 @@ $this->params['breadcrumbs'][] = $this->title;
                 'template' => '{view} {update} {delete}',
                 'buttons' => [
                     'view' => function ($url, $model, $key) {
-                        return Html::a('<i class="fas fa-eye"></i> Detail',  Url::to(['view', 'uuid' => $model->uuid]), [
+                        return Html::a('<i class="fas fa-eye"></i> Detail',  Url::to(['view', 'id' => $model->id]), [
                             'class' => 'dropdown-item openModal',
-                            // 'value' => Url::to(['view', 'uuid' => $model->uuid]),
+                            // 'value' => Url::to(['view', 'id' => $model->id]),
                             'data-title' => 'Detail data '.$this->title
                         ]);
                     },
                     'update' => function ($url, $model, $key) {
-                        return Html::a('<i class="fas fa-edit"></i> Ubah', Url::to(['update', 'uuid' => $model->uuid]), [
+                        return Html::a('<i class="fas fa-edit"></i> Ubah', Url::to(['update', 'id' => $model->id]), [
                             'class' => 'dropdown-item openModal',
-                            // 'value' => Url::to(['update', 'uuid' => $model->uuid]),
+                            // 'value' => Url::to(['update', 'id' => $model->id]),
                             'data-title' => 'Ubah data '.$this->title
                         ]);
                     },
                 ],
                 'urlCreator' => function ($action, $model, $key, $index) {
-                    return Url::to([$action, 'uuid' => $model->uuid]);
+                    return Url::to([$action, 'id' => $model->id]);
                 },
                 'deleteOptions' => [
                     'title' => 'Hapus',
