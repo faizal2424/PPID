@@ -247,6 +247,8 @@ class WebpagesPermohonanInformasiController extends Controller
             ];
         }
 
+        
+
         // Cek apakah NIK cocok dan status permohonan ditolak
         $permohonan = $keberatan->permohonan;
 
