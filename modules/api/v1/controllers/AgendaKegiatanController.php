@@ -21,8 +21,8 @@ class AgendaKegiatanController extends Controller
         if ($token !== Yii::$app->params['frontendToken']) {
             Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
             Yii::$app->response->statusCode = 403;
-            return json_encode(['status' => 'error', 'message' => 'Unauthorized']);
-            // return false;
+            echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
+            return false;
         }
 
         return parent::beforeAction($action);
