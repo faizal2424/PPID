@@ -12,25 +12,37 @@ class BeritaController extends ActiveController
     public $modelClass = 'app\models\Berita';
     public function beforeAction($action)
     {
-        $headerToken = Yii::$app->request->headers->get('Authorization');
+        $authHeader = Yii::$app->request->headers->get('Authorization');
 
-        // Harus berupa "Bearer <token>"
-        if (strpos($headerToken, 'Bearer ') !== 0) {
-            return $this->unauthorizedResponse();
+        // Pastikan Authorization header ada
+        if (empty($authHeader) || !preg_match('/^Bearer\s+(\S+)$/', $authHeader, $matches)) {
+            return ApiHelper::unauthorized('Token tidak ditemukan atau format salah');
         }
 
-        $providedToken = trim(str_replace('Bearer', '', $headerToken));
+        $providedToken = $matches[1];
 
-        $secretKey = Yii::$app->params['whyalwaysme'] ?? 'default-secret';
-        $currentInterval = floor(time() / 300); // Token berlaku per 5 menit
+        // Gunakan key rahasia dari params
+        $secretKey = Yii::$app->params['whyalwaysme'] ?? null;
+
+        if (empty($secretKey)) {
+            Yii::error('Secret key (whyalwaysme) tidak diset di params.php', __METHOD__);
+            return ApiHelper::unauthorized('Konfigurasi server tidak lengkap');
+        }
+
+        // Token berlaku setiap 5 menit
+        $currentInterval = floor(time() / 300);
         $expectedToken = hash('sha256', $secretKey . $currentInterval);
 
-        if ($providedToken !== $expectedToken) {
-            return ApiHelper::unauthorized();
+        // Untuk toleransi waktu: cek juga interval sebelumnya (grace period)
+        $previousToken = hash('sha256', $secretKey . ($currentInterval - 1));
+
+        if (!hash_equals($expectedToken, $providedToken) && !hash_equals($previousToken, $providedToken)) {
+            return ApiHelper::unauthorized('Token tidak valid atau kedaluwarsa');
         }
 
         return parent::beforeAction($action);
     }
+
 
     public function behaviors()
     {
