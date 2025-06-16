@@ -7,30 +7,39 @@ use yii\db\Query;
 class KeberatanInformasiHelper
 {
    public static function getStatistikAlasan()
-   {
+    {
         $data = (new \yii\db\Query())
             ->select(['alasan'])
             ->from('keberatan_informasi')
+            ->where(['IS NOT', 'alasan', null])
             ->all();
 
-        $list = [];
+        $counter = [];
 
         foreach ($data as $row) {
+            // Decode JSON ke array
             $alasanArray = json_decode($row['alasan'], true);
+
+            // Pastikan decoding berhasil dan bertipe array
             if (json_last_error() === JSON_ERROR_NONE && is_array($alasanArray)) {
-                $list[] = $alasanArray;
+                foreach ($alasanArray as $alasan) {
+                    // Hitung jumlah kemunculan tiap alasan
+                    $counter[$alasan] = ($counter[$alasan] ?? 0) + 1;
+                }
             }
         }
 
-        // Jika ingin digabung semua jadi satu array flat (tanpa duplikat)
-        $merged = [];
-        foreach ($list as $alasanGroup) {
-            foreach ($alasanGroup as $alasan) {
-                $merged[$alasan] = true;
-            }
+        // Format data menjadi array asosiatif numerik
+        $result = [];
+        foreach ($counter as $alasan => $jumlah) {
+            $result[] = [
+                'alasan' => $alasan,
+                'jumlah' => $jumlah,
+            ];
         }
 
-        return array_keys($merged); // hasil: array unik semua alasan
+        return $result;
     }
+
 
 }
