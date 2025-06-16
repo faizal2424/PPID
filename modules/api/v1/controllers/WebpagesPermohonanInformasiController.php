@@ -94,10 +94,10 @@ class WebpagesPermohonanInformasiController extends Controller
 
    public function actionCreateKeberatan()
     {
-        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-
         try {
             $post = Yii::$app->request->post();
+            print_r($post);
+            exit();
             $dikuasakan = $post['dikuasakan'] ?? 0;
 
             $model = new KeberatanInformasi();
@@ -128,13 +128,14 @@ class WebpagesPermohonanInformasiController extends Controller
 
             // Validasi isian alasan (dari Laravel checkbox)
             $alasan = $post['alasan'] ?? [];
+      
 
             // Set field-field utama
             $model->tahun = date('Y');
-            $model->alasan = json_encode($alasan); // simpan sebagai JSON string
+            $model->alasan = $alasan; // simpan sebagai JSON string
             $model->kronologi = $post['kronologi'] ?? null;
             $model->dikuasakan = $dikuasakan;
-            $model->id_permohonan = $post['id_permohonan'] ?? null; // penting: relasi ke permohonan
+            $model->id_permohonan = $post['permohonan_id'] ?? null; // penting: relasi ke permohonan
             $model->status = 'Diproses';
 
             if ($model->save(false)) {
