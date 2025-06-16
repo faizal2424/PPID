@@ -5,6 +5,7 @@ use yii\rest\ActiveController;
 use yii\data\ActiveDataProvider;
 use Yii;
 use app\models\Berita;
+use app\components\ApiHelper;
 
 class BeritaController extends ActiveController
 {
@@ -25,21 +26,12 @@ class BeritaController extends ActiveController
         $expectedToken = hash('sha256', $secretKey . $currentInterval);
 
         if ($providedToken !== $expectedToken) {
-            return $this->unauthorizedResponse();
+            return ApiHelper::unauthorized();
         }
 
         return parent::beforeAction($action);
     }
 
-    private function unauthorizedResponse()
-    {
-        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-        Yii::$app->response->statusCode = 403;
-        Yii::$app->end(json_encode([
-            'status' => 'error',
-            'message' => 'Unauthorized',
-        ]));
-    }
     public function behaviors()
     {
         $behaviors = parent::behaviors();
