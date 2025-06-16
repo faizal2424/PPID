@@ -247,12 +247,10 @@ class WebpagesPermohonanInformasiController extends Controller
             ];
         }
 
-        
-
         // Cek apakah NIK cocok dan status permohonan ditolak
         $permohonan = $keberatan->permohonan;
 
-        if ($permohonan->nik !== $nik || $permohonan->status !== 'Ditolak') {
+        if ($permohonan->nik !== $nik || $permohonan->status_verifikasi !== 'Ditolak') {
             return [
                 'status' => 'error',
                 'message' => 'Permohonan tidak ditemukan atau tidak sesuai. Cek kembali NIK dan Kode Anda ! '
