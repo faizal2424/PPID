@@ -18,17 +18,35 @@ class KeberatanController extends Controller
      */
     public function behaviors()
     {
-        return array_merge(
-            parent::behaviors(),
-            [
-                'verbs' => [
-                    'class' => VerbFilter::className(),
-                    'actions' => [
-                        'delete' => ['POST'],
+        return [
+            'access' => [
+                'class' => \yii\filters\AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete','download','update-status'],
+                'rules' => [
+                    // Akses umum (selain delete): hanya yang punya permission 'manajemen-opd'
+                    [
+                        'actions' => ['index', 'view', 'create', 'update','download','update-status'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            return Yii::$app->user->can('manajemen-keberatan');
+                        },
+                    ],
+                    // Akses delete: hanya superadmin dan ppid-utama
+                    [
+                        'actions' => ['delete'],
+                        'allow' => true,
+                        'roles' => ['admin', 'ppid-utama'],
                     ],
                 ],
-            ]
-        );
+            ],
+            'verbs' => [
+                'class' => \yii\filters\VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST'],
+                ],
+            ],
+        ];
     }
 
     public function actionDownload($id, $field)
