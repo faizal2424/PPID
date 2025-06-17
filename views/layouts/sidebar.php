@@ -143,24 +143,24 @@ use app\models\search\KeberatanInformasi;
                         'active' => Yii::$app->controller->id == 'laporan-ppid',
                         'visible' => Yii::$app->user->can("laporan-ppid"),
                     ],
-                    [
-                        'label' => 'Rekapitulasi Petugas', 
-                        'icon' => 'fas fa-user-check', // laporan petugas
-                        'url' => 'javascript:void(0)',
-                        'options' => [
-                            'onclick' => 'Swal.fire("Info", "Masih dalam pengembangan !", "info")'
-                        ],
-                        'visible' => Yii::$app->user->can("laporan-ppid"),
-                    ],
-                    [
-                        'label' => 'Report Permohonan OPD', 
-                        'icon' => 'fas fa-file-contract', // laporan permohonan
-                        'url' => 'javascript:void(0)',
-                        'options' => [
-                            'onclick' => 'Swal.fire("Info", "Masih dalam pengembangan !", "info")'
-                        ],
-                        'visible' => Yii::$app->user->can("laporan-ppid"),
-                    ],
+                    // [
+                    //     'label' => 'Rekapitulasi Petugas', 
+                    //     'icon' => 'fas fa-user-check', // laporan petugas
+                    //     'url' => 'javascript:void(0)',
+                    //     'options' => [
+                    //         'onclick' => 'Swal.fire("Info", "Masih dalam pengembangan !", "info")'
+                    //     ],
+                    //     'visible' => Yii::$app->user->can("laporan-ppid"),
+                    // ],
+                    // [
+                    //     'label' => 'Report Permohonan OPD', 
+                    //     'icon' => 'fas fa-file-contract', // laporan permohonan
+                    //     'url' => 'javascript:void(0)',
+                    //     'options' => [
+                    //         'onclick' => 'Swal.fire("Info", "Masih dalam pengembangan !", "info")'
+                    //     ],
+                    //     'visible' => Yii::$app->user->can("laporan-ppid"),
+                    // ],
                     [
                         'label' => 'Pengaturan',
                         'header' => true,
