@@ -154,7 +154,7 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                         ]) ?>
 
                         <?= $form->field($model, 'cara_mendapatkan')->radioList([
-                            'Mengambil langsung' => 'Mengambil langsung',
+                            'Mengambil Langsung' => 'Mengambil langsung',
                             'Email' => 'Mengirim via email',
                             'Kurir' => 'Kurir',
                             'Pos' => 'Pos',
