@@ -126,6 +126,42 @@ class PpidHelper
         }
     }
 
+    public static function formatTanggalIndonesiaFull($tanggal)
+    {
+        if (empty($tanggal)) {
+            return '-';
+        }
+
+        $hariIndo = [
+            'Sunday'    => 'Minggu',
+            'Monday'    => 'Senin',
+            'Tuesday'   => 'Selasa',
+            'Wednesday' => 'Rabu',
+            'Thursday'  => 'Kamis',
+            'Friday'    => 'Jumat',
+            'Saturday'  => 'Sabtu'
+        ];
+
+        $bulanIndo = [
+            1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        try {
+            $date = new \DateTime($tanggal);
+            $hari = $hariIndo[$date->format('l')];
+            $tanggal = (int)$date->format('d');
+            $bulan = $bulanIndo[(int)$date->format('m')];
+            $tahun = $date->format('Y');
+
+            return "{$hari}, {$tanggal} {$bulan} {$tahun}";
+        } catch (\Exception $e) {
+            Yii::error("Format tanggal invalid: $tanggal | " . $e->getMessage(), __METHOD__);
+            return $tanggal;
+        }
+    }
+
+
 
 
 
