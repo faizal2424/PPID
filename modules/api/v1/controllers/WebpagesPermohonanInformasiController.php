@@ -84,9 +84,14 @@ class WebpagesPermohonanInformasiController extends Controller
 
             if ($model->save(false)) {
                 // sent email 
+                // sent email ke Pemohon setelah berhasil create
+                $nama = $model->nama_lengkap ?: ($model->nama_lembaga ?: $model->nama_kelompok);
+
+                \Yii::info("Mengirim email permohonan diterima ke: {$model->email} untuk kode {$model->kode_permohonan} via API", __METHOD__);
+
                 EmailService::send($model->email,'Permohonan Informasi Anda Telah Diterima','permohonan-terkirim', // view @app/mail/permohonan-terkirim.php
             [
-                        'nama' => $model->nama,
+                        'nama' => $nama,
                         'kodePermohonan' => $model->kode_permohonan,
                         'tanggalPermohonan' => PpidHelper::formatTanggalIndonesiaFull($model->tanggal_permohonan),
                     ]
