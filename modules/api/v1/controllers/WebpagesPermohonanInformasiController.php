@@ -9,6 +9,8 @@ use app\models\PermohonanInformasi;
 use app\models\PermohonanTracer;
 use app\models\KeberatanInformasi;
 use yii\web\UploadedFile;
+use app\components\EmailService;
+use app\components\PpidHelper;
 class WebpagesPermohonanInformasiController extends Controller
 {
     public function behaviors()
@@ -81,6 +83,14 @@ class WebpagesPermohonanInformasiController extends Controller
             ];
 
             if ($model->save(false)) {
+                // sent email 
+                EmailService::send($model->email,'Permohonan Informasi Anda Telah Diterima','permohonan-terkirim', // view @app/mail/permohonan-terkirim.php
+            [
+                        'nama' => $model->nama,
+                        'kodePermohonan' => $model->kode_permohonan,
+                        'tanggalPermohonan' => PpidHelper::formatTanggalIndonesiaFull($model->tanggal_permohonan),
+                    ]
+                );
                 return ['status' => 'success', 'id' => $model->id];
             }
 
