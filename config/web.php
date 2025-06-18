@@ -115,8 +115,8 @@ $config = [
             'transport' => [
                 'class' => 'Swift_SmtpTransport',
                 'host' => 'smtp.gmail.com',
-                'username' => 'diskominfo.kabsmg@gmail.com',         // Ganti dengan email Gmail Anda
-                'password' => 'oopqcwhzkgppqcrh',            // Gunakan App Password (bukan password biasa)
+                'username' => Yii::$app->params['adminEmail'],         // Ganti dengan email Gmail Anda
+                'password' => Yii::$app->params['adminEmailAuth'],            // Gunakan App Password (bukan password biasa)
                 'port' => 587,
                 'encryption' => 'tls',
             ],

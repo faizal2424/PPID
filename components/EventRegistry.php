@@ -60,7 +60,7 @@ class EventRegistry
                         'nama' => $nama,
                         'alasan' => $model->alasan_penolakan,
                         'kodePermohonan' => $model->kode_permohonan,
-                    ]
+                    ],
                 );
             }
         });
