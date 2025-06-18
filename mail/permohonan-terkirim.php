@@ -23,6 +23,25 @@ use yii\helpers\Html;
 </p>
 
 <p>
+    <?= Html::a(
+        '🔍 Cek Status Permohonan',
+        'https://webppid.semarangkab.go.id/cek-status-permohonan',
+        [
+            'style' => '
+                display: inline-block;
+                padding: 10px 20px;
+                background-color: #007BFF;
+                color: #fff;
+                text-decoration: none;
+                border-radius: 5px;
+                font-weight: bold;
+            ',
+            'target' => '_blank'
+        ]
+    ) ?>
+</p>
+
+<p>
     Kami akan segera memverifikasi dan menindaklanjuti permohonan Anda sesuai ketentuan yang berlaku.
 </p>
 
