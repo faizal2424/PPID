@@ -17,6 +17,12 @@ $isLengkap = ($model->checklist_formulir === 'Y') && ($model->checklist_ktp === 
 
 $isNotPpidDinas = !Yii::$app->user->can('ppid-dinas');
 $isPpidDinas = Yii::$app->user->can('ppid-dinas');
+$isDisabled = (
+    Yii::$app->user->can('ppid-dinas') &&
+    !$model->isNewRecord &&
+    $model->metode === 'Online'
+);
+
 ?>
 
 <div class="permohonan-informasi-form">
@@ -44,9 +50,11 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                             'Perorangan' => 'Perorangan',
                             'Lembaga / Organisasi' => 'Lembaga / Organisasi',
                             'Kelompok Orang' => 'Kelompok Orang',
+                            
                         ], [
                             'prompt' => '== Pilih Kategori Permohonan ==',
-                            'id' => 'kategori-permintaan'
+                            'id' => 'kategori-permintaan',
+                            'disabled' => $isDisabled
                         ]) ?>
 
                         <div id="field-nik">
@@ -54,12 +62,13 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                             'maxlength' => true,
                             'pattern' => '\d+',
                             'title' => 'Hanya boleh angka',
-                            'inputmode' => 'numeric'
+                            'inputmode' => 'numeric',
+                            'disabled' => $isDisabled
                         ]) ?>
                         </div>
 
                         <div id="field-nama-lengkap">
-                            <?= $form->field($model, 'nama_lengkap')->textInput(['maxlength' => true]) ?>
+                            <?= $form->field($model, 'nama_lengkap')->textInput(['maxlength' => true, 'disabled' => $isDisabled]) ?>
                         </div>
 
                         <div id="lembaga-fields" style="display: none;">
@@ -74,7 +83,7 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                             <?= $form->field($model, 'jenis_kelamin')->dropDownList([
                                 'Laki-laki' => 'Laki-laki',
                                 'Perempuan' => 'Perempuan'
-                            ], ['prompt' => '== Pilih Jenis Kelamin']) ?>
+                            ], ['prompt' => '== Pilih Jenis Kelamin', 'disabled' => $isDisabled]) ?>
                         </div>
 
 
@@ -82,27 +91,29 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                             <?= PpidHelper::renderFileInput($form, $model, 'ktp_pribadi', 'KTP Pemohon') ?>
                         </div>
 
-                        <?= $form->field($model, 'alamat')->textarea(['rows' => 2]) ?>
+                        <?= $form->field($model, 'alamat')->textarea(['rows' => 2,'disabled' => $isDisabled]) ?>
 
                         <?= $form->field($model, 'email')->textInput([
                             'maxlength' => true,
                             'pattern' => '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$',
-                            'title' => 'Masukkan email yang valid (contoh: user@example.com)'
+                            'title' => 'Masukkan email yang valid (contoh: user@example.com)',
+                            'disabled' => $isDisabled
                         ]) ?>
 
                         <?= $form->field($model, 'telepon')->textInput([
                             'maxlength' => true,
                             'pattern' => '\d+',
                             'title' => 'Hanya boleh angka',
-                            'inputmode' => 'numeric'
+                            'inputmode' => 'numeric',
+                            'disabled' => $isDisabled
                         ]) ?>
 
-                        <?= $form->field($model, 'pekerjaan')->textInput(['maxlength' => true]) ?>
+                        <?= $form->field($model, 'pekerjaan')->textInput(['maxlength' => true,'disabled' => $isDisabled]) ?>
                     </div>
 
                     <div class="<?= $model->isNewRecord ? 'col-md-6' : 'col-md-4' ?>">
                         <?= $form->field($model, 'tanggal_permohonan')->widget(DatePicker::class, [
-                            'options' => ['placeholder' => 'Pilih tanggal permohonan...'],
+                            'options' => ['placeholder' => 'Pilih tanggal permohonan...','disabled' => $isDisabled],
                             'pluginOptions' => [
                                 'autoclose' => true,
                                 'format' => 'yyyy-mm-dd',
@@ -120,8 +131,8 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                             <?= PpidHelper::renderFileInput($form, $model, 'surat_kuasa', 'Surat Kuasa') ?>
                         </div>
 
-                        <?= $form->field($model, 'rincian_informasi')->textarea(['rows' => 3]) ?>
-                        <?= $form->field($model, 'tujuan_penggunaan')->textarea(['rows' => 3]) ?>
+                        <?= $form->field($model, 'rincian_informasi')->textarea(['rows' => 3,'disabled' => $isDisabled]) ?>
+                        <?= $form->field($model, 'tujuan_penggunaan')->textarea(['rows' => 3,'disabled' => $isDisabled]) ?>
 
                         <?= $form->field($model, 'cara_memperoleh')->radioList([
                             'Melihat' => 'Melihat langsung',
@@ -136,7 +147,7 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                                                 <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr}> {$label}
                                             </label>
                                         </div>";
-                            }
+                            },'disabled' => $isDisabled
                         ]) ?>
 
                         <?= $form->field($model, 'salinan_informasi')->radioList([
@@ -169,17 +180,24 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                                         </div>";
                             }
                         ]) ?>
-                       <?php if (PpidHelper::isPpidUtama()): ?>
+                        <?php if (PpidHelper::isPpidUtama()): ?>
                         <?= $form->field($model, 'status_verifikasi')->dropDownList(
                             \app\models\PermohonanInformasi::optsStatusVerifikasi(), // memanggil static method ops() dari model
                             ['prompt' => '- Pilih Status Verifikasi -']
                         ) ?>
-                    <?php endif; ?>
+
+                        <div id="alasan-penolakan-wrapper" style="display: none;">
+                            <?= $form->field($model, 'alasan_penolakan')->textarea([
+                                'rows' => 3,
+                                'placeholder' => 'Tuliskan alasan penolakan...',
+                            ]) ?>
+                        </div>
+                        <?php endif; ?>
 
                     </div>
                     <?php if (!$model->isNewRecord): ?>
                     <div class="col-md-4">
-                        <?php if ((PpidHelper::isPpidDinas() OR PpidHelper::isPpidStaff())){ ?>
+                        <?php if ((PpidHelper::isPpidStaff() || PpidHelper::isPpidDinas())){ ?>
                         <h5><b>Checklist Kelengkapan Dokumen</b></h5>
 
                         <table class="table table-bordered">
@@ -230,6 +248,8 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                             <?= Html::submitButton('Ajukan Perbaikan Ke Pemohon', [
                                 'class' => 'btn btn-primary', 'id' => 'btn-ajukan', 'name' => 'perbaikan-dokumen','value' => 1,'style' => 'display:none'
                             ]) ?>
+
+
                           <?php
 
                             if ($isLengkap){ ?>
@@ -405,6 +425,19 @@ function toggleKategoriForm() {
 
 $(document).ready(toggleKategoriForm);
 $('#kategori-permintaan').on('change', toggleKategoriForm);
+
+function toggleAlasanPenolakan() {
+    const status = $('#permohonaninformasi-status_verifikasi').val();
+    if (status === 'Ditolak') {
+        $('#alasan-penolakan-wrapper').show();
+    } else {
+        $('#alasan-penolakan-wrapper').hide();
+    }
+}
+
+$('#permohonaninformasi-status_verifikasi').on('change', toggleAlasanPenolakan);
+toggleAlasanPenolakan(); // panggil saat load awal
+
 JS);
 ?>
 

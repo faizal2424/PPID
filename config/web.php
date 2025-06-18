@@ -102,19 +102,34 @@ $config = [
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
+        // 'mailer' => [
+        //     'class' => \yii\symfonymailer\Mailer::class,
+        //     'viewPath' => '@app/mail',
+        //     // send all mails to a file by default.
+        //     'useFileTransport' => true,
+        // ],
         'mailer' => [
-            'class' => \yii\symfonymailer\Mailer::class,
+            'class' => yii\symfonymailer\Mailer::class,
             'viewPath' => '@app/mail',
-            // send all mails to a file by default.
-            'useFileTransport' => true,
+            'useFileTransport' => false, // false agar email benar-benar dikirim
+            'transport' => [
+                'class' => 'Swift_SmtpTransport',
+                'host' => 'smtp.gmail.com',
+                'username' => 'diskominfo.kabsmg@gmail.com',         // Ganti dengan email Gmail Anda
+                'password' => 'oopqcwhzkgppqcrh',            // Gunakan App Password (bukan password biasa)
+                'port' => 587,
+                'encryption' => 'tls',
+            ],
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [
                 [
                     'class' => 'yii\log\FileTarget',
-                    'levels' => ['error', 'warning'],
-                    'logFile' => '@runtime/logs/error.log',
+                    'levels' => ['error', 'warning', 'info'],
+                    // 'logFile' => '@runtime/logs/error.log',
+                    'categories' => ['yii\swiftmailer\Mailer'], // untuk mail
+                    'logFile' => '@runtime/logs/mailer.log',
                 ],
             ],
         ],
