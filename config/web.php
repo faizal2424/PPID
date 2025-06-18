@@ -109,7 +109,7 @@ $config = [
         //     'useFileTransport' => true,
         // ],
         'mailer' => [
-            'class' => yii\symfonymailer\Mailer::class,
+            'class' => 'yii\swiftmailer\Mailer',
             'viewPath' => '@app/mail',
             'useFileTransport' => false, // false agar email benar-benar dikirim
             'transport' => [

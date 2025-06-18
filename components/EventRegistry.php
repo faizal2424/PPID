@@ -39,10 +39,15 @@ class EventRegistry
         Event::on(PermohonanInformasi::class, PermohonanInformasi::EVENT_AFTER_UPDATE, function ($event) {
             /** @var PermohonanInformasi $model */
             $model = $event->sender;
-
+         
             // Cek apakah 'status_verifikasi' berubah dan nilainya sekarang 'Ditolak'
-            if (array_key_exists('status_verifikasi', $event->changedAttributes) && $model->status_verifikasi === 'Ditolak') {
-
+            if ($model->status_verifikasi === 'Ditolak') {
+                
+                Notification::createNotif(
+                    'tindak_lanjut',
+                    '1 Permohonan informasi ditolak dengan kode #' . $model->kode_permohonan,
+                    '/permohonan-informasi/update?uuid='.$model->uuid
+                );
                 $nama = $model->nama_lengkap ?: ($model->nama_lembaga ?: $model->nama_kelompok);
 
                 \Yii::info("Mengirim email penolakan ke: {$model->email} untuk kode {$model->kode_permohonan}", __METHOD__);
