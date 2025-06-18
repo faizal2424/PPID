@@ -4,7 +4,6 @@ use yii\helpers\Html;
 /** @var string $nama */
 /** @var string $kodePermohonan */
 /** @var string $tanggalPermohonan */
-
 ?>
 
 <p>Yth. <?= Html::encode($nama) ?>,</p>
@@ -22,30 +21,27 @@ use yii\helpers\Html;
     Kode permohonan tersebut dapat Anda gunakan untuk memantau status permohonan melalui sistem PPID Kabupaten Semarang.
 </p>
 
-<p>
+<!-- Tombol Cek Status Ditengah -->
+<div style="text-align: center; margin: 20px 0;">
     <?= Html::a(
         '🔍 Cek Status Permohonan',
         'https://webppid.semarangkab.go.id/cek-status-permohonan',
         [
             'style' => '
                 display: inline-block;
-                padding: 10px 20px;
+                padding: 12px 24px;
                 background-color: #007BFF;
                 color: #fff;
                 text-decoration: none;
-                border-radius: 5px;
+                border-radius: 6px;
                 font-weight: bold;
+                font-size: 14px;
             ',
             'target' => '_blank'
         ]
     ) ?>
-</p>
+</div>
 
 <p>
     Kami akan segera memverifikasi dan menindaklanjuti permohonan Anda sesuai ketentuan yang berlaku.
-</p>
-
-<p>
-    Hormat kami,<br>
-    Tim PPID Kab. Semarang
 </p>
