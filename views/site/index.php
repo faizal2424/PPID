@@ -250,7 +250,8 @@ $.ajax({
 });
 
 // === STATUS PIE CHART ===
-let statusChartInstance = null; 
+let statusChartInstance = null;
+
 function renderStatusPieChart(statusData) {
     const ctx = document.getElementById('statusChart').getContext('2d');
 
@@ -259,14 +260,20 @@ function renderStatusPieChart(statusData) {
         statusChartInstance.destroy();
     }
 
+    const labels = statusData.map(function(item) { return item.status_verifikasi; });
+    const data = statusData.map(function(item) { return item.jumlah; });
+    const backgroundColor = labels.map(function(status) {
+        return statusColors[status] || '#ccc';
+    });
+
     statusChartInstance = new Chart(ctx, {
         type: 'pie',
         data: {
-            labels: statusData.map(item => item.status_verifikasi),
+            labels: labels,
             datasets: [{
                 label: 'Permohonan per Status',
-                data: statusData.map(item => item.jumlah),
-                backgroundColor: statusData.map(item => statusColors[item.status_verifikasi] || '#ccc'),
+                data: data,
+                backgroundColor: backgroundColor,
                 borderColor: '#fff',
                 borderWidth: 2
             }]
@@ -274,16 +281,35 @@ function renderStatusPieChart(statusData) {
         options: {
             responsive: true,
             plugins: {
-                legend: { position: 'top' },
+                legend: {
+                    position: 'top',
+                    labels: {
+                        generateLabels: function(chart) {
+                            var dataset = chart.data.datasets[0];
+                            return chart.data.labels.map(function(label, i) {
+                                return {
+                                    text: label + ' (' + dataset.data[i] + ')',
+                                    fillStyle: dataset.backgroundColor[i],
+                                    strokeStyle: '#fff',
+                                    lineWidth: 2,
+                                    index: i
+                                };
+                            });
+                        }
+                    }
+                },
                 tooltip: {
                     callbacks: {
-                        label: context => context.parsed + ' Permohonan'
+                        label: function(context) {
+                            return context.label + ': ' + context.parsed + ' Permohonan';
+                        }
                     }
                 }
             }
         }
     });
 }
+
 
 // === LINE CHART: WAKTU PROSES ===
 let timeProcessChartInstance = null;
@@ -401,7 +427,6 @@ JS;
 
 $this->registerJs($script);
 ?>
-<!-- visitor begin -->
 <?php
 $this->registerJs(<<<JS
 let visitorChart;
@@ -422,6 +447,11 @@ function initVisitorChart() {
             responsive: true,
             scales: {
                 y: { beginAtZero: true }
+            },
+            plugins: {
+                legend: {
+                    display: true
+                }
             }
         }
     });
@@ -438,7 +468,7 @@ function loadVisitorData(type, start = '', end = '') {
             alert('Isi kedua tanggal terlebih dahulu.');
             return;
         }
-        url += `&start=`+start+`&end=`+end;
+        url += '&start=' + start + '&end=' + end;
     }
 
     $.ajax({
@@ -446,8 +476,11 @@ function loadVisitorData(type, start = '', end = '') {
         method: 'GET',
         dataType: 'json',
         success: function(data) {
+            const total = data.values.reduce(function(acc, val) { return acc + val; }, 0);
+
             visitorChart.data.labels = data.labels;
             visitorChart.data.datasets[0].data = data.values;
+            visitorChart.data.datasets[0].label = 'Jumlah Kunjungan (' + total + ')';
             visitorChart.update();
         },
         error: function(err) {
