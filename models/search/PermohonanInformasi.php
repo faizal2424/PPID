@@ -11,14 +11,15 @@ use app\models\PermohonanInformasi as PermohonanInformasiModel;
  */
 class PermohonanInformasi extends PermohonanInformasiModel
 {
+    public $opd_id = [];
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['id', 'verified_by', 'opd_id', 'created_by'], 'integer'],
-            [['kode_permohonan','tanggal_permohonan','jenis_kelamin','metode', 'kategori_permintaan', 'nik', 'nama_lengkap','nama_lembaga','nama_kelompok', 'ktp_pribadi', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan',  'status_verifikasi', 'verified_at', 'created_at', 'updated_at'], 'safe'],
+            [['id', 'verified_by', 'created_by'], 'integer'],
+            [['kode_permohonan','opd_id','tanggal_permohonan','jenis_kelamin','metode', 'kategori_permintaan', 'nik', 'nama_lengkap','nama_lembaga','nama_kelompok', 'ktp_pribadi', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan',  'status_verifikasi', 'verified_at', 'created_at', 'updated_at'], 'safe'],
         ];
     }
 
@@ -41,14 +42,17 @@ class PermohonanInformasi extends PermohonanInformasiModel
      */
     public function search($params, $formName = null)
     {
-        if(Yii::$app->user->can("ppid-dinas")){
+        if (Yii::$app->user->can("ppid-dinas")) {
             $opdId = Yii::$app->user->identity->profile->opd_id;
-            $query = PermohonanInformasiModel::find()->where(['opd_id' => $opdId])->orderBy(['nomor_urut' => SORT_DESC]);
+
+            $query = PermohonanInformasiModel::find()
+                ->where(['like', 'opd_id', "\"$opdId\""]) // cari dalam string JSON
+                ->orderBy(['nomor_urut' => SORT_DESC]);
         } else {
             $query = PermohonanInformasiModel::find()
-            ->orderBy(['nomor_urut' => SORT_DESC]);
+                ->orderBy(['nomor_urut' => SORT_DESC]);
         }
-        
+
 
         // add conditions that should always apply here
 
@@ -69,12 +73,19 @@ class PermohonanInformasi extends PermohonanInformasiModel
             'id' => $this->id,
             'verified_by' => $this->verified_by,
             // 'verified_at' => $this->verified_at,
-            'opd_id' => $this->opd_id,
+            // 'opd_id' => $this->opd_id,
             // 'tanggal_permohonan' => $this->tanggal_permohonan,
             'created_by' => $this->created_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ]);
+
+        if (!empty($this->opd_id)) {
+            $query->andWhere([
+                'or',
+                ...array_map(fn($id) => ['like', 'opd_id', "\"$id\""], $this->opd_id)
+            ]);
+        }
 
         if (!empty($this->tanggal_permohonan) && strpos($this->tanggal_permohonan, ' - ') !== false) {
             [$start_date, $end_date] = explode(' - ', $this->tanggal_permohonan);

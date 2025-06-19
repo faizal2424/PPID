@@ -12,16 +12,22 @@ class PermohonanStatHelper
     /**
      * Total semua permohonan
      */
-    public static function total($sidebar = null)
+   public static function total($sidebar = null)
     {
-        $statuses = $sidebar ? ['Menunggu', 'Diproses'] : ['Menunggu', 'Diproses', 'Disetujui', 'Ditolak'];
+        $statuses = $sidebar
+            ? ['Menunggu', 'Diproses']
+            : ['Menunggu', 'Diproses', 'Disetujui', 'Ditolak'];
 
-        $query = PermohonanInformasi::find()->andWhere(['status_verifikasi' => $statuses]);
+        $query = PermohonanInformasi::find()
+            ->andWhere(['status_verifikasi' => $statuses]);
 
         if (PpidHelper::isPpidDinas()) {
             $opdId = Yii::$app->user->identity->profile->opd_id;
             if ($opdId !== null) {
-                $query->andWhere(['opd_id' => $opdId]);
+                // Cocokkan string ID dalam JSON array
+                $query->andWhere(new \yii\db\Expression("JSON_CONTAINS(opd_id, :opdId)"), [
+                    ':opdId' => json_encode((string)$opdId), // jadi '"13"'
+                ]);
             }
         }
 
@@ -31,7 +37,7 @@ class PermohonanStatHelper
     /**
      * Total permohonan dengan status tertentu (misal: 'menunggu', 'disetujui', dll)
      */
-    public static function totalByStatus($status)
+   public static function totalByStatus($status)
     {
         $query = PermohonanInformasi::find()
             ->andWhere(['status_verifikasi' => $status]);
@@ -39,11 +45,16 @@ class PermohonanStatHelper
         if (PpidHelper::isPpidDinas()) {
             $opdIdSet = Yii::$app->user->identity->profile->opd_id;
             if ($opdIdSet !== null) {
-                $query->andWhere(['opd_id' => $opdIdSet]);
+                // JSON_CONTAINS untuk JSON array string
+                $query->andWhere(new \yii\db\Expression("JSON_CONTAINS(opd_id, :opdId)"), [
+                    ':opdId' => json_encode((string)$opdIdSet),
+                ]);
             }
         }
+
         return $query->count();
     }
+
 
     /**
      * Total permohonan milik OPD yang sedang login (jika user terkait OPD)
@@ -55,7 +66,10 @@ class PermohonanStatHelper
         // Cek apakah user punya OPD
         $profile = Yii::$app->user->identity->profile ?? null;
         if ($profile && $profile->opd_id) {
-            $query->andWhere(['opd_id' => $profile->opd_id]);
+            // Gunakan JSON_CONTAINS untuk mencocokkan string ID OPD di array JSON
+            $query->andWhere(new \yii\db\Expression("JSON_CONTAINS(opd_id, :opdId)"), [
+                ':opdId' => json_encode((string)$profile->opd_id),
+            ]);
         }
 
         if ($status !== null) {
@@ -64,6 +78,7 @@ class PermohonanStatHelper
 
         return $query->count();
     }
+
 
     /**
      * Statistik ringkasan
@@ -94,12 +109,11 @@ class PermohonanStatHelper
             $query->andWhere(['tahun' => $tahun]);
         }
 
-        if ($opdId) {
-            $query->andWhere(['opd_id' => $opdId]);
-        }
+        $query = self::addJsonOpdFilter($query, $opdId);
 
         return $query->asArray()->all();
     }
+
 
     /**
      * Statistik bulanan (jumlah permohonan per bulan)
@@ -120,12 +134,11 @@ class PermohonanStatHelper
             $query->andWhere(new Expression('YEAR(created_at) = :tahun', [':tahun' => $tahun]));
         }
 
-        if ($opdId) {
-            $query->andWhere(['opd_id' => $opdId]);
-        }
+        $query = self::addJsonOpdFilter($query, $opdId);
 
         return $query->asArray()->all();
     }
+
 
     public static function countMonthlyByStatus($tahun = null, $opdId = null)
     {
@@ -142,12 +155,11 @@ class PermohonanStatHelper
             $query->andWhere(new Expression('YEAR(tanggal_permohonan) = :tahun', [':tahun' => $tahun]));
         }
 
-        if ($opdId) {
-            $query->andWhere(['opd_id' => $opdId]);
-        }
+        $query = self::addJsonOpdFilter($query, $opdId);
 
         return $query->asArray()->all();
     }
+
 
 
     public static function avgProcessTimeMonthly($tahun = null, $opdId = null)
@@ -165,12 +177,21 @@ class PermohonanStatHelper
             $query->andWhere(new Expression('YEAR(tanggal_permohonan) = :tahun', [':tahun' => $tahun]));
         }
 
-        if ($opdId) {
-            $query->andWhere(['opd_id' => $opdId]);
-        }
+        $query = self::addJsonOpdFilter($query, $opdId);
 
         return $query->asArray()->all();
     }
+
+    public static function addJsonOpdFilter($query, $opdId)
+    {
+        if ($opdId) {
+            $query->andWhere(new Expression('JSON_CONTAINS(opd_id, :opdId)'), [
+                ':opdId' => json_encode((string)$opdId)
+            ]);
+        }
+        return $query;
+    }
+
 
     public static function getStatistikPermohonanSelesai($tipe = '6bulan', $tahun = null)
     {

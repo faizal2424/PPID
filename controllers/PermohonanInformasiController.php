@@ -281,7 +281,9 @@ class PermohonanInformasiController extends Controller
 
         if ($this->request->isPost) {
             $post = Yii::$app->request->post();
-
+            // echo "<pre>";
+            // print_r($post);
+            // exit();
             $oldKtp = $model->ktp_pribadi; // simpan KTP sebelumnya
             $oldAkta = $model->akta_notaris; 
             $oldKuasa = $model->surat_kuasa; 

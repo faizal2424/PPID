@@ -77,19 +77,33 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
             [
                 'attribute' => 'opd_id',
-                'value' => function ($model) {
-                    return $model->opd->nama_opd ?? '(Tidak diketahui)';
-                },
                 'label' => 'OPD',
+                'format' => 'raw',
+                'value' => function ($model) {
+                    // Decode JSON atau split jika disimpan sebagai string array
+                    $opdIds = is_array($model->opd_id) ? $model->opd_id : json_decode($model->opd_id, true);
+                    if (!$opdIds) return '(Tidak diketahui)';
+
+                    $opds = \app\models\Opd::find()->where(['id' => $opdIds])->all();
+                    return implode('<br>', array_map(fn($opd) =>
+                        Html::tag('i', '', ['class' => 'fa fa-building text-muted me-1']) . Html::encode($opd->nama_opd),
+                        $opds
+                    ));
+                },
                 'filter' => Select2::widget([
                     'model' => $searchModel,
                     'attribute' => 'opd_id',
                     'data' => ArrayHelper::map(\app\models\Opd::find()->orderBy('nama_opd')->all(), 'id', 'nama_opd'),
-                    'options' => ['placeholder' => 'Semua OPD'],
+                    'theme' => Select2::THEME_BOOTSTRAP,
+                    'options' => [
+                        'placeholder' => 'Semua OPD',
+                        'multiple' => true,
+                    ],
                     'pluginOptions' => ['allowClear' => true],
                 ]),
-                'visible' =>!Yii::$app->user->can("ppid-dinas"),
+                'visible' => !Yii::$app->user->can("ppid-dinas"),
             ],
+      
             [
                 'attribute' => 'kode_permohonan',
                 'label' => 'Kode Permohonan',
@@ -228,44 +242,43 @@ $this->params['breadcrumbs'][] = $this->title;
                 'template' => '{view} {update} {delete}',
                 'buttons' => [
                     'view' => function ($url, $model, $key) {
-                        $jawaban = $model->jawaban;
+                        $hasJawaban = $model->jawabanOpd && count($model->jawabanOpd) > 0;
 
-                        $route = $jawaban 
+                        $route = $hasJawaban 
                             ? ['jawaban', 'uuid' => $model->uuid]
                             : ['view', 'uuid' => $model->uuid];
 
-                        return Html::a(
-                            '<i class="fas fa-eye"></i> Detail Permohonan',
-                            Url::to($route),
-                            [
-                                'class' => 'dropdown-item',
-                                'data-title' => 'Detail data ' . $this->title,
-                            ]
-                        );
+                        return Html::a('<i class="fas fa-eye me-1"></i> Detail Permohonan', Url::to($route), [
+                            'class' => 'dropdown-item',
+                            'data-title' => 'Detail data ' . $model->uuid,
+                        ]);
                     },
 
                     'update' => function ($url, $model, $key) {
-                        return Html::a('<i class="fas fa-edit"></i> Periksa Permohonan', Url::to(['update', 'uuid' => $model->uuid]), [
-                            'class' => 'dropdown-item ',
-                            // 'value' => Url::to(['update', 'uuid' => $model->uuid]),
-                            'data-title' => 'Ubah data '.$this->title
+                        return Html::a('<i class="fas fa-edit me-1"></i> Periksa Permohonan', Url::to(['update', 'uuid' => $model->uuid]), [
+                            'class' => 'dropdown-item',
+                            'data-title' => 'Ubah data ' . $model->uuid,
+                        ]);
+                    },
+
+                    'delete' => function ($url, $model, $key) {
+                        return Html::a('<i class="fas fa-trash-alt me-1 text-danger"></i> Hapus', Url::to(['delete', 'uuid' => $model->uuid]), [
+                            'class' => 'dropdown-item text-danger',
+                            'data-confirm' => 'Yakin ingin menghapus item ini?',
+                            'data-method' => 'post',
+                            'data-title' => 'Hapus data ' . $model->uuid,
                         ]);
                     },
                 ],
                 'urlCreator' => function ($action, $model, $key, $index) {
                     return Url::to([$action, 'uuid' => $model->uuid]);
                 },
-                'deleteOptions' => [
-                    'title' => 'Hapus',
-                    'data-toggle' => 'tooltip',
-                    'data-confirm' => 'Yakin ingin menghapus item ini?',
-                    'data-method' => 'post',
-                ],
                 'dropdownButton' => [
                     'class' => 'btn btn-info btn-sm dropdown-toggle',
                     'label' => 'Actions',
                 ],
             ],
+
         ],
     ]); ?>
 

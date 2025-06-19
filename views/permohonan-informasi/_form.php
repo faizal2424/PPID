@@ -15,13 +15,8 @@ use app\components\PpidHelper;
 $isJawabanSet = !empty($model->jawaban);
 $isLengkap = ($model->checklist_formulir === 'Y') && ($model->checklist_ktp === 'Y');
 
-$isNotPpidDinas = !Yii::$app->user->can('ppid-dinas');
-$isPpidDinas = Yii::$app->user->can('ppid-dinas');
-$isDisabled = (
-    Yii::$app->user->can('ppid-dinas') &&
-    !$model->isNewRecord &&
-    $model->metode === 'Online'
-);
+$isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
+    !Yii::$app->user->can('updateOwnPermohonan', ['model' => $model]);
 
 ?>
 
@@ -35,17 +30,18 @@ $isDisabled = (
              <?= $form->errorSummary($model, ['class' => 'alert alert-danger']) ?>
             <div class="card-body">
                 <div class="row">
+                    
                     <div class="<?= $model->isNewRecord ? 'col-md-6' : 'col-md-4' ?>">
-                        <?php if (!Yii::$app->user->can('ppid-dinas')): ?>
+                            <?php if (!Yii::$app->user->can('ppid-dinas')): ?>
                             <?= $form->field($model, 'opd_id')->widget(Select2::class, [
                                 'data' => ArrayHelper::map(app\models\Opd::find()->orderBy('nama_opd')->all(), 'id', 'nama_opd'),
-                                'options' => ['placeholder' => 'Pilih OPD...'],
+                                'theme' => Select2::THEME_BOOTSTRAP,
+                                'options' => ['placeholder' => 'OPD', 'multiple' => true, 'autocomplete' => 'off'],
                                 'pluginOptions' => [
                                     'allowClear' => true
                                 ],
                             ]); ?>
                         <?php endif; ?>
-
                         <?= $form->field($model, 'kategori_permintaan')->dropDownList([
                             'Perorangan' => 'Perorangan',
                             'Lembaga / Organisasi' => 'Lembaga / Organisasi',
@@ -72,11 +68,11 @@ $isDisabled = (
                         </div>
 
                         <div id="lembaga-fields" style="display: none;">
-                            <?= $form->field($model, 'nama_lembaga')->textInput(['maxlength' => true]) ?>
+                            <?= $form->field($model, 'nama_lembaga')->textInput(['maxlength' => true, 'disabled' => $isDisabled]) ?>
                         </div>
 
                         <div id="kelompok-fields" style="display: none;">
-                            <?= $form->field($model, 'nama_kelompok')->textInput(['maxlength' => true]) ?>
+                            <?= $form->field($model, 'nama_kelompok')->textInput(['maxlength' => true, 'disabled' => $isDisabled]) ?>
                         </div>
 
                         <div id="field-jenis-kelamin">
@@ -88,7 +84,7 @@ $isDisabled = (
 
 
                         <div id="field-ktp-pribadi">
-                            <?= PpidHelper::renderFileInput($form, $model, 'ktp_pribadi', 'KTP Pemohon') ?>
+                            <?= PpidHelper::renderFileInput($form, $model, 'ktp_pribadi', 'KTP Pemohon', $isDisabled) ?>
                         </div>
 
                         <?= $form->field($model, 'alamat')->textarea(['rows' => 2,'disabled' => $isDisabled]) ?>
@@ -124,41 +120,43 @@ $isDisabled = (
           
 
                         <div id="lembaga-fields-akta" style="display: none;">
-                            <?= PpidHelper::renderFileInput($form, $model, 'akta_notaris', 'Akta Notaris') ?>
+                            <?= PpidHelper::renderFileInput($form, $model, 'akta_notaris', 'Akta Notaris', $isDisabled) ?>
                         </div>
 
                         <div id="kelompok-fields-surat-kuasa" style="display: none;">
-                            <?= PpidHelper::renderFileInput($form, $model, 'surat_kuasa', 'Surat Kuasa') ?>
+                            <?= PpidHelper::renderFileInput($form, $model, 'surat_kuasa', 'Surat Kuasa', $isDisabled) ?>
                         </div>
 
                         <?= $form->field($model, 'rincian_informasi')->textarea(['rows' => 3,'disabled' => $isDisabled]) ?>
                         <?= $form->field($model, 'tujuan_penggunaan')->textarea(['rows' => 3,'disabled' => $isDisabled]) ?>
 
-                        <?= $form->field($model, 'cara_memperoleh')->radioList([
+                       <?= $form->field($model, 'cara_memperoleh')->radioList([
                             'Melihat' => 'Melihat langsung',
                             'Membaca' => 'Membaca',
                             'Mendengarkan' => 'Mendengarkan',
                             'Mencatat' => 'Mencatat',
                         ], [
-                            'item' => function($index, $label, $name, $checked, $value) {
+                            'item' => function($index, $label, $name, $checked, $value) use ($isDisabled) {
                                 $checkedAttr = $checked ? 'checked' : '';
+                                $disabledAttr = $isDisabled ? 'disabled' : '';
                                 return "<div class='form-check'>
                                             <label class='form-check-label'>
-                                                <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr}> {$label}
+                                                <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr} {$disabledAttr}> {$label}
                                             </label>
                                         </div>";
-                            },'disabled' => $isDisabled
+                            }
                         ]) ?>
 
                         <?= $form->field($model, 'salinan_informasi')->radioList([
                             'Softcopy' => 'Softcopy',
                             'Hardcopy' => 'Hardcopy',
                         ], [
-                            'item' => function($index, $label, $name, $checked, $value) {
+                            'item' => function($index, $label, $name, $checked, $value) use ($isDisabled) {
                                 $checkedAttr = $checked ? 'checked' : '';
+                                $disabledAttr = $isDisabled ? 'disabled' : '';
                                 return "<div class='form-check'>
                                             <label class='form-check-label'>
-                                                <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr}> {$label}
+                                                <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr} {$disabledAttr}> {$label}
                                             </label>
                                         </div>";
                             }
@@ -171,15 +169,18 @@ $isDisabled = (
                             'Pos' => 'Pos',
                             'Faksimili' => 'Faksimili',
                         ], [
-                            'item' => function($index, $label, $name, $checked, $value) {
+                            'item' => function($index, $label, $name, $checked, $value) use ($isDisabled) {
                                 $checkedAttr = $checked ? 'checked' : '';
+                                $disabledAttr = $isDisabled ? 'disabled' : '';
                                 return "<div class='form-check'>
                                             <label class='form-check-label'>
-                                                <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr}> {$label}
+                                                <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr} {$disabledAttr}> {$label}
                                             </label>
                                         </div>";
                             }
                         ]) ?>
+
+
                         <?php if (PpidHelper::isPpidUtama()): ?>
                         <?= $form->field($model, 'status_verifikasi')->dropDownList(
                             \app\models\PermohonanInformasi::optsStatusVerifikasi(), // memanggil static method ops() dari model

@@ -93,6 +93,12 @@ class Opd extends \yii\db\ActiveRecord
         return $this->hasMany(DaftarInformasiPublik::class, ['fk_opd' => 'id']);
     }
 
+    public function getJawabanPermohonan()
+    {
+        return $this->hasMany(JawabanPermohonan::class, ['opd_id' => 'id']);
+    }
+
+
 
     /**
      * column jenis ENUM value labels

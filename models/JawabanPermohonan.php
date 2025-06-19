@@ -96,15 +96,6 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
     //     return false;
     // }
 
-    /**
-     * Gets query for [[CreatedBy]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getCreatedBy()
-    {
-        return $this->hasOne(User::class, ['id' => 'created_by']);
-    }
 
     /**
      * Gets query for [[Permohonan]].
@@ -116,6 +107,25 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
         return $this->hasOne(PermohonanInformasi::class, ['id' => 'permohonan_id']);
     }
 
+    public function getOpd()
+    {
+        return $this->hasOne(Opd::class, ['id' => 'opd_id']);
+    }
+
+    public function getCreatedBy()
+    {
+        return $this->hasOne(User::class, ['id' => 'created_by']);
+    }
+
+    public function getVerifiedBy()
+    {
+        return $this->hasOne(User::class, ['id' => 'verified_by']);
+    }
+
+    public function getFinalizedBy()
+    {
+        return $this->hasOne(User::class, ['id' => 'finalized_by']);
+    }
 
     /**
      * column hasil_jawaban ENUM value labels

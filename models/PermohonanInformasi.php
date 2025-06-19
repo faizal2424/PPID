@@ -7,7 +7,6 @@ use yii\db\Expression;
 use yii\db\Transaction;
 use Ramsey\Uuid\Uuid;
 use app\models\PermohonanTracer;
-use app\models\JawabanPermohonan;
 /**
  * This is the model class for table "permohonan_informasi".
  *
@@ -59,6 +58,7 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
     const SCENARIO_CREATE = 'create';
     const SCENARIO_UPDATE = 'update';
 
+    // public $opd_id = [];
     // batas waktu penyelesaian permohonan
     public $batas_waktu;
     /**
@@ -80,10 +80,11 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             [['status_verifikasi'], 'default', 'value' => 'Menunggu'],
             [['tanggal_permohonan','tahun','nomor_urut','uuid','kode_permohonan', 'kategori_permintaan', 'nik', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan'], 'required'],
             [['checklist_formulir','checklist_ktp','catatan_pemohon','nomor_pendaftaran','metode', 'kategori_permintaan', 'alamat', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan','status_verifikasi','alasan_penolakan'], 'string'],
-            [['verified_by', 'opd_id', 'created_by'], 'integer'],
+            [['verified_by', 'created_by'], 'integer'],
             [['verified_at', 'created_at', 'updated_at','batas_waktu','tanggal_selesai'], 'safe'],
             [['uuid','kode_permohonan'], 'string', 'max' => 36],
             [['nik', 'telepon'], 'string', 'max' => 20],
+            ['opd_id', 'each', 'rule' => ['integer']],
             [['nama_lengkap',  'email','jenis_kelamin'], 'string', 'max' => 255],
             ['email', 'email'],
             // [['jenis_kelamin'], 'default', 'value' => 'Other'],
@@ -131,7 +132,6 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             ['kategori_permintaan', 'in', 'range' => array_keys(self::optsKategoriPermintaan())],
             ['salinan_informasi', 'in', 'range' => array_keys(self::optsSalinanInformasi())],
             ['status_verifikasi', 'in', 'range' => array_keys(self::optsStatusVerifikasi())],
-            [['opd_id'], 'exist', 'skipOnError' => true, 'targetClass' => Opd::class, 'targetAttribute' => ['opd_id' => 'id']],
             [['created_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['created_by' => 'id']],
             [['verified_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['verified_by' => 'id']],
         ];
@@ -184,10 +184,25 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             $this->nomor_pendaftaran = "{$kodeKlasifikasi}/{$kodePI}/{$bulanRomawi}/{$noUrutFormatted}/{$tahun}";
         }
 
+        // Pastikan array, lalu encode jadi string JSON
+        if (is_array($this->opd_id)) {
+            // $this->opd_id = json_encode($this->opd_id);
+            $this->opd_id = json_encode(array_map('strval', $this->opd_id));
+        }
         return true;
     }
 
-    
+    public function afterFind()
+    {
+        parent::afterFind();
+
+        if (!empty($this->opd_id)) {
+            $decoded = json_decode($this->opd_id, true);
+            $this->opd_id = is_array($decoded) ? $decoded : [];
+        } else {
+            $this->opd_id = [];
+        }
+    }
 
 
     protected function getRomanMonth($month)
@@ -238,9 +253,9 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
         return $this->hasMany(PermohonanTracer::class, ['permohonan_id' => 'id'])->orderBy(['change_at' => SORT_DESC]);
     }
 
-   public function getJawaban()
+    public function getJawabanOpd()
     {
-        return JawabanPermohonan::findOne(['permohonan_id' => $this->id]);
+        return $this->hasMany(JawabanPermohonan::class, ['permohonan_id' => 'id']);
     }
 
 
@@ -273,7 +288,24 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Opd::class, ['id' => 'opd_id']);
     }
+    
+    public function getOpdList()
+    {
+        $ids = is_array($this->opd_id) ? $this->opd_id : json_decode($this->opd_id, true);
+        return \app\models\Opd::find()
+            ->where(['id' => $ids])
+            ->orderBy('nama_opd')
+            ->all();
+    }
 
+    public function getOpdNames()
+    {
+        $ids = is_array($this->opd_id) ? $this->opd_id : json_decode($this->opd_id, true);
+        return \app\models\Opd::find()
+            ->where(['id' => $ids])
+            ->select('nama_opd')
+            ->column();
+    }
     /**
      * Gets query for [[VerifiedBy]].
      *

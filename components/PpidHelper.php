@@ -56,7 +56,7 @@ class PpidHelper
         return $uploadedFile ? file_get_contents($uploadedFile->tempName) : $oldValue;
     }
 
-    static function renderFileInput($form, $model, $attribute, $label)
+    static function renderFileInput($form, $model, $attribute, $label, $disabled = false)
     {
         $initialPreview = [];
         $initialPreviewConfig = [];
@@ -66,13 +66,16 @@ class PpidHelper
             $initialPreviewConfig = [[
                 'caption' => $label,
                 'key' => $model->uuid,
-                'type' => $model->getMimeTypeForPreview($attribute), // kita buat method ini
+                'type' => $model->getMimeTypeForPreview($attribute),
                 'downloadUrl' => Url::to(['/permohonan-informasi/preview-file', 'uuid' => $model->uuid, 'jenis' => $attribute]),
             ]];
         }
 
         return $form->field($model, $attribute)->widget(FileInput::class, [
-            'options' => ['accept' => '.pdf,image/*'],
+            'options' => [
+                'accept' => '.pdf,image/*',
+                'disabled' => $disabled,
+            ],
             'pluginOptions' => [
                 'allowedFileExtensions' => ['pdf', 'jpg', 'jpeg', 'png'],
                 'maxFileSize' => 2048,
@@ -85,6 +88,7 @@ class PpidHelper
             ],
         ]);
     }
+
 
     public static function getStatusBadgeClass($status)
     {

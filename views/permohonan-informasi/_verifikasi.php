@@ -26,7 +26,7 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
         
         <?= Html::a('<i class="fas fa-arrow-left"></i> Kembali', ['index'], ['class' => 'btn btn-secondary mb-2']) ?>
 
-        <?php if ($isNotPpidDinas) { ?>
+        <?php if (PpidHelper::isPpidStaff()) { ?>
         <table class="table table-bordered table-condensed">
             <tr>
                 <th>Nomor Surat</th>
@@ -56,18 +56,29 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                     <?php endif; ?>
                 </td>
             </tr>
-            <tr>
+           <tr>
                 <th>OPD</th>
                 <td>
-                    <div class="alert alert-secondary p-2 mb-0"><?= nl2br(Html::encode($model->permohonan->opd->nama_opd)) ?></div>
+                    <?php
+                    $opdIds = is_array($model->permohonan->opd_id)
+                        ? $model->permohonan->opd_id
+                        : json_decode($model->permohonan->opd_id, true);
+
+                    if (!$opdIds || !is_array($opdIds)) {
+                        echo '<div class="alert alert-secondary p-2 mb-0">(Tidak ada data OPD)</div>';
+                    } else {
+                        $opds = \app\models\Opd::find()->where(['id' => $opdIds])->all();
+                        foreach ($opds as $opd) {
+                            echo '<div class="alert alert-secondary p-2 mb-1">';
+                            echo '🏢 <strong>' . Html::encode($opd->nama_opd) . '</strong><br>';
+                            echo '👤 <small>PIC: ' . Html::encode($opd->pic->name ?? '(Tidak ada PIC)') . '</small>';
+                            echo '</div>';
+                        }
+                    }
+                    ?>
                 </td>
-            </tr> 
-            <tr>
-                <th>PIC PPID Dinas</th>
-                <td>
-                    <div class="alert alert-info p-2 mb-0"><?= nl2br(Html::encode($model->permohonan->opd->pic->name)) ?></div>
-                </td>
-            </tr>            
+            </tr>
+
             <tr>
                 <th>Pesan dari PPID Dinas</th>
                 <td>
