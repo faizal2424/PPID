@@ -138,7 +138,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                         ], [
                             'item' => function($index, $label, $name, $checked, $value) use ($isDisabled) {
                                 $checkedAttr = $checked ? 'checked' : '';
-                                $disabledAttr = $isDisabled ? 'readonly' : '';
+                                $disabledAttr = $isDisabled ? 'disabled' : '';
                                 return "<div class='form-check'>
                                             <label class='form-check-label'>
                                                 <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr} {$disabledAttr}> {$label}
@@ -153,7 +153,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                         ], [
                             'item' => function($index, $label, $name, $checked, $value) use ($isDisabled) {
                                 $checkedAttr = $checked ? 'checked' : '';
-                                $disabledAttr = $isDisabled ? 'readonly' : '';
+                                $disabledAttr = $isDisabled ? 'disabled' : '';
                                 return "<div class='form-check'>
                                             <label class='form-check-label'>
                                                 <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr} {$disabledAttr}> {$label}
@@ -171,7 +171,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                         ], [
                             'item' => function($index, $label, $name, $checked, $value) use ($isDisabled) {
                                 $checkedAttr = $checked ? 'checked' : '';
-                                $disabledAttr = $isDisabled ? 'readonly' : '';
+                                $disabledAttr = $isDisabled ? 'disabled' : '';
                                 return "<div class='form-check'>
                                             <label class='form-check-label'>
                                                 <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr} {$disabledAttr}> {$label}
