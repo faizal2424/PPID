@@ -82,12 +82,13 @@ $isChild = !empty($model->parent_id);
                     'showPreview' => true,
                     'previewFileType' => 'pdf',
                     'initialPreviewAsData' => true,
-                    'initialPreview' => $detail->getInitialPreviews(),
-                    'initialPreviewConfig' => $detail->getInitialPreviewConfig(),
+                    // 'initialPreview' => $detail->getInitialPreviews(),
+                    // 'initialPreviewConfig' => $detail->getInitialPreviewConfig(),
                     'overwriteInitial' => false,
                     'deleteUrl' => Url::to(['delete-file', 'id' => $model->id ?? 0]),
                 ]
             ]) ?>
+            <!--  -->
         </div>
     </div>
 
