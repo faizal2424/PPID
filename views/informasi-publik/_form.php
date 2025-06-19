@@ -88,6 +88,7 @@ $isChild = !empty($model->parent_id);
                     'deleteUrl' => Url::to(['delete-file', 'id' => $model->id ?? 0]),
                 ]
             ]) ?>
+            <!--  -->
         </div>
     </div>
 
