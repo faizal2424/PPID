@@ -107,3 +107,6 @@ a.desc:after {
         left: 100%;
     }
 }
+.no-underline {
+    text-decoration: none !important;
+}

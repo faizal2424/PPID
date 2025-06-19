@@ -258,6 +258,11 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
         return $this->hasMany(JawabanPermohonan::class, ['permohonan_id' => 'id']);
     }
 
+    public function isDokumenLengkap()
+    {
+        return $this->checklist_formulir === 'Y' && $this->checklist_ktp === 'Y';
+    }
+
 
     public function addTracer($status, $catatan, $userId)
     {

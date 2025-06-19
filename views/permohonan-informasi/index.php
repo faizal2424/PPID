@@ -224,14 +224,26 @@ $this->params['breadcrumbs'][] = $this->title;
                 },
             ],
 
-            [
+           [
                 'label' => 'Nama PIC',
+                'format' => 'raw',
                 'value' => function ($model) {
-                    return $model->opd && $model->opd->pic
-                        ? $model->opd->pic->name
-                        : '-';
+                    $opdIds = is_array($model->opd_id) ? $model->opd_id : json_decode($model->opd_id, true);
+                    if (!$opdIds || !is_array($opdIds)) {
+                        return '<small class="text-muted">-</small>';
+                    }
+
+                    $opds = \app\models\Opd::find()->where(['id' => $opdIds])->all();
+                    $list = [];
+
+                    foreach ($opds as $opd) {
+                        $pic = Html::encode($opd->pic->name ?? '(Tidak ada PIC)');
+                        $list[] = "<small class='text-muted'>👤 $pic</small>";
+                    }
+
+                    return implode('<hr class="my-1">', $list);
                 },
-                'visible' => PpidHelper::isNotPpidDinas()
+                'visible' => PpidHelper::isNotPpidDinas(),
             ],
 
             [

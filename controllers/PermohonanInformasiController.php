@@ -10,6 +10,7 @@ use yii\filters\AccessControl;
 use yii\web\Response;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
+use yii\web\BadRequestHttpException;
 use yii\web\UploadedFile;
 use app\models\JawabanPermohonan;
 use app\components\PpidHelper;
@@ -27,11 +28,11 @@ class PermohonanInformasiController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index', 'view', 'create', 'update', 'delete','preview-file','jawaban','delete-lampiran'],
+                'only' => ['index', 'view', 'create', 'update', 'delete','preview-file','jawaban','delete-lampiran','pilih-jawaban-opd'],
                 'rules' => [
                     // Akses umum (selain delete): hanya yang punya permission 'manajemen-dok-ip'
                     [
-                        'actions' => ['index', 'view', 'create', 'update','preview-file','jawaban','delete-lampiran'],
+                        'actions' => ['index', 'view', 'create', 'update','preview-file','jawaban','delete-lampiran','pilih-jawaban-opd'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -56,85 +57,145 @@ class PermohonanInformasiController extends Controller
         ];
     }
 
-   public function actionJawaban($uuid)
+    private function pilihJawabanOpd($uuid)
     {
-    $permohonan = $this->findModel($uuid);
-    if (!$permohonan) {
-        throw new NotFoundHttpException('Data permohonan tidak ditemukan.');
-    }
-
-    $model = JawabanPermohonan::findOne(['permohonan_id' => $permohonan->id]);
-    if ($model === null) {
-        $model = new JawabanPermohonan();
-        $model->permohonan_id = $permohonan->id;
-    }
-
-    // Ambil lampiran lama dari database
-    $existing = [];
-    if (!$model->isNewRecord && !empty($model->lampiran)) {
-        $existing = is_string($model->lampiran) ? json_decode($model->lampiran, true) : $model->lampiran;
-    }
-
-    if ($this->request->isPost) {
-        $post = Yii::$app->request->post();
-        $model->load($this->request->post());
-
-        // Handle multiple file upload
-        $files = UploadedFile::getInstancesByName('JawabanPermohonan[lampiran]');
-        $newFiles = [];
-
-        foreach ($files as $file) {
-            $baseName = str_replace(' ', '_', $file->baseName); // Ganti spasi dengan underscore
-            $filename = time() . '_' . $baseName . '.' . $file->extension;
-            $path = Yii::getAlias('@webroot/uploads/jawaban/') . $filename;
-            if ($file->saveAs($path)) {
-                $newFiles[] = $filename;
-            }
+        $permohonan = $this->findModel($uuid);
+        if (!$permohonan || !PpidHelper::isPpidStaff()) {
+            throw new ForbiddenHttpException('Tidak diizinkan.');
         }
 
-        // Gabungkan lama + baru
-        $allFiles = array_merge($existing, $newFiles);
-        $model->lampiran = json_encode($allFiles);
+        $selectedIds = Yii::$app->request->post('selected_opd_ids', []);
 
-        // set model untuk history
-        $model->revisi_jawaban = $post['JawabanPermohonan']['revisi_jawaban'] ?? null;
-        $model->catatan = $post['JawabanPermohonan']['catatan'] ?? null ;
+        
+        // Reset semua ke 0, termasuk is_verified dan verified_by
+        JawabanPermohonan::updateAll(
+            [
+                'is_selected_by_ppid_staff' => 0,
+                'is_verified' => 0,
+                'verified_by' => null,
+            ],
+            ['permohonan_id' => $permohonan->id]
+        );
 
-        // set createdBy 
-        if($model->isNewRecord){
-            $model->created_by = Yii::$app->user->id;
+
+        // Set yang dipilih ke 1
+        if (!empty($selectedIds)) {
+            JawabanPermohonan::updateAll(
+                ['is_selected_by_ppid_staff' => 1, 'is_verified' => 1, 'verified_by' => Yii::$app->user->id],
+                [
+                    'permohonan_id' => $permohonan->id,
+                    'opd_id' => $selectedIds,
+                ]
+            );
         }
 
-        if ($model->save(false)) {
+        Yii::$app->session->setFlash('success', 'Jawaban OPD yang disetujui berhasil diperbarui.');
+        return $this->redirect(['update', 'uuid' => $uuid]);
+    }
 
-            if(isset($post['JawabanPermohonan']['status'])){
-                $statusJawaban = $post['JawabanPermohonan']['status'];
-                    // jika revisi 
-                if(isset($statusJawaban) && $statusJawaban == 'Revisi') {
-                    $permohonan->addTracer('Diproses', 'Menunggu Revisi dari PIC PPID Dinas',  Yii::$app->user->id);
-                    $model->addHistory($model->draft_jawaban, $model->revisi_jawaban, $model->catatan, Yii::$app->user->id);
-                } else {
-                    // $permohonan->addTracer($statusJawaban, 'Draf jawaban disetujui oleh PIC PPID Utama',  Yii::$app->user->id);
-                    $permohonan->status_verifikasi = 'Diproses';
-                    // $permohonan->verified_at = date('Y-m-d H:i:s');
-                    // $permohonan->verified_by = Yii::$app->user->id;
-                    if($permohonan->save(false)){
-                        $permohonan->addTracer($permohonan->status_verifikasi, 'Draf jawaban disetujui oleh PPID Utama',  Yii::$app->user->id);
-                    }
-                   return $this->redirect(['update', 'uuid' => $permohonan->uuid]);
+
+  public function actionJawaban($uuid)
+    {
+        $permohonan = $this->findModel($uuid);
+        if (!$permohonan) {
+            throw new NotFoundHttpException('Data permohonan tidak ditemukan.');
+        }
+
+        $requestedOpdId = Yii::$app->request->get('opd');
+        $currentUser = Yii::$app->user;
+        $currentOpdId = null;
+
+        // Tentukan OPD ID berdasarkan role:
+        if (PpidHelper::isPpidDinas()) {
+            // Jika PPID Dinas, hanya izinkan opd_id miliknya sendiri
+            $currentOpdId = $currentUser->identity->profile->opd_id;
+        } elseif (PpidHelper::isPpidStaff() || PpidHelper::isPpidUtama()) {
+            // PPID Staff/Utama bisa akses berdasarkan parameter "opd"
+            $currentOpdId = $requestedOpdId;
+        }
+
+        if (!$currentOpdId) {
+            throw new BadRequestHttpException('ID OPD tidak valid atau tidak tersedia.');
+        }
+
+        $model = JawabanPermohonan::findOne([
+            'permohonan_id' => $permohonan->id,
+            'opd_id' => $currentOpdId,
+        ]);
+
+        if ($model === null) {
+            $model = new JawabanPermohonan();
+            $model->permohonan_id = $permohonan->id;
+            $model->opd_id = $currentOpdId;
+        }
+
+        // Ambil lampiran lama
+        $existing = [];
+        if (!$model->isNewRecord && !empty($model->lampiran)) {
+            $existing = is_string($model->lampiran) ? json_decode($model->lampiran, true) : $model->lampiran;
+        }
+
+        // === HANDLE POST ===
+        if ($this->request->isPost) {
+            $post = Yii::$app->request->post();
+            $model->load($post);
+
+            // Upload multiple file
+            $files = UploadedFile::getInstancesByName('JawabanPermohonan[lampiran]');
+            $newFiles = [];
+            foreach ($files as $file) {
+                $baseName = str_replace(' ', '_', $file->baseName);
+                $filename = time() . '_' . $baseName . '.' . $file->extension;
+                $path = Yii::getAlias('@webroot/uploads/jawaban/') . $filename;
+                if ($file->saveAs($path)) {
+                    $newFiles[] = $filename;
                 }
-            } else {
-                $permohonan->addTracer('Diproses', 'Verifikasi Oleh PIC Utama',  Yii::$app->user->id);
             }
-            Yii::$app->session->setFlash('success', 'Jawaban permohonan berhasil disimpan.');
-            return $this->redirect(Yii::$app->request->referrer);
-        }
-    }
 
-    return $this->render('_verifikasi', [
-        'model' => $model,
-        'permohonan' => $permohonan,
-    ]);
+            // Gabung file lama + baru
+            $model->lampiran = json_encode(array_merge($existing, $newFiles));
+
+            // Set nilai tambahan
+            $model->revisi_jawaban = $post['JawabanPermohonan']['revisi_jawaban'] ?? null;
+            $model->catatan = $post['JawabanPermohonan']['catatan'] ?? null;
+
+            if ($model->isNewRecord) {
+                $model->created_by = $currentUser->id;
+            }
+
+            if(PpidHelper::isPpidStaff() && $post['JawabanPermohonan']['status'] == 'Disetujui') {
+                $model->is_selected_by_ppid_staff = 1;
+            } else {
+                $model->is_selected_by_ppid_staff = 0;
+            }
+
+            if ($model->save(false)) {
+                // Cek status jika disubmit
+                if (isset($post['JawabanPermohonan']['status'])) {
+                    $statusJawaban = $post['JawabanPermohonan']['status'];
+                    if ($statusJawaban == 'Revisi') {
+                        $permohonan->addTracer('Diproses', 'Menunggu Revisi dari PIC PPID Dinas', $currentUser->id);
+                        $model->addHistory($model->draft_jawaban, $model->revisi_jawaban, $model->catatan, $currentUser->id);
+                    } else {
+                        $permohonan->status_verifikasi = 'Diproses';
+                        if ($permohonan->save(false)) {
+                            $permohonan->addTracer('Diproses', 'Draf jawaban disetujui oleh PPID Utama', $currentUser->id);
+                        }
+                        return $this->redirect(['update', 'uuid' => $permohonan->uuid]);
+                    }
+                } else {
+                    $permohonan->addTracer('Diproses', 'Verifikasi oleh PIC Utama', $currentUser->id);
+                }
+
+                Yii::$app->session->setFlash('success', 'Jawaban permohonan berhasil disimpan.');
+                return $this->redirect(Yii::$app->request->referrer);
+            }
+        }
+
+        return $this->render('_verifikasi', [
+            'model' => $model,
+            'permohonan' => $permohonan,
+        ]);
     }
 
 
@@ -304,14 +365,22 @@ class PermohonanInformasiController extends Controller
                 $model->catatan_pemohon = Yii::$app->request->post('catatan_pemohon');
             }
             
-            $model->jenis_kelamin = ($post['PermohonanInformasi']['jenis_kelamin'] == '' ? $oldJK : $post['PermohonanInformasi']['jenis_kelamin']);
+            $jkInput = $post['PermohonanInformasi']['jenis_kelamin'] ?? '';
+            $model->jenis_kelamin = ($jkInput === '' ? $oldJK : $jkInput);
+
             
              if(Yii::$app->request->post('dokumen-lengkap') == 1) {
                 $model->addTracer('Diproses', 'Verifikasi kelengkapan dokumen oleh Petugas', Yii::$app->user->id);
              }
+             
             if(Yii::$app->request->post('perbaikan-dokumen') == 1) {
                 $model->addTracer('Menunggu', 'Menunggu proses perbaikan kelengkapan dokumen oleh pemohon. '. $model->catatan_pemohon, Yii::$app->user->id);
             }
+
+            if(Yii::$app->request->post('selected-jawaban') == 1) {
+                $model->addTracer('Diproses', 'Jawaban sudah di verifikasi Petugas', Yii::$app->user->id);
+                $this->pilihJawabanOpd($model->uuid);
+             }
 
            if (isset($post['PermohonanInformasi']['status_verifikasi'])) {
                 $userId = Yii::$app->user->id;
@@ -322,6 +391,7 @@ class PermohonanInformasiController extends Controller
 
                 if ($status === 'Disetujui') {
                     $model->tanggal_selesai = $now;
+                   
                     $model->addTracer('Disetujui', 'Permohonan Informasi telah selesai dan jawaban dikirim melalui Email / Whatsapp', $userId);
                 } elseif ($status === 'Ditolak') {
                     $model->addTracer('Ditolak', 'Permohonan Informasi ditolak dan jawaban dikirim melalui Email / Whatsapp', $userId);

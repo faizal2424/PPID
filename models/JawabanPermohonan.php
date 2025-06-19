@@ -5,6 +5,7 @@ namespace app\models;
 use Yii;
 use yii\helpers\Url;
 use app\models\JawabanPermohonanHistory;
+use app\components\PpidHelper;
 /**
  * This is the model class for table "jawaban_permohonan".
  *
@@ -47,7 +48,7 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
     {
         return [
             [['pesan_admin', 'lampiran'], 'default', 'value' => null],
-            [['permohonan_id', 'hasil_jawaban', 'draft_jawaban', 'created_by'], 'required'],
+            [['permohonan_id', 'hasil_jawaban', 'draft_jawaban', 'created_by','opd_id'], 'required'],
             [['permohonan_id', 'created_by','verified_by'], 'integer'],
             [['hasil_jawaban', 'draft_jawaban', 'pesan_admin','catatan','revisi_jawaban'], 'string'],
             [['catatan','revisi_jawaban'], 'required', 'when' => function($model) {
@@ -61,6 +62,26 @@ class JawabanPermohonan extends \yii\db\ActiveRecord
             [['created_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['created_by' => 'id']],
             [['permohonan_id'], 'exist', 'skipOnError' => true, 'targetClass' => PermohonanInformasi::class, 'targetAttribute' => ['permohonan_id' => 'id']],
         ];
+    }
+
+    public function beforeSave($insert)
+    {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+
+        if ($this->isNewRecord && !$this->opd_id) {
+            if (PpidHelper::isPpidDinas()) {
+                // Ambil dari profil user (PPID Dinas)
+                $this->opd_id = Yii::$app->user->identity->profile->opd_id ?? null;
+            } else {
+                // Ambil dari permohonan (ambil OPD pertama dari JSON array)
+                $ids = json_decode($this->permohonan->opd_id, true);
+                $this->opd_id = is_array($ids) ? reset($ids) : null;
+            }
+        }
+
+        return true;
     }
 
     /**

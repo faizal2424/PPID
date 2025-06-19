@@ -13,7 +13,7 @@ use app\components\PpidHelper;
 /** @var app\models\PermohonanInformasi $model */
 /** @var yii\widgets\ActiveForm $form */
 $isJawabanSet = !empty($model->jawaban);
-$isLengkap = ($model->checklist_formulir === 'Y') && ($model->checklist_ktp === 'Y');
+$isLengkap = $model->isDokumenLengkap();
 
 $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
     !Yii::$app->user->can('updateOwnPermohonan', ['model' => $model]);
@@ -50,7 +50,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                         ], [
                             'prompt' => '== Pilih Kategori Permohonan ==',
                             'id' => 'kategori-permintaan',
-                            'disabled' => $isDisabled
+                            'readonly' => $isDisabled
                         ]) ?>
 
                         <div id="field-nik">
@@ -59,27 +59,27 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                             'pattern' => '\d+',
                             'title' => 'Hanya boleh angka',
                             'inputmode' => 'numeric',
-                            'disabled' => $isDisabled
+                            'readonly' => $isDisabled
                         ]) ?>
                         </div>
 
                         <div id="field-nama-lengkap">
-                            <?= $form->field($model, 'nama_lengkap')->textInput(['maxlength' => true, 'disabled' => $isDisabled]) ?>
+                            <?= $form->field($model, 'nama_lengkap')->textInput(['maxlength' => true, 'readonly' => $isDisabled]) ?>
                         </div>
 
                         <div id="lembaga-fields" style="display: none;">
-                            <?= $form->field($model, 'nama_lembaga')->textInput(['maxlength' => true, 'disabled' => $isDisabled]) ?>
+                            <?= $form->field($model, 'nama_lembaga')->textInput(['maxlength' => true, 'readonly' => $isDisabled]) ?>
                         </div>
 
                         <div id="kelompok-fields" style="display: none;">
-                            <?= $form->field($model, 'nama_kelompok')->textInput(['maxlength' => true, 'disabled' => $isDisabled]) ?>
+                            <?= $form->field($model, 'nama_kelompok')->textInput(['maxlength' => true, 'readonly' => $isDisabled]) ?>
                         </div>
 
                         <div id="field-jenis-kelamin">
                             <?= $form->field($model, 'jenis_kelamin')->dropDownList([
                                 'Laki-laki' => 'Laki-laki',
                                 'Perempuan' => 'Perempuan'
-                            ], ['prompt' => '== Pilih Jenis Kelamin', 'disabled' => $isDisabled]) ?>
+                            ], ['prompt' => '== Pilih Jenis Kelamin', 'readonly' => $isDisabled]) ?>
                         </div>
 
 
@@ -87,13 +87,13 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                             <?= PpidHelper::renderFileInput($form, $model, 'ktp_pribadi', 'KTP Pemohon', $isDisabled) ?>
                         </div>
 
-                        <?= $form->field($model, 'alamat')->textarea(['rows' => 2,'disabled' => $isDisabled]) ?>
+                        <?= $form->field($model, 'alamat')->textarea(['rows' => 2,'readonly' => $isDisabled]) ?>
 
                         <?= $form->field($model, 'email')->textInput([
                             'maxlength' => true,
                             'pattern' => '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$',
                             'title' => 'Masukkan email yang valid (contoh: user@example.com)',
-                            'disabled' => $isDisabled
+                            'readonly' => $isDisabled
                         ]) ?>
 
                         <?= $form->field($model, 'telepon')->textInput([
@@ -101,15 +101,15 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                             'pattern' => '\d+',
                             'title' => 'Hanya boleh angka',
                             'inputmode' => 'numeric',
-                            'disabled' => $isDisabled
+                            'readonly' => $isDisabled
                         ]) ?>
 
-                        <?= $form->field($model, 'pekerjaan')->textInput(['maxlength' => true,'disabled' => $isDisabled]) ?>
+                        <?= $form->field($model, 'pekerjaan')->textInput(['maxlength' => true,'readonly' => $isDisabled]) ?>
                     </div>
 
                     <div class="<?= $model->isNewRecord ? 'col-md-6' : 'col-md-4' ?>">
                         <?= $form->field($model, 'tanggal_permohonan')->widget(DatePicker::class, [
-                            'options' => ['placeholder' => 'Pilih tanggal permohonan...','disabled' => $isDisabled],
+                            'options' => ['placeholder' => 'Pilih tanggal permohonan...','readonly' => $isDisabled],
                             'pluginOptions' => [
                                 'autoclose' => true,
                                 'format' => 'yyyy-mm-dd',
@@ -127,8 +127,8 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                             <?= PpidHelper::renderFileInput($form, $model, 'surat_kuasa', 'Surat Kuasa', $isDisabled) ?>
                         </div>
 
-                        <?= $form->field($model, 'rincian_informasi')->textarea(['rows' => 3,'disabled' => $isDisabled]) ?>
-                        <?= $form->field($model, 'tujuan_penggunaan')->textarea(['rows' => 3,'disabled' => $isDisabled]) ?>
+                        <?= $form->field($model, 'rincian_informasi')->textarea(['rows' => 3,'readonly' => $isDisabled]) ?>
+                        <?= $form->field($model, 'tujuan_penggunaan')->textarea(['rows' => 3,'readonly' => $isDisabled]) ?>
 
                        <?= $form->field($model, 'cara_memperoleh')->radioList([
                             'Melihat' => 'Melihat langsung',
@@ -138,7 +138,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                         ], [
                             'item' => function($index, $label, $name, $checked, $value) use ($isDisabled) {
                                 $checkedAttr = $checked ? 'checked' : '';
-                                $disabledAttr = $isDisabled ? 'disabled' : '';
+                                $disabledAttr = $isDisabled ? 'readonly' : '';
                                 return "<div class='form-check'>
                                             <label class='form-check-label'>
                                                 <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr} {$disabledAttr}> {$label}
@@ -153,7 +153,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                         ], [
                             'item' => function($index, $label, $name, $checked, $value) use ($isDisabled) {
                                 $checkedAttr = $checked ? 'checked' : '';
-                                $disabledAttr = $isDisabled ? 'disabled' : '';
+                                $disabledAttr = $isDisabled ? 'readonly' : '';
                                 return "<div class='form-check'>
                                             <label class='form-check-label'>
                                                 <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr} {$disabledAttr}> {$label}
@@ -171,7 +171,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                         ], [
                             'item' => function($index, $label, $name, $checked, $value) use ($isDisabled) {
                                 $checkedAttr = $checked ? 'checked' : '';
-                                $disabledAttr = $isDisabled ? 'disabled' : '';
+                                $disabledAttr = $isDisabled ? 'readonly' : '';
                                 return "<div class='form-check'>
                                             <label class='form-check-label'>
                                                 <input type='radio' class='form-check-input' name='{$name}' value='{$value}' {$checkedAttr} {$disabledAttr}> {$label}
@@ -196,147 +196,211 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                         <?php endif; ?>
 
                     </div>
+                    <!-- colom checklist staff -->
                     <?php if (!$model->isNewRecord): ?>
                     <div class="col-md-4">
-                        <?php if ((PpidHelper::isPpidStaff() || PpidHelper::isPpidDinas())){ ?>
-                        <h5><b>Checklist Kelengkapan Dokumen</b></h5>
 
-                        <table class="table table-bordered">
-                            <thead>
-                                <tr>
-                                    <th><?= Html::encode($model->kategori_permintaan) ?></th>
-                                    <th class="text-center">Sesuai</th>
-                                    <th class="text-center">Tidak Sesuai</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Formulir Permohonan</td>
-                                    <td class="text-center">
-                                        <?= Html::radio('checklist_formulir', $model->checklist_formulir === 'Y', [
-                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'formulir',
-                                        ]) ?>
-                                    </td>
-                                    <td class="text-center">
-                                        <?= Html::radio('checklist_formulir', $model->checklist_formulir === 'N', [
-                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'formulir',
-                                        ]) ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Fotokopi KTP / Identitas Pribadi</td>
-                                    <td class="text-center">
-                                        <?= Html::radio('checklist_ktp', $model->checklist_ktp === 'Y', [
-                                            'value' => 'Y', 'class' => 'checklist-radio', 'data-item' => 'ktp',
-                                        ]) ?>
-                                    </td>
-                                    <td class="text-center">
-                                        <?= Html::radio('checklist_ktp', $model->checklist_ktp === 'N', [
-                                            'value' => 'N', 'class' => 'checklist-radio', 'data-item' => 'ktp',
-                                        ]) ?>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <?php if ($isLengkap): ?>
+                            <div id="btn-lanjut" class="mt-3">
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle"></i> Dokumen lengkap
+                                </div>
 
-                        <div class="form-group">
-                            <?= Html::textarea('catatan_pemohon',   $model->catatan_pemohon, [
-                                'class' => 'form-control', 'rows' => 4, 'id' => 'btn-catatan', 'placeholder' => 'Masukan Catatan Untuk Pemohon'
-                            ]) ?>
-                        </div>
+                                <?= $form->field($model, 'kode_permohonan')->textInput(['maxlength' => true, 'readonly' => true]) ?>
+                                <?= $form->field($model, 'batas_waktu')->textInput(['readonly' => true, 'value' => $model->getBatasWaktu()]) ?>
 
-                        <div class="form-group">
-                            <?= Html::submitButton('Ajukan Perbaikan Ke Pemohon', [
-                                'class' => 'btn btn-primary', 'id' => 'btn-ajukan', 'name' => 'perbaikan-dokumen','value' => 1,'style' => 'display:none'
-                            ]) ?>
-
-
-                          <?php
-
-                            if ($isLengkap){ ?>
-                                <!-- Blok sukses: kamu bisa tampilkan alert atau icon sukses -->
-                                 <div id="btn-lanjut">
-                                    <div class="alert alert-success " >
-                                        <i class="fas fa-check-circle"></i> Dokumen lengkap
-                                    </div>
-                                    <?= $form->field($model, 'kode_permohonan')->textInput(['maxlength' => true, 'disabled' => true]) ?>
-                                    <?= $form->field($model, 'batas_waktu')->textInput([
-                                            'readonly' => true,
-                                            'value' => $model->getBatasWaktu(),
-                                        ]) ?>
+                                <?php if (PpidHelper::isPpidDinas()): ?>
                                     <p><b>Jawab Langsung</b></p>
-                                    <?= Html::a('<i class="fas fa-hand-point-right"></i> Lanjutkan jawaban permohonan', 
-                                    ['jawaban', 'uuid' => $model->uuid], 
-                                    ['class' => 'btn btn-primary btn-block']) ?>
-                                 </div>
-                            <?php } else { ?>
+                                    <?= Html::a('<i class="fas fa-hand-point-right"></i> Lanjutkan jawaban permohonan', ['jawaban', 'uuid' => $model->uuid], ['class' => 'btn btn-primary btn-block']) ?>
+                                <?php endif; ?>
+                            </div>
+                        <?php else: ?>
+                            <?php if (PpidHelper::isPpidStaff()): ?>
+                                <?= Html::submitButton('<i class="fas fa-check"></i> Dokumen Lengkap', [
+                                    'class' => 'btn btn-success', 'id' => 'btn-lanjut', 'name' => 'dokumen-lengkap', 'value' => 1
+                                ]) ?>
+                            <?php endif; ?>
+                        <?php endif; ?>
 
-                            <?= Html::submitButton('<i class="fas fa-check"></i> Dokumen Lengkap', [
-                                'class' => 'btn btn-success',
-                                'id' => 'btn-lanjut',
-                                'name' => 'dokumen-lengkap',
-                                'value' => 1,
-                                'style' => $isLengkap ? 'display:none' : '',
-                            ]) ?>
-                            <?php } ?>
-                        </div>
-                    <?php
-                    $this->registerJs("
-                        function updateChecklistButtons() {
-                            let formulir = $('input[name=\"checklist_formulir\"]:checked').val();
-                            let ktp = $('input[name=\"checklist_ktp\"]:checked').val();
+                        <?php if (PpidHelper::isPpidUtama()): ?>
 
-                            if (formulir === 'Y' && ktp === 'Y') {
-                                $('#btn-lanjut').show();
-                                $('#btn-ajukan').hide();
-                                $('#btn-catatan').hide();
+                            <?php if (!$isLengkap): ?>
+                                <div class="alert alert-warning">🔎 Dalam proses verifikasi oleh PPID Staff</div>
+
+                            <?php else: ?>
+                                
+                                <?php
+                                $jawabanOpd = \app\models\JawabanPermohonan::find()
+                                    ->where(['permohonan_id' => $model->id])
+                                    ->all();
+
+                                $jumlahJawaban = count($jawabanOpd);
+                                $jumlahDisetujui = 0;
+
+                                foreach ($jawabanOpd as $jawaban) {
+                                    if ($jawaban->status === 'Disetujui') {
+                                        $jumlahDisetujui++;
+                                    }
+                                }
+                                ?>
+
+                                <?php if ($jumlahJawaban > 0 && $jumlahJawaban === $jumlahDisetujui): ?>
+                                    <div class="alert alert-warning">
+                                        ✅ Semua jawaban dari OPD telah *Disetujui*. Silakan finalisasi dan kirim ke pemohon.
+                                    </div>
+                                <?php elseif ($jumlahJawaban > 0): ?>
+                                    <div class="alert alert-info">
+                                        📨 Jawaban OPD sebagian tersedia. Menunggu validasi atau perbaikan.
+                                    </div>
+                                <?php endif; ?>
+
+                            <?php endif; ?>
+
+                        <?php endif; ?>
+
+                        <?php if (PpidHelper::isPpidStaff()): ?>
+                            <h5><b>Checklist Kelengkapan Dokumen</b></h5>
+
+                            <div id="checklist-staff">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th><?= Html::encode($model->kategori_permintaan) ?></th>
+                                            <th class="text-center">Sesuai</th>
+                                            <th class="text-center">Tidak Sesuai</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Formulir Permohonan</td>
+                                            <td class="text-center"><?= Html::radio('checklist_formulir', $model->checklist_formulir === 'Y', ['value' => 'Y', 'class' => 'checklist-radio']) ?></td>
+                                            <td class="text-center"><?= Html::radio('checklist_formulir', $model->checklist_formulir === 'N', ['value' => 'N', 'class' => 'checklist-radio']) ?></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Fotokopi KTP</td>
+                                            <td class="text-center"><?= Html::radio('checklist_ktp', $model->checklist_ktp === 'Y', ['value' => 'Y', 'class' => 'checklist-radio']) ?></td>
+                                            <td class="text-center"><?= Html::radio('checklist_ktp', $model->checklist_ktp === 'N', ['value' => 'N', 'class' => 'checklist-radio']) ?></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <?= Html::textarea('catatan_pemohon', $model->catatan_pemohon, [
+                                    'class' => 'form-control', 'rows' => 4, 'id' => 'btn-catatan', 'placeholder' => 'Masukan catatan untuk pemohon'
+                                ]) ?>
+
+                                <?= Html::submitButton('Ajukan Perbaikan ke Pemohon', [
+                                    'class' => 'btn btn-primary mt-2', 'id' => 'btn-ajukan', 'name' => 'perbaikan-dokumen', 'value' => 1, 'style' => 'display:none'
+                                ]) ?>
+                            </div>
+                        <?php endif; ?>
+
+                        
+
+
+                        <?php if (PpidHelper::isPpidStaff()): ?>
+                            <hr>
+                            <p><b>Pilih Jawaban OPD yang Disetujui</b></p>
+
+                            <?php
+                            $opdIds = is_array($model->opd_id) ? $model->opd_id : json_decode($model->opd_id, true);
+                            if (!$opdIds || !is_array($opdIds)) {
+                                echo '<div class="alert alert-secondary p-2 mb-0">(Tidak ada data OPD)</div>';
                             } else {
-                                $('#btn-lanjut').hide();
-                                $('#btn-ajukan').show();
-                                $('#btn-catatan').show();
+                                $jawabanOpd = \app\models\JawabanPermohonan::find()
+                                    ->where(['permohonan_id' => $model->id])
+                                    ->indexBy('opd_id')
+                                    ->all();
+
+                                $opds = \app\models\Opd::find()->where(['id' => $opdIds])->all();
+                                foreach ($opds as $opd) {
+                                    $sudah = isset($jawabanOpd[$opd->id]);
+                                    $jawaban = $jawabanOpd[$opd->id] ?? null;
+                                    $checked = $jawaban && $jawaban->is_selected_by_ppid_staff ? 'checked' : '';
+                                    $status = $jawaban->status ?? null;
+
+                                    if ($jawaban && $jawaban->is_selected_by_ppid_staff) {
+                                        $cardClass = 'alert alert-light border p-2 mb-2 bg-white border-success';
+                                    } elseif ($status === 'Revisi') {
+                                        $cardClass = 'alert alert-light border p-2 mb-2 bg-warning-subtle border-warning';
+                                    } else {
+                                        $cardClass = 'alert alert-light border p-2 mb-2 bg-light border-danger';
+                                    }
+
+                                    echo "<div class=\"$cardClass\">";
+                                    echo '<div class="d-flex justify-content-between align-items-center">';
+                                    echo '<div>';
+                                    echo '🏢 <strong>' . Html::encode($opd->nama_opd) . '</strong> ';
+                                    echo $sudah
+                                        ? '<span class="badge badge-success">Sudah menjawab</span>'
+                                        : '<span class="badge badge-warning">Belum menjawab</span>';
+                                    echo '<br><small class="text-muted">👤 ' . Html::encode($opd->pic->name ?? '(Tidak ada PIC)') . '</small>';
+                                    if($sudah){
+                                    $status = $jawaban->status ?? null;
+                                    if ($status === 'Disetujui') {
+                                        $statusLabel = '<span class="badge badge-success">Disetujui</span>';
+                                    } elseif ($status === 'Revisi') {
+                                        $statusLabel = '<span class="badge badge-warning">Revisi</span>';
+                                    } else {
+                                        $statusLabel = '<span class="badge badge-secondary">Belum divalidasi</span>';
+                                    }
+
+                                    $tanggalVerif = $jawaban && $jawaban->updated_at
+                                        ? '<small class="text-muted"><i class="fas fa-clock"></i> ' . date('d-m-Y H:i', strtotime($jawaban->updated_at)) . '</small>'
+                                        : '';
+
+                                    echo '<br>'.$statusLabel . ' ' . $tanggalVerif;
+                                    }
+                                    echo '</div>';
+                                    if ($sudah) {
+                                        echo '<div>';
+                                        echo Html::a('<i class="fas fa-eye"></i> Lihat Jawaban', ['jawaban', 'uuid' => $model->uuid, 'opd' => $opd->id], ['class' => 'btn btn-sm btn-info no-underline mr-2']);
+
+                                        if ($jawaban->status === 'Disetujui') {
+                                            echo Html::checkbox("selected_opd_ids[]", $checked, ['value' => $opd->id]);
+                                        } else {
+                                            echo '<span class="text-muted"><i class="fas fa-ban"></i></span>';
+                                        }
+
+                                        echo '</div>';
+                                    }
+
+                                    echo '</div>';
+                                    echo '</div>';
+                                }
                             }
-                        }
+                            ?>
 
-                        $('.checklist-radio').on('change', updateChecklistButtons);
-                        updateChecklistButtons();
-                    ");
-                    ?>
-                <?php } else {   ?>
-                    <?php if($model->status_verifikasi === 'Disetujui') { ?>
-                        <div class="alert alert-secondary d-flex align-items-center" role="alert">
-                                <i class="fas fa-exclamation-triangle me-2"></i>
-                                <div>Permohonan Informasi Sudah selesai !</div>
-                            </div>
-                        <?php } else if($model->status_verifikasi === 'Ditolak') { ?>
-                        <div class="alert alert-danger d-flex align-items-center" role="alert">
-                                <i class="fas fa-exclamation-triangle me-2"></i>
-                                <div>Permohonan Informasi Ditolak !</div>
-                            </div>
-                        <?php } else { ?>
-                            <?php if ($isLengkap){ ?>
-                            <div class="alert alert-success " >
-                                <i class="fas fa-check-circle"></i> Dokumen lengkap
-                            </div> 
-                            <?php } ?>
-                        <?php } ?>
+                            <?= Html::submitButton('<i class="fas fa-check"></i> Simpan Jawaban Disetujui', ['class' => 'btn btn-danger','name' => 'selected-jawaban','value' => 1]) ?>
+                        <?php endif; ?>
 
-                        <!-- jika jawaban sudah ada -->
-                            <?php if(!empty($model->jawaban) ) { ?>
-                                    <?= Html::a('<i class="fas fa-hand-point-right"></i> Lihat jawaban permohonan', 
-                                    ['jawaban', 'uuid' => $model->uuid], 
-                                    ['class' => 'btn btn-primary btn-block']) ?>
-                                    
-                            <?php } else { ?>
-                            <div class="alert alert-warning d-flex align-items-center" role="alert">
-                                <i class="fas fa-exclamation-triangle me-2"></i>
-                                <div>PIC PPID Dinas belum memberikan jawaban!</div>
-                            </div>
 
-                            <?php }  ?>
-                    <?php } ?>
+                        <?php if (PpidHelper::isPpidStaff()): ?>
+                            <?php
+                            $this->registerJs("
+                                function updateChecklistButtons() {
+                                    let formulir = $('input[name=\"checklist_formulir\"]:checked').val();
+                                    let ktp = $('input[name=\"checklist_ktp\"]:checked').val();
+
+                                    if (formulir === 'Y' && ktp === 'Y') {
+                                        $('#btn-lanjut').show();
+                                        $('#btn-ajukan').hide();
+                                        $('#btn-catatan').hide();
+                                    } else {
+                                        $('#btn-lanjut').hide();
+                                        $('#btn-ajukan').show();
+                                        $('#btn-catatan').show();
+                                    }
+                                }
+
+                                $('.checklist-radio').on('change', updateChecklistButtons);
+                                updateChecklistButtons();
+                            ");
+                            ?>
+                        <?php endif; ?>
 
                     </div>
                     <?php endif; ?>
+
                 </div>
             </div>
 

@@ -60,24 +60,20 @@ $isPpidDinas = Yii::$app->user->can('ppid-dinas');
                 <th>OPD</th>
                 <td>
                     <?php
-                    $opdIds = is_array($model->permohonan->opd_id)
-                        ? $model->permohonan->opd_id
-                        : json_decode($model->permohonan->opd_id, true);
+                    $opd = \app\models\Opd::findOne($model->opd_id);
 
-                    if (!$opdIds || !is_array($opdIds)) {
-                        echo '<div class="alert alert-secondary p-2 mb-0">(Tidak ada data OPD)</div>';
+                    if (!$opd) {
+                        echo '<div class="alert alert-secondary p-2 mb-0">(Data OPD tidak ditemukan)</div>';
                     } else {
-                        $opds = \app\models\Opd::find()->where(['id' => $opdIds])->all();
-                        foreach ($opds as $opd) {
-                            echo '<div class="alert alert-secondary p-2 mb-1">';
-                            echo '🏢 <strong>' . Html::encode($opd->nama_opd) . '</strong><br>';
-                            echo '👤 <small>PIC: ' . Html::encode($opd->pic->name ?? '(Tidak ada PIC)') . '</small>';
-                            echo '</div>';
-                        }
+                        echo '<div class="alert alert-secondary p-2 mb-1">';
+                        echo '🏢 <strong>' . Html::encode($opd->nama_opd) . '</strong><br>';
+                        echo '👤 PIC: ' . Html::encode($opd->pic->name ?? '(Tidak ada PIC)') ;
+                        echo '</div>';
                     }
                     ?>
                 </td>
             </tr>
+
 
             <tr>
                 <th>Pesan dari PPID Dinas</th>
