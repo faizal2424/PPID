@@ -97,40 +97,40 @@ use app\models\search\KeberatanInformasi;
                         'visible' => Yii::$app->user->can("layanan-ppid") || Yii::$app->user->can('layanan-ppid-dinas'),
                     ],
 
-                    // [
-                    //     'label' => 'Webpages',
-                    //     'header' => true,
-                    //     'visible' => Yii::$app->user->can("layanan-ppid") ,
+                    [
+                        'label' => 'Webpages',
+                        'header' => true,
+                        'visible' => Yii::$app->user->can("layanan-ppid") ,
 
-                    // ],
-                    // [
-                    //     'label' => 'Kategori Berita',
-                    //     'icon' => 'fas fa-tags', // ikon untuk kategori/tag
-                    //     'url' => ['/kategori-berita'],
-                    //     'active' => Yii::$app->controller->id == 'kategori-berita',
-                    //     'visible' => Yii::$app->user->can("manajemen-berita"),
-                    // ],
-                    // [
-                    //     'label' => 'Berita',
-                    //     'icon' => 'fas fa-newspaper', // ikon untuk berita
-                    //     'url' => ['/berita'],
-                    //     'active' => Yii::$app->controller->id == 'berita',
-                    //     'visible' => Yii::$app->user->can("manajemen-berita"),
-                    // ],
-                    // [
-                    //     'label' => 'Agenda Kegiatan',
-                    //     'icon' => 'fas fa-calendar-alt', // ikon untuk agenda
-                    //     'url' => ['/agenda-kegiatan'],
-                    //     'active' => Yii::$app->controller->id == 'agenda-kegiatan',
-                    //     'visible' => Yii::$app->user->can("manajemen-galeri"),
-                    // ],
-                    // [
-                    //     'label' => 'Hero Slider',
-                    //     'icon' => 'fas fa-images', // ikon untuk slider
-                    //     'url' => ['/hero-slider'],
-                    //     'active' => Yii::$app->controller->id == 'hero-slider',
-                    //     'visible' => Yii::$app->user->can("manajemen-slider"),
-                    // ],
+                    ],
+                    [
+                        'label' => 'Kategori Berita',
+                        'icon' => 'fas fa-tags', // ikon untuk kategori/tag
+                        'url' => ['/kategori-berita'],
+                        'active' => Yii::$app->controller->id == 'kategori-berita',
+                        'visible' => Yii::$app->user->can("manajemen-berita"),
+                    ],
+                    [
+                        'label' => 'Berita',
+                        'icon' => 'fas fa-newspaper', // ikon untuk berita
+                        'url' => ['/berita'],
+                        'active' => Yii::$app->controller->id == 'berita',
+                        'visible' => Yii::$app->user->can("manajemen-berita"),
+                    ],
+                    [
+                        'label' => 'Agenda Kegiatan',
+                        'icon' => 'fas fa-calendar-alt', // ikon untuk agenda
+                        'url' => ['/agenda-kegiatan'],
+                        'active' => Yii::$app->controller->id == 'agenda-kegiatan',
+                        'visible' => Yii::$app->user->can("manajemen-galeri"),
+                    ],
+                    [
+                        'label' => 'Hero Slider',
+                        'icon' => 'fas fa-images', // ikon untuk slider
+                        'url' => ['/hero-slider'],
+                        'active' => Yii::$app->controller->id == 'hero-slider',
+                        'visible' => Yii::$app->user->can("manajemen-slider"),
+                    ],
 
                    [
                         'label' => 'Laporan', 
