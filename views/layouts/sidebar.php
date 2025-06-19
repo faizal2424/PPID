@@ -53,6 +53,7 @@ use app\models\search\KeberatanInformasi;
                         'active' => Yii::$app->controller->id == 'kategori-informasi',
                         'visible' => Yii::$app->user->can("layanan-ppid"),
                     ],
+                    
                     [
                         'label' => 'DIP Instansi',
                         'icon' => 'fas fa-building', // menggambarkan instansi atau lembaga
