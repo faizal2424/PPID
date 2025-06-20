@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8bbe9cac03c382ba9e0db6a3d37a5570",
+    "content-hash": "c717e829314bc728548d580f66c87085",
     "packages": [
         {
             "name": "2amigos/yii2-ckeditor-widget",

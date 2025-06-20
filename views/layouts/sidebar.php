@@ -73,7 +73,7 @@ use app\models\search\KeberatanInformasi;
                         'icon' => 'fas fa-folder-open', // ikon untuk dokumen terbuka
                         'url' => ['/dokumen-informasi-publik'],
                         'active' => Yii::$app->controller->id == 'dokumen-ip',
-                        'visible' => Yii::$app->user->can("layanan-ppid") || Yii::$app->user->can('layanan-ppid-dinas'),
+                        'visible' => Yii::$app->user->can("layanan-ppid"),
                     ],
                     [
                         'label' => 'Informasi Publik',
@@ -171,6 +171,13 @@ use app\models\search\KeberatanInformasi;
                         'icon' => 'fas fa-users-cog', // manajemen user
                         'url' => ['/user/admin'],
                         'active' => Yii::$app->controller->id == 'admin' && Yii::$app->controller->action->id == 'index',
+                        'visible' => Yii::$app->user->can("admin"),
+                    ],
+                    [
+                        'label' => 'User Import',
+                        'icon' => 'fas fa-file-import',// manajemen user
+                        'url' => ['/user-import'],
+                        'active' => Yii::$app->controller->id == 'user-import' && Yii::$app->controller->action->id == 'index',
                         'visible' => Yii::$app->user->can("admin"),
                     ],
                     [

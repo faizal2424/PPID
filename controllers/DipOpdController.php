@@ -12,6 +12,7 @@ use yii\filters\AccessControl;
 use yii\web\Response;
 use yii\web\ForbiddenHttpException;
 use yii\web\UploadedFile;
+use app\components\PpidHelper;
 /**
  * DipController implements the CRUD actions for DaftarInformasiPublik model.
  */
@@ -98,7 +99,6 @@ class DipOpdController extends Controller
             $model->load($this->request->post());
             $uploadedFile = UploadedFile::getInstance($model, 'file_name');
 
-
             if ($uploadedFile) {
                 $model->file_size = $uploadedFile->size;
                 $model->file_mime = $uploadedFile->type;
@@ -108,6 +108,10 @@ class DipOpdController extends Controller
             }
             // set properti lainnya
             $model->dibuat_oleh = Yii::$app->user->id;
+            // fk_opd disini 
+             if (PpidHelper::isPpidDinas()) {
+                $model->fk_opd = Yii::$app->user->identity->profile->opd_id ?? null;
+             }
             if ($model->save(false)) { // skip validation jika perlu, atau gunakan $model->save()
                 Yii::$app->session->setFlash('success', 'Data DIP OPD berhasil ditambahkan.');
 

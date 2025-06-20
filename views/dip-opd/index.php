@@ -1,5 +1,6 @@
 <?php
 
+use app\components\PpidHelper;
 use app\models\DaftarInformasiPublik;
 use yii\helpers\Html;
 use yii\helpers\Url;
@@ -93,6 +94,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],
                 ],
                 'filterInputOptions' => ['placeholder' => 'Pilih OPD', 'id' => 'grid-fk_opd'],
+                'visible' => (PpidHelper::isPpidStaff() || PpidHelper::isPpidUtama())
             ],
             
             [

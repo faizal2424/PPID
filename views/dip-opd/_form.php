@@ -22,14 +22,17 @@ use app\models\Opd; // pastikan namespace sesuai dengan struktur proyek Anda
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
-                        <?= $form->field($model, 'fk_opd')->widget(Select2::class, [
-                            'data' => ArrayHelper::map(Opd::find()->all(), 'id', 'nama_opd'),
-                            'options' => ['placeholder' => 'Pilih OPD...'],
-                            'pluginOptions' => [
-                                'allowClear' => true,
-                                'dropdownParent' => new \yii\web\JsExpression('$("#modal")') // Ganti #modal-id dengan ID modal Anda
-                            ],
-                        ]) ?>
+                        <?php if (!\app\components\PpidHelper::isPpidDinas()): ?>
+                            <?= $form->field($model, 'fk_opd')->widget(Select2::class, [
+                                'data' => ArrayHelper::map(Opd::find()->all(), 'id', 'nama_opd'),
+                                'options' => ['placeholder' => 'Pilih OPD...'],
+                                'pluginOptions' => [
+                                    'allowClear' => true,
+                                    'dropdownParent' => new \yii\web\JsExpression('$("#modal")')
+                                ],
+                            ]) ?>
+                        <?php endif; ?>
+
 
                         <?= $form->field($model, 'nama_dokumen')->textarea(['rows' => 3]) ?>
 

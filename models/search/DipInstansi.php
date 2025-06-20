@@ -5,7 +5,8 @@ namespace app\models\search;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\InformasiPublikInstansi;
-
+use app\components\PpidHelper;
+use Yii;
 /**
  * DipInstansi represents the model behind the search form of `app\models\InformasiPublikInstansi`.
  */
@@ -43,6 +44,7 @@ class DipInstansi extends InformasiPublikInstansi
     {
         $query = InformasiPublikInstansi::find();
 
+        
         // add conditions that should always apply here
 
         $dataProvider = new ActiveDataProvider([

@@ -5,7 +5,8 @@ namespace app\models\search;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\DaftarInformasiPublik;
-
+use app\components\PpidHelper;
+use Yii;
 /**
  * Dip represents the model behind the search form of `app\models\DaftarInformasiPublik`.
  */
@@ -42,6 +43,16 @@ class Dip extends DaftarInformasiPublik
     public function search($params, $formName = null)
     {
         $query = DaftarInformasiPublik::find();
+        // Jika PPID Dinas, filter hanya data milik OPD terkait
+        if (PpidHelper::isPpidDinas()) {
+            $userOpdId = Yii::$app->user->identity->profile->opd_id ?? null;
+            if ($userOpdId !== null) {
+                $query->andWhere(['fk_opd' => $userOpdId]);
+            } else {
+                // Jika tidak punya opd_id, jangan tampilkan data apapun
+                $query->andWhere('0=1');
+            }
+        }
 
         // add conditions that should always apply here
 

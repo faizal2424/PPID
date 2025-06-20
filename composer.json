@@ -43,7 +43,8 @@
         "leandrogehlen/yii2-treegrid": "*",
         "kartik-v/yii2-editable": "@dev",
         "2amigos/yii2-ckeditor-widget": "^2.1",
-        "yiisoft/yii2-swiftmailer": "^2.0"
+        "yiisoft/yii2-swiftmailer": "^2.0",
+        "phpoffice/phpspreadsheet": "^4.3"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",
