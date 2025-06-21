@@ -95,7 +95,7 @@ class VisitorStatsController extends Controller
         $map = [];
         $labels = [];
         $values = [];
-
+        date_default_timezone_set('Asia/Jakarta');
         switch ($type) {
             case 'day':
                 $today = date('Y-m-d');

@@ -188,7 +188,7 @@ class PermohonanInformasiController extends Controller
                 }
 
                 Yii::$app->session->setFlash('success', 'Jawaban permohonan berhasil disimpan.');
-                return $this->redirect(Yii::$app->request->referrer);
+                return $this->redirect(['update', 'uuid' => $permohonan->uuid]);
             }
         }
 
@@ -345,6 +345,9 @@ class PermohonanInformasiController extends Controller
             // echo "<pre>";
             // print_r($post);
             // exit();
+            $now = date('Y-m-d H:i:s');
+            $userId = Yii::$app->user->id;
+
             $oldKtp = $model->ktp_pribadi; // simpan KTP sebelumnya
             $oldAkta = $model->akta_notaris; 
             $oldKuasa = $model->surat_kuasa; 
@@ -382,16 +385,43 @@ class PermohonanInformasiController extends Controller
                 $this->pilihJawabanOpd($model->uuid);
              }
 
+             if (Yii::$app->request->post('finalisasi-jawaban') == 1) {
+                $model->addTracer(
+                    'Disetujui',
+                    'Permohonan Informasi telah selesai dan jawaban dikirim melalui Email / Whatsapp',
+                    $userId
+                );
+            
+                $model->tanggal_selesai = $now;
+                $model->status_verifikasi = 'Disetujui';
+            
+                $jawabanList = JawabanPermohonan::find()
+                    ->where(['permohonan_id' => $model->id, 'hasil_jawaban' => 'Disetujui'])
+                    ->all();
+            
+                foreach ($jawabanList as $jawaban) {
+                    $jawaban->finalized_by = $userId;
+                    $jawaban->save(false); // false = skip validation
+                }
+            }
+            
+
            if (isset($post['PermohonanInformasi']['status_verifikasi'])) {
-                $userId = Yii::$app->user->id;
                 $status = $post['PermohonanInformasi']['status_verifikasi'];
-                $now = date('Y-m-d H:i:s');
+                
                 $model->verified_at = $now;
                 $model->verified_by = $userId;
 
                 if ($status === 'Disetujui') {
                     $model->tanggal_selesai = $now;
-                   
+                    $jawabanList = JawabanPermohonan::find()
+                    ->where(['permohonan_id' => $model->id, 'hasil_jawaban' => 'Disetujui'])
+                    ->all();
+            
+                    foreach ($jawabanList as $jawaban) {
+                        $jawaban->finalized_by = $userId;
+                        $jawaban->save(false); // false = skip validation
+                    }
                     $model->addTracer('Disetujui', 'Permohonan Informasi telah selesai dan jawaban dikirim melalui Email / Whatsapp', $userId);
                 } elseif ($status === 'Ditolak') {
                     $model->addTracer('Ditolak', 'Permohonan Informasi ditolak dan jawaban dikirim melalui Email / Whatsapp', $userId);
