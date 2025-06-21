@@ -65,33 +65,6 @@ class SiteController extends BaseController
         ];
     }
 
-    public function actionError()
-    {
-        $exception = Yii::$app->errorHandler->exception;
-
-        if (Yii::$app->user->isGuest) {
-            $message = $exception ? $exception->getMessage() : 'Terjadi kesalahan.';
-            $code = $exception ? $exception->statusCode : 500;
-
-            $this->getView()->registerJs("
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Terjadi Kesalahan',
-                    text: '" . addslashes($message) . " (" . $code . ")',
-                    confirmButtonText: 'Kembali',
-                }).then(() => {
-                    window.location.href = '/';
-                });
-            ");
-
-            return $this->renderPartial('//layouts/_empty'); // render halaman kosong agar SweetAlert tampil saja
-        }
-
-        return $this->render('error', [
-            'exception' => $exception,
-        ]);
-    }
-
 
     /**
      * Displays homepage.
@@ -120,13 +93,13 @@ class SiteController extends BaseController
     {
         $user = Yii::$app->user;
         // if (!$user->isGuest) {
-            if ($user->can('ppid-dinas')) {
-                $profile = $user->identity->profile;
-                if (empty($profile->opd_id)) {
-                    return Yii::$app->response->redirect(['pic-opd/activate'])->send();
-                } 
-                return $this->render('index');
-            } 
+            // if ($user->can('ppid-dinas')) {
+            //     $profile = $user->identity->profile;
+            //     if (empty($profile->opd_id)) {
+            //         return Yii::$app->response->redirect(['pic-opd/activate'])->send();
+            //     } 
+            //     return $this->render('index');
+            // } 
         // }
 
         // Render view untuk dashboard

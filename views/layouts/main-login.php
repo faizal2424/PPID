@@ -6,7 +6,26 @@
 \hail812\adminlte3\assets\AdminLteAsset::register($this);
 $this->registerCssFile('https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700');
 $this->registerCssFile('https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css');
+\hail812\adminlte3\assets\PluginAsset::register($this)->add(['sweetalert2', 'toastr']);
 \hail812\adminlte3\assets\PluginAsset::register($this)->add(['fontawesome', 'icheck-bootstrap']);
+$flashScript = '';
+$session = Yii::$app->session;
+
+if ($session->hasFlash('success')) {
+    $message = $session->getFlash('success');
+    $flashScript = "Swal.fire('Berhasil !', '$message', 'success');";
+} elseif ($session->hasFlash('info')) {
+    $message = $session->getFlash('info');
+    $flashScript = "Swal.fire('Info !', '$message', 'info');";
+} elseif ($session->hasFlash('delete')) {
+    $message = $session->getFlash('delete');
+    $flashScript = "Swal.fire('Dihapus !', '$message', 'warning');";
+}
+
+if ($flashScript) {
+    $this->registerJs($flashScript);
+}
+
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
@@ -19,26 +38,7 @@ $this->registerCssFile('https://code.ionicframework.com/ionicons/2.0.1/css/ionic
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php $this->registerCsrfMetaTags() ?>
     <?php $this->head() ?>
-    <style type="text/css">
-        .style1 {
-        position: relative;
-        z-index: 1;
-        min-height: 1000vh; /* penting agar setidaknya 1 layar penuh */
-        }
-
-        .style1::before {
-        content: "";
-        background: url('/images/background_kab-min.png') no-repeat center center fixed;
-        background-size: cover;
-        opacity: 0.2;
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: -1;
-        }
-    </style>
+        
 </head>
 <body class="hold-transition login-page">
 <?php  $this->beginBody() ?>
@@ -55,6 +55,7 @@ $this->registerCssFile('https://code.ionicframework.com/ionicons/2.0.1/css/ionic
 <!-- /.login-box -->
 
 <?php $this->endBody() ?>
+
 </body>
 </html>
 <?php $this->endPage() ?>

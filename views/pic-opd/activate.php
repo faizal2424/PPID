@@ -10,7 +10,7 @@ $this->title = 'Aktivasi PIC OPD';
 $this->params['breadcrumbs'][] = $this->title;
 
 // Ambil data OPD sebagai dropdown
-$opdList = OpdHelper::getSelect2ListWithDisabled(); // Untuk Select2
+// $opdList = \app\helpers\OpdHelper::getSelect2ListWithDisabled(false); // Format id => nama
 
 ?>
 
@@ -23,18 +23,21 @@ $opdList = OpdHelper::getSelect2ListWithDisabled(); // Untuk Select2
         <?php $form = \yii\bootstrap4\ActiveForm::begin(['id' => 'pid-opd-form']) ?>
 
         <?= $form->field($model, 'opd_id')->label('Nama OPD')->widget(\kartik\select2\Select2::class, [
-            'data' => [], // kosongkan, karena data via pluginOptions['data']
+            'data' => \app\helpers\OpdHelper::getSelect2List(),
             'options' => ['placeholder' => '-- Pilih OPD --'],
-            'pluginOptions' => [
-                'data' => $opdList, // langsung isi dari helper
-                'allowClear' => true,
-            ],
+            'pluginOptions' => ['allowClear' => true],
         ]) ?>
 
 
         <?= $form->field($model, 'nama_pic')->textInput(['maxlength' => true]) ?>
 
-        <?= $form->field($model, 'nomor_wa_pic')->textInput(['maxlength' => true, 'placeholder' => 'Contoh: 081234567890']) ?>
+        <?= $form->field($model, 'nomor_wa_pic')->textInput([
+            'maxlength' => true,
+            'pattern' => '^08\d{8,11}$',
+            'title' => 'Masukkan nomor WA diawali 08, maksimal 13 digit',
+            'placeholder' => 'Contoh: 081234567890',
+            'inputmode' => 'numeric',
+        ]) ?>
         
         <?= $form->field($model, 'email')->textInput(['maxlength' => true, 'placeholder' => 'Contoh: ppid@contoh.com']) ?>
 
@@ -46,3 +49,11 @@ $opdList = OpdHelper::getSelect2ListWithDisabled(); // Untuk Select2
         </div>
     </div>
 </div>
+
+<?php
+$this->registerJs(<<<JS
+$('input[name="{$model->formName()}[nomor_wa_pic]"]').on('input', function () {
+    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 13);
+});
+JS);
+?>

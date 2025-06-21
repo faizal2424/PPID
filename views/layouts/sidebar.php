@@ -174,6 +174,13 @@ use app\models\search\KeberatanInformasi;
                         'visible' => Yii::$app->user->can("admin"),
                     ],
                     [
+                        'label' => 'PIC Manager',
+                        'icon' => 'fas fa-users-cog', // manajemen user
+                        'url' => ['/pic-opd/list'],
+                        'active' => Yii::$app->controller->id == 'admin' && Yii::$app->controller->action->id == 'index',
+                        'visible' => Yii::$app->user->can("ppid-utama"),
+                    ],
+                    [
                         'label' => 'User Import',
                         'icon' => 'fas fa-file-import',// manajemen user
                         'url' => ['/user-import'],

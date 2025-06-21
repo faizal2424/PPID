@@ -10,6 +10,7 @@ use yii\web\JsExpression;
 $this->title = Yii::$app->name;
 $this->params['breadcrumbs'] = [['label' => $this->title]];
 $summary = \app\helpers\PermohonanStatHelper::summary();
+$app_summary = \app\helpers\AppStatHelper::summary();
 
 $tahunSelected = Yii::$app->request->get('tahun', date('Y'));
 $opdIdSelected = Yii::$app->request->get('opdId');
@@ -19,6 +20,18 @@ $dataTahun = array_combine($years = array_reverse(range(2020, date('Y'))), $year
 
 <div class="container-fluid">
     <div class="row">
+        <?php if (PpidHelper::isPpidUtama()): ?>
+            <div class="col-md-12">
+                <div class="callout callout-warning">
+                    <h5><i class="fas fa-user-check"></i> PIC Belum Diverifikasi</h5>
+                    <p>
+                        Ada <strong><?= Html::encode($app_summary['pic_belum_verifikasi'] ?? 0) ?> user</strong> PIC OPD yang belum diverifikasi.
+                        <?= Html::a('Klik di sini untuk memverifikasi', ['pic-opd/list'], ['class' => 'btn btn-sm btn-outline-primary ml-2']) ?>
+                    </p>
+                </div>
+            </div>
+        <?php endif; ?>
+
         <!-- Total Requests -->
         <div class="col-12 col-sm-6 col-md-3">
             <?= \hail812\adminlte\widgets\InfoBox::widget([
