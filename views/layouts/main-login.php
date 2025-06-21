@@ -54,13 +54,27 @@ if ($flashScript) {
 }
 </style>
 
-
-
 </head>
 <body class="hold-transition login-page">
 <?php  $this->beginBody() ?>
 <div id="vanta-bg"></div>
+<div class="login-box">
+    <div class="login-logo text-center">
+        <a href="<?= Yii::$app->homeUrl ?>">
+            <img src="<?= Yii::$app->request->baseUrl ?>/img/ppid_semarang_biru.png"
+            alt="Logo PPID Kab. Semarang"
+            style="max-width: 85%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));">
 
+        </a>
+    </div>
+    <!-- /.login-logo -->
+
+    <?= $content ?>
+</div>
+
+<!-- /.login-box -->
+
+<?php $this->endBody() ?>
 <script>
 // VANTA.RINGS({
 //   el: "#vanta-bg",
@@ -92,24 +106,6 @@ VANTA.NET({
 // })
 
 </script>
-<div class="login-box">
-    <div class="login-logo text-center">
-        <a href="<?= Yii::$app->homeUrl ?>">
-            <img src="<?= Yii::$app->request->baseUrl ?>/img/ppid_semarang_biru.png"
-            alt="Logo PPID Kab. Semarang"
-            style="max-width: 85%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));">
-
-        </a>
-    </div>
-    <!-- /.login-logo -->
-
-    <?= $content ?>
-</div>
-
-<!-- /.login-box -->
-
-<?php $this->endBody() ?>
-
 </body>
 </html>
 <?php $this->endPage() ?>
