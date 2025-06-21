@@ -42,7 +42,7 @@ $opdList = OpdHelper::getSelect2ListWithDisabled(); // Untuk Select2
         <?php \yii\bootstrap4\ActiveForm::end(); ?>
         <div class="social-auth-links text-center mb-3">
             <p>- atau -</p>
-            <?= Html::a('<i class="fas fa-sign-out-alt"></i> Keluar', ['/site/logout'], ['data-method' => 'post', 'class' => 'btn btn-block btn-danger', 'title' => 'Keluar']) ?>
+            <?= Html::a('<i class="fas fa-sign-out-alt"></i> Keluar', ['/user/logout'], ['data-method' => 'post', 'class' => 'btn btn-block btn-danger', 'title' => 'Keluar']) ?>
         </div>
     </div>
 </div>

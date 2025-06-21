@@ -79,6 +79,8 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             [['metode'], 'default', 'value' => 'Online'],
             [['status_verifikasi'], 'default', 'value' => 'Menunggu'],
             [['tanggal_permohonan','tahun','nomor_urut','uuid','kode_permohonan', 'kategori_permintaan', 'nik', 'alamat', 'email', 'telepon', 'pekerjaan', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan'], 'required'],
+            ['tanggal_permohonan', 'date', 'format' => 'php:Y-m-d'],
+            ['tanggal_permohonan', 'validateTanggalPermohonan'],
             [['checklist_formulir','checklist_ktp','catatan_pemohon','nomor_pendaftaran','metode', 'kategori_permintaan', 'alamat', 'rincian_informasi', 'tujuan_penggunaan', 'cara_memperoleh', 'salinan_informasi', 'cara_mendapatkan','status_verifikasi','alasan_penolakan'], 'string'],
             [['verified_by', 'created_by'], 'integer'],
             [['verified_at', 'created_at', 'updated_at','batas_waktu','tanggal_selesai'], 'safe'],
@@ -89,8 +91,8 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             ['email', 'email'],
             // [['jenis_kelamin'], 'default', 'value' => 'Other'],
 
-            ['telepon', 'match', 'pattern' => '/^\d+$/', 'message' => 'Hanya boleh angka.'],
-            ['nik', 'match', 'pattern' => '/^\d+$/', 'message' => 'Hanya boleh angka.'],
+            ['telepon', 'match', 'pattern' => '/^08\d{8,10}$/', 'message' => 'Telepon harus diawali 08 dan maksimal 12 digit angka.'],
+            ['nik', 'match', 'pattern' => '/^\d{16}$/', 'message' => 'NIK harus terdiri dari 16 digit angka.'],
 
             [['ktp_pribadi','akta_notaris','surat_kuasa'], 'required', 'on' => self::SCENARIO_CREATE],
 
@@ -109,12 +111,18 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
                 return $('#kategori-permintaan').val() === 'Lembaga / Organisasi';
             }"],
 
-            // Perorangan
-            [['nama_lengkap','jenis_kelamin'], 'required', 'when' => function ($model) {
-                return $model->kategori_permintaan === 'Perorangan';
-            }, 'whenClient' => "function (attribute, value) {
-                return $('#kategori-permintaan').val() === 'Perorangan';
-            }"],
+            // Untuk kategori Perorangan ATAU belum dipilih (null / kosong)
+            [['nama_lengkap', 'jenis_kelamin'], 'required',
+                'when' => function ($model) {
+                    return $model->kategori_permintaan === 'Perorangan' || empty($model->kategori_permintaan);
+                },
+                'whenClient' => "function (attribute, value) {
+                    var val = $('#kategori-permintaan').val();
+                    return val === 'Perorangan' || val === '';
+                }",
+                'message' => '{attribute} tidak boleh kosong.'
+            ],
+
 
             // Kelompok Orang
             [['nama_kelompok'], 'required', 'when' => function($model) {
@@ -122,10 +130,6 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             }, 'whenClient' => "function (attribute, value) {
                 return $('#kategori-permintaan').val() === 'Kelompok Orang';
             }"],
-
-
-
-         
             
             [['pekerjaan'], 'string', 'max' => 100],
             ['metode', 'in', 'range' => array_keys(self::optsMetode())],
@@ -137,6 +141,12 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
         ];
     }
 
+    public function validateTanggalPermohonan($attribute, $params)
+    {
+        if (strtotime($this->$attribute) > strtotime(date('Y-m-d'))) {
+            $this->addError($attribute, 'Tanggal permohonan tidak boleh melebihi hari ini.');
+        }
+    }
     public function beforeSave($insert)
     {
         if (!parent::beforeSave($insert)) {

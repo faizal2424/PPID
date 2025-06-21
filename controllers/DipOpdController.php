@@ -13,10 +13,12 @@ use yii\web\Response;
 use yii\web\ForbiddenHttpException;
 use yii\web\UploadedFile;
 use app\components\PpidHelper;
+use app\controllers\BaseController;
+
 /**
  * DipController implements the CRUD actions for DaftarInformasiPublik model.
  */
-class DipOpdController extends Controller
+class DipOpdController extends BaseController
 {
     /**
      * @inheritDoc

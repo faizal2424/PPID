@@ -12,7 +12,8 @@ use app\models\ContactForm;
 use yii\web\ForbiddenHttpException;
 use app\helpers\PermohonanStatHelper;
 use app\components\PpidHelper;
-class SiteController extends Controller
+use app\controllers\BaseController;
+class SiteController extends BaseController
 {
     /**
      * {@inheritdoc}
@@ -46,24 +47,7 @@ class SiteController extends Controller
         ];
     }
 
-    public function beforeAction($action)
-    {
-        if (!parent::beforeAction($action)) {
-            return false;
-        }
 
-        // if ($action->id === 'error') {
-        //     if (Yii::$app->user->isGuest) {
-        //         $this->layout = '@app/views/layouts/anonymous/main-webpage';
-        //     } else {
-        //         $this->layout = 'main'; // atau layout default yang Anda pakai
-        //     }
-        // }
-        // \Yii::$app->visitorTracker->track();
-    
-    
-        return true;
-    }
     /**
      * {@inheritdoc}
      */
@@ -71,7 +55,7 @@ class SiteController extends Controller
     {
         return [
             'error' => [
-                'layout' => (Yii::$app->user->isGuest) ? '@app/views/layouts/anonymous/main-webpage' : 'main', // jika ingin layout homepage
+                'layout' => (Yii::$app->user->isGuest) ? '@app/views/layouts/anonymous/main-guest' : 'main', // jika ingin layout homepage
                 'class' => 'yii\web\ErrorAction',
             ],
             'captcha' => [
@@ -80,6 +64,34 @@ class SiteController extends Controller
             ],
         ];
     }
+
+    public function actionError()
+    {
+        $exception = Yii::$app->errorHandler->exception;
+
+        if (Yii::$app->user->isGuest) {
+            $message = $exception ? $exception->getMessage() : 'Terjadi kesalahan.';
+            $code = $exception ? $exception->statusCode : 500;
+
+            $this->getView()->registerJs("
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi Kesalahan',
+                    text: '" . addslashes($message) . " (" . $code . ")',
+                    confirmButtonText: 'Kembali',
+                }).then(() => {
+                    window.location.href = '/';
+                });
+            ");
+
+            return $this->renderPartial('//layouts/_empty'); // render halaman kosong agar SweetAlert tampil saja
+        }
+
+        return $this->render('error', [
+            'exception' => $exception,
+        ]);
+    }
+
 
     /**
      * Displays homepage.
@@ -122,30 +134,6 @@ class SiteController extends Controller
     }
 
     /**
-     * Login action.
-     *
-     * @return Response|string
-     */
-    public function actionLogin()
-    {
-        if (!Yii::$app->user->isGuest) {
-            return $this->goHome();
-        }
-        $this->layout = '@app/views/layouts/main-login'; // jika ingin layout khusus login
-
-
-        $model = new LoginForm();
-        if ($model->load(Yii::$app->request->post()) && $model->login()) {
-            return $this->goBack();
-        }
-
-        $model->password = '';
-        return $this->render('login', [
-            'model' => $model,
-        ]);
-    }
-
-    /**
      * Logout action.
      *
      * @return Response
@@ -162,29 +150,6 @@ class SiteController extends Controller
      *
      * @return Response|string
      */
-    public function actionContact()
-    {
-        $this->layout = '@app/views/layouts/anonymous/main-webpage'; // jika ingin layout homepage
-        $model = new ContactForm();
-        if ($model->load(Yii::$app->request->post()) && $model->contact(Yii::$app->params['adminEmail'])) {
-            Yii::$app->session->setFlash('contactFormSubmitted');
-
-            return $this->refresh();
-        }
-        return $this->render('contact', [
-            'model' => $model,
-        ]);
-    }
-
-    /**
-     * Displays about page.
-     *
-     * @return string
-     */
-    public function actionAbout()
-    {
-        return $this->render('about');
-    }
 
     public function actionChartData($tahun = null, $opdId = null)
     {

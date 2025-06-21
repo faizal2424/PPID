@@ -304,10 +304,10 @@ class PermohonanInformasiController extends Controller
                 $model->metode = 'Offline'; //karen langsung dari admin panel
                 $model->created_by = Yii::$app->user->id;
                 $model->jenis_kelamin = ($post['PermohonanInformasi']['jenis_kelamin'] == '' ? 'Other' : $post['PermohonanInformasi']['jenis_kelamin']);
-                // jika role ppid-dinas maka 
-                if(Yii::$app->user->can("ppid-dinas")){
-                $model->opd_id = Yii::$app->user->identity->profile->opd_id;
+                if (PpidHelper::isPpidDinas()) {
+                    $model->opd_id = json_encode([(string) Yii::$app->user->identity->profile->opd_id]);
                 }
+
             if ($model->save(false)) { // skip validation jika perlu, atau gunakan $model->save()
                 Yii::$app->session->setFlash('success', 'Permohonan berhasil ditambahkan.');
                 // add tracer log
