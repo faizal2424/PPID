@@ -70,32 +70,35 @@ if ($flashScript) {
 //   color: 0x0033cc
 // })
 
-// VANTA.NET({
-//   el: "#vanta-bg",
-//   mouseControls: true,
-//   touchControls: true,
-//   backgroundColor: 0xf0f0f0,
-//   color: 0x0066ff,     // warna garis
-//   points: 10.0,        // jumlah titik
-//   maxDistance: 20.0,   // jarak antar titik
-//   spacing: 15.0
-// })
-
-VANTA.CELLS({
+VANTA.NET({
   el: "#vanta-bg",
   mouseControls: true,
   touchControls: true,
-  backgroundColor: 0xf5f5f5, // light grey background
-  color1: 0xcccccc,          // light grey cells
-  color2: 0x999999,          // darker grey for contrast
-  size: 1.0
+  backgroundColor: 0xf0f0f0,
+  color: 0x0066ff,     // warna garis
+  points: 20.0,        // jumlah titik
+  maxDistance: 13.0,   // jarak antar titik
+  spacing: 15.0
 })
+
+// VANTA.CELLS({
+//   el: "#vanta-bg",
+//   mouseControls: true,
+//   touchControls: true,
+//   backgroundColor: 0xf5f5f5, // light grey background
+//   color1: 0xcccccc,          // light grey cells
+//   color2: 0x999999,          // darker grey for contrast
+//   size: 1.5
+// })
 
 </script>
 <div class="login-box">
     <div class="login-logo text-center">
         <a href="<?= Yii::$app->homeUrl ?>">
-            <img src="<?= Yii::$app->request->baseUrl ?>/img/ppid_semarang_biru.png" alt="Logo PPID Kab. Semarang" style="max-width: 85%">
+            <img src="<?= Yii::$app->request->baseUrl ?>/img/ppid_semarang_biru.png"
+            alt="Logo PPID Kab. Semarang"
+            style="max-width: 85%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));">
+
         </a>
     </div>
     <!-- /.login-logo -->
