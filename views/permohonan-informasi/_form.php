@@ -381,7 +381,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                         <?php endif; ?>
 
                         <!-- Pilih jawaban OPD -->
-                        <?php if (PpidHelper::isPpidStaff() && $isLengkap): ?>
+                        <?php if (PpidHelper::isPpidStaff() && $isLengkap && !empty($model->opd_id)): ?>
                             <hr>
                             <p><b>Pilih Jawaban OPD yang Disetujui</b></p>
                             <?php
