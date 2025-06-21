@@ -2,11 +2,11 @@
 use app\helpers\PermohonanStatHelper;
 use app\helpers\KeberatanStatHelper;
 use app\models\search\KeberatanInformasi;
-
+use yii\helpers\Url; 
 ?>
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
-    <a href="#" class="brand-link">
+    <a href="<?= Url::home() ?>" class="brand-link">
         <img src="/img/ppid_semarang.png" class="brand-text"  alt="PPID Kab. Semarang" style="width: 90%; ">
     </a>
 
