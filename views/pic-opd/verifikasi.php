@@ -36,6 +36,11 @@ $this->params['breadcrumbs'][] = $this->title;
                         'filter' => true,
                     ],
                     [
+                        'attribute' => 'nomor_wa_pic',
+                        'label' => 'WA PIC',
+                        'filter' => true,
+                    ],
+                    [
                         'attribute' => 'username',
                         'label' => 'Username',
                         'value' => 'user.username',

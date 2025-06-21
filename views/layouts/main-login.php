@@ -38,10 +38,60 @@ if ($flashScript) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php $this->registerCsrfMetaTags() ?>
     <?php $this->head() ?>
-        
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.net.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.rings.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.cells.min.js"></script>
+
+<style>
+#vanta-bg {
+    position: absolute;
+    top: 0;           /* posisi dari atas */
+    left: 0;          /* posisi dari kiri */
+    width: 100vw;     /* lebar penuh layar */
+    height: 100vh;    /* tinggi penuh layar */
+    z-index: -1;      /* di belakang konten login */
+}
+</style>
+
+
+
 </head>
 <body class="hold-transition login-page">
 <?php  $this->beginBody() ?>
+<div id="vanta-bg"></div>
+
+<script>
+// VANTA.RINGS({
+//   el: "#vanta-bg",
+//   mouseControls: true,
+//   touchControls: true,
+//   backgroundColor: 0xf0f0f0,
+//   color: 0x0033cc
+// })
+
+// VANTA.NET({
+//   el: "#vanta-bg",
+//   mouseControls: true,
+//   touchControls: true,
+//   backgroundColor: 0xf0f0f0,
+//   color: 0x0066ff,     // warna garis
+//   points: 10.0,        // jumlah titik
+//   maxDistance: 20.0,   // jarak antar titik
+//   spacing: 15.0
+// })
+
+VANTA.CELLS({
+  el: "#vanta-bg",
+  mouseControls: true,
+  touchControls: true,
+  backgroundColor: 0xf5f5f5, // light grey background
+  color1: 0xcccccc,          // light grey cells
+  color2: 0x999999,          // darker grey for contrast
+  size: 1.0
+})
+
+</script>
 <div class="login-box">
     <div class="login-logo text-center">
         <a href="<?= Yii::$app->homeUrl ?>">
@@ -52,6 +102,7 @@ if ($flashScript) {
 
     <?= $content ?>
 </div>
+
 <!-- /.login-box -->
 
 <?php $this->endBody() ?>

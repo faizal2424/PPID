@@ -12,7 +12,7 @@ class ProfilePicSearch extends Profile
     public function rules()
     {
         return [
-            [['name', 'username', 'nama_opd'], 'safe'],
+            [['name', 'username', 'nama_opd','nomor_wa_pic'], 'safe'],
             [['is_verified'], 'integer'],
         ];
     }
@@ -49,6 +49,7 @@ class ProfilePicSearch extends Profile
         }
 
         $query->andFilterWhere(['like', 'p.name', $this->name])
+              ->andFilterWhere(['like', 'p.nomor_wa_pic', $this->nomor_wa_pic])
               ->andFilterWhere(['like', 'u.username', $this->username])
               ->andFilterWhere(['like', 'o.nama_opd', $this->nama_opd])
               ->andFilterWhere(['p.is_verified' => $this->is_verified]);
