@@ -155,7 +155,7 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
 
         $tahun = (int) date('Y');
         $this->tahun = $tahun;
-
+        $this->pemohon_token = Yii::$app->security->generateRandomString(48);
         $db = Yii::$app->db;
 
         if ($this->isNewRecord) {

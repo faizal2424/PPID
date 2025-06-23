@@ -11,6 +11,9 @@ use app\models\KeberatanInformasi;
 use yii\web\UploadedFile;
 use app\components\EmailService;
 use app\components\PpidHelper;
+use app\models\Notification;
+use yii\helpers\Url;
+
 class WebpagesPermohonanInformasiController extends Controller
 {
     public function behaviors()
@@ -96,6 +99,20 @@ class WebpagesPermohonanInformasiController extends Controller
                         'tanggalPermohonan' => PpidHelper::formatTanggalIndonesiaFull($model->tanggal_permohonan),
                     ]
                 );
+                // send notification via online
+                $roles = ['ppid-utama', 'ppid-staff'];
+                Notification::add(
+                    'permohonan',
+                    $model->id,
+                    $roles,
+                    null, // <<-- otomatis berdasarkan role
+                    'Permohonan baru ( '. $model->kode_permohonan.' ) ',
+                    'menunggu',
+                    true,
+                    Url::to(['/permohonan-informasi/update', 'uuid' => $model->uuid])
+                );
+
+
                 return ['status' => 'success', 'id' => $model->id];
             }
 
