@@ -100,11 +100,11 @@ class WebpagesPermohonanInformasiController extends Controller
                     ]
                 );
                 // send notification via online
-                $roles = ['ppid-utama', 'ppid-staff'];
+                // $roles = ['ppid-utama', 'ppid-staff'];
                 Notification::add(
                     'permohonan',
                     $model->id,
-                    $roles,
+                    ['ppid-utama', 'ppid-staff'],
                     null, // <<-- otomatis berdasarkan role
                     'Permohonan baru ( '. $model->kode_permohonan.' ) ',
                     'menunggu',
