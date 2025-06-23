@@ -76,15 +76,53 @@ class EventRegistry
         Event::on(PermohonanInformasi::class, PermohonanInformasi::EVENT_AFTER_UPDATE, function ($event) {
             /** @var PermohonanInformasi $model */
             $model = $event->sender;
-         
+
+            // Cek apakah notifikasi sudah ada untuk type & source ini
+                $existingNotif = Notification::find()
+                ->where(['type' => 'permohonan', 'id_source' => $model->id])
+                ->exists();
+
+            if ($existingNotif) {
+                return; // Sudah ada notifikasi sebelumnya, tidak perlu kirim ulang
+            }
+
+            $opdIds = [];
+            $roles = [];
+
+            if (!Yii::$app->user->isGuest) {
+                $user = Yii::$app->user->identity;
+
+                if (Yii::$app->authManager->checkAccess($user->id, 'ppid-dinas')) {
+                    $opdIds = [$user->profile->opd_id]; // Ambil dari relasi profil
+                    $roles = ['ppid-utama', 'ppid-staff'];
+                } elseif (Yii::$app->authManager->checkAccess($user->id, 'ppid-staff')) {
+                    // Cek apakah inputan opd_id ada
+                    if ($model->opd_id) {
+                        $decoded = is_string($model->opd_id) ? json_decode($model->opd_id, true) : $model->opd_id;
+                        if (is_array($decoded)) {
+                            $opdIds = array_map('intval', $decoded);
+                        }
+                    }
+                    $roles = ['ppid-utama', 'ppid-staff', 'ppid-dinas'];
+                }
+            }
+
+            // Kirim notifikasi jika opd_id tersedia
+            if (!empty($opdIds)) {
+                Notification::add(
+                    'permohonan',
+                    $model->id,
+                    $roles,
+                    $opdIds,
+                    'Permohonan diperbarui ( ' . $model->kode_permohonan . ' ).',
+                    'diproses',
+                    true,
+                    Url::to(['/permohonan-informasi/update', 'uuid' => $model->uuid]) // Tanpa host
+                );
+            }
             // Cek apakah 'status_verifikasi' berubah dan nilainya sekarang 'Ditolak'
             if ($model->status_verifikasi === 'Ditolak') {
-                
-                // Notification::createNotif(
-                //     'tindak_lanjut',
-                //     '1 Permohonan informasi ditolak dengan kode #' . $model->kode_permohonan,
-                //     '/permohonan-informasi/update?uuid='.$model->uuid
-                // );
+          
                 $nama = $model->nama_lengkap ?: ($model->nama_lembaga ?: $model->nama_kelompok);
 
                 \Yii::info("Mengirim email penolakan ke: {$model->email} untuk kode {$model->kode_permohonan}", __METHOD__);
