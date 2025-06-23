@@ -1,10 +1,13 @@
 <?php
 
 use yii\helpers\Html;
-use app\models\Notification;
+use app\components\NotificationHelper;
 
-$unreadCount = Notification::unreadCount();
-$latest = Notification::latest();
+// Atau ambil yang unread saja
+$unreadCount = NotificationHelper::getUnreadCount();
+
+// Notifikasi terbaru (misal di navbar)
+$latest = NotificationHelper::getLatest();
 ?>
 <style>
     .dropdown-menu-notif {
@@ -104,4 +107,4 @@ $this->registerJs(<<<JS
         setInterval(loadNotification, 5000);
     });
 JS);
-?>
+// ?>

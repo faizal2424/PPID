@@ -454,6 +454,7 @@ JS;
 
 $this->registerJs($script);
 ?>
+<?php if(!PpidHelper::isPpidDinas()): ?>
 <?php
 $this->registerJs(<<<JS
 let visitorChart;
@@ -537,6 +538,6 @@ $(document).ready(function() {
 });
 JS);
 ?>
-
+<?php endif; ?>
 
 </div>

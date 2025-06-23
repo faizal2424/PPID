@@ -33,6 +33,13 @@ class User extends BaseUser
         return $roles ? key($roles) : null;
     }
 
+    public function getRole()
+    {
+        $assignment = Yii::$app->authManager->getAssignments($this->id);
+        return !empty($assignment) ? array_keys($assignment)[0] : null;
+    }
+
+
     /**
      * Mengecek apakah user memiliki role tertentu.
      * @param string $roleName
