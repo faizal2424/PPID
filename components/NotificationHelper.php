@@ -5,9 +5,27 @@ namespace app\components;
 use Yii;
 use app\models\Notification;
 use yii\db\Expression;
-
+use Pusher\Pusher;
 class NotificationHelper
 {
+    public static function push($eventName, $data = [])
+    {
+        $config = Yii::$app->params['pusher'];
+
+        $pusher = new Pusher(
+            $config['key'],
+            $config['secret'],
+            $config['app_id'],
+            [
+                'cluster' => $config['cluster'],
+                'useTLS' => $config['useTLS'],
+            ]
+        );
+
+        // kirim ke channel 'ppid-notification' (bisa ditambah dinamis pakai user_id / opd_id)
+        $pusher->trigger('ppid-notification', $eventName, $data);
+        
+    }
     /**
      * Ambil notifikasi berdasarkan role dan optional opd_id (misal untuk ppid-dinas).
      * 

@@ -91,20 +91,5 @@ $latest = NotificationHelper::getLatest();
     </ul>
 </nav>
 <!-- /.navbar -->
- <?php
-$notifApiUrl = \yii\helpers\Url::to(['/notification/latest']);
-$this->registerJs(<<<JS
-    function loadNotification() {
-        $.get('$notifApiUrl', function(data) {
-            $('#notif-badge').text(data.unreadCount);
-            $('.dropdown-header').text(data.unreadCount + ' Notifikasi Baru');
-            $('#notif-list').html(data.html);
-        });
-    }
 
-    $(document).ready(function() {
-        loadNotification();
-        setInterval(loadNotification, 5000);
-    });
-JS);
-// ?>
+

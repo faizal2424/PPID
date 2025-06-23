@@ -6,7 +6,7 @@ use app\components\PpidHelper;
 ?>
 
 <?php foreach ($notifications as $notif): ?>
-    <a href="<?= Url::to($notif->target_url) ?>" class="dropdown-item">
+    <a href="<?= Url::to(['notification/read', 'id' => $notif->id]) ?>" class="dropdown-item">
         <i class="<?= Notification::getNotificationIcon($notif->type) ?> mr-2"></i>
         <?= Html::encode($notif->message) ?>
         <span class="float-left text-muted text-sm">

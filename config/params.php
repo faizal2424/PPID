@@ -22,5 +22,12 @@ return [
                 'js' => ['toastr/toastr.min.js']
             ],
         ]
-    ]
+        ],
+        'pusher' => [
+            'app_id' => 'ppid-app-id',
+            'key' => 'ppid-app-key',
+            'secret' => 'ppid-app-secret',
+            'cluster' => 'ap1', // sesuaikan dengan cluster kamu di dashboard pusher
+            'useTLS' => true,
+        ],
 ];

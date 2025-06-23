@@ -315,13 +315,15 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                                                 <h5><i class="fas fa-check-circle"></i> Jawaban Disetujui</h5>
                                                 <p>Jawaban telah <em>Disetujui</em>. Menunggu finalisasi dan pengiriman ke pemohon.</p>
                                             </div>
-                                        <?php else: ?>
+                                        <?php endif; ?>
+                                        <?php if ($jawabanOpd && $jawabanOpd->status != 'Disetujui'): ?>    
                                             <div class="callout callout-success">
                                                 <h5><i class="fas fa-check-circle"></i> Jawaban Dikirim</h5>
                                                 <p>Jawaban telah <em>Disimpan</em>. Menunggu validasi oleh petugas.</p>
                                             </div>
                                         <?php endif; ?>
-                                        <?php if ($jawabanOpd && $jawabanOpd->catatan != ''): ?>    
+                                        
+                                            <?php if ($jawabanOpd && $jawabanOpd->catatan != ''): ?>    
                                             <div class="callout callout-warning">
                                                 <?php if(!empty($jawabanOpd->catatan)): ?>
                                                     <h5><i class="fas fa-envelope-open-text"></i> Revisi Jawaban</h5>
@@ -355,12 +357,16 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
 
                          <!-- Checklist Dokumen: PPID Utama -->
                         <?php if (PpidHelper::isPpidUtama() && $isLengkap): ?>
-                            <?php 
-                                $jawabanOpd = JawabanPermohonan::find()->where(['permohonan_id' => $model->id])->all();
-                                $jumlahJawaban = count($jawabanOpd);
-                                $jumlahDisetujui = count(array_filter($jawabanOpd, fn($j) => $j->status === 'Disetujui'));
-                            ?>
-                                <?php if ($jumlahJawaban > 0 && $jumlahJawaban === $jumlahDisetujui): ?>
+                                <?php 
+                                    // Tidak perlu json_decode karena sudah array
+                                    $opdTarget = is_array($model->opd_id) ? array_map('intval', $model->opd_id) : [];
+                                    $jumlahOpd = count($opdTarget);
+
+                                    $jawabanOpd = JawabanPermohonan::find()->where(['permohonan_id' => $model->id])->all();
+                                    $jumlahJawaban = count($jawabanOpd);
+                                    $jumlahDisetujui = count(array_filter($jawabanOpd, fn($j) => $j->status === 'Disetujui'));
+                                ?>
+                                <?php if ($jumlahJawaban == $jumlahOpd && $jumlahJawaban === $jumlahDisetujui): ?>
                                     <div class="callout callout-success">
                                         <h5><i class="fas fa-check-circle"></i> Semua Jawaban Disetujui</h5>
                                         <p>Semua jawaban dari OPD telah <em>Disetujui</em> oleh Staff. Silakan finalisasi dan kirim ke pemohon.</p>

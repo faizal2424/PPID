@@ -55,7 +55,7 @@ if ($flashScript) {
     <?= Html::cssFile('@web/css/helper.css') ?>
     <!-- custom chart -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+    <script src="https://js.pusher.com/7.2/pusher.min.js"></script>
 </head>
 <body class="hold-transition sidebar-mini sidebar-mini-xs nav-compact layout-navbar-fixed layout-fixed">
 <?php $this->beginBody() ?>
@@ -81,7 +81,42 @@ if ($flashScript) {
 </div>
 
 <?php $this->endBody() ?>
+<!-- <script>
+    Pusher.logToConsole = false;
 
+    var pusher = new Pusher('<?= Yii::$app->params['pusher']['key'] ?>', {
+        cluster: '<?= Yii::$app->params['pusher']['cluster'] ?>'
+    });
+
+    var channel = pusher.subscribe('ppid-notification');
+
+    channel.bind('new-notification', function(data) {
+        console.log('Notif baru:', data);
+
+        // Ambil notifikasi terbaru
+        $.get('/notification/latest', function(data) {
+            $('#notif-badge').text(data.unreadCount);
+            $('#notif-list').html(data.html);
+        });
+    });
+</script> -->
+<?php
+$notifApiUrl = \yii\helpers\Url::to(['/notification/latest']);
+$this->registerJs(<<<JS
+    function loadNotification() {
+        $.get('$notifApiUrl', function(data) {
+            $('#notif-badge').text(data.unreadCount);
+            $('.dropdown-header').text(data.unreadCount + ' Notifikasi Baru');
+            $('#notif-list').html(data.html);
+        });
+    }
+
+    $(document).ready(function() {
+        loadNotification();
+        setInterval(loadNotification, 5000);
+    });
+JS);
+// ?>
 </body>
 </html>
 <?php $this->endPage() ?>

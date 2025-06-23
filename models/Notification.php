@@ -36,7 +36,25 @@ class Notification extends \yii\db\ActiveRecord
          $notif->send_email = $sendEmail;
          $notif->target_url = $targetUrl;
          $notif->created_by = Yii::$app->user->id ?? null;
-         $notif->save(false);
+         if ($notif->save(false)) {
+            // ✅ Trigger Pusher jika berhasil disimpan
+            try {
+                \app\components\NotificationHelper::push('new-notification', [
+                    'id' => $notif->id,
+                    'message' => $message,
+                    'type' => $type,
+                    'status' => $status,
+                    'target_url' => $targetUrl,
+                    'created_at' => Yii::$app->formatter->asDatetime($notif->created_at),
+                    'receiver_roles' => $roles,
+                    'opd_ids' => $opdIds,
+                ]);
+                
+            } catch (\Throwable $e) {
+                Yii::error('Gagal mengirim notifikasi realtime via Pusher: ' . $e->getMessage());
+            }
+        }
+    
 
      }
  
