@@ -32,7 +32,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
         </div>
             <?php $form = ActiveForm::begin(['id' => 'permohonan-informasi-form','options' => ['enctype' => 'multipart/form-data']]); ?>
             <!-- show summary error here -->
-             <?= $form->errorSummary($model, ['class' => 'alert alert-danger']) ?>
+             <?php //echo $form->errorSummary($model, ['class' => 'alert alert-danger']) ?>
             <div class="card-body">
                 <div class="row">
                     
