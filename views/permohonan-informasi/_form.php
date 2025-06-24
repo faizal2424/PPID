@@ -556,7 +556,7 @@ $this->registerJs(<<<JS
         this.value = this.value.replace(/[^0-9]/g, '').slice(0, 16); // hanya angka, max 16 digit
     });
     $(document).on('input', '.only-telepon', function () {
-        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 12); // hanya angka dan max 12 digit
+        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 13); // hanya angka dan max 13 digit
     });
 JS);
 ?>
