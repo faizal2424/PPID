@@ -67,23 +67,30 @@ class PermohonanInformasiController extends Controller
     {
         $this->layout = 'guest'; // Gunakan layout ringan khusus publik
 
-        $model = PermohonanInformasi::find()->where(['pemohon_token' => $code])->andWhere(['respon_status' => 0])->one();
+        $model = PermohonanInformasi::find()->where(['pemohon_token' => $code])->one();
         
         if (!$model) {
             throw new NotFoundHttpException('Kode akses tidak valid atau halaman kadaluarsa.');
         }
+        if ($model->checklist_ktp === 'Y' && $model->checklist_formulir === 'Y') {
+            throw new NotFoundHttpException('Kode akses tidak valid atau halaman kadaluarsa.');
+        }
+        
         $oldKtp = $model->ktp_pribadi;
 
         if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
             $model->scenario = 'update-dokumen'; // gunakan skenario validasi jika perlu
              // KTP Pribadi
             $model->ktp_pribadi = PpidHelper::handleFileUpload($model, 'ktp_pribadi', $oldKtp);
-            $model->respon_status = 1;
-            $model->respon_pemohon = 'Kelengkapan telah diperbarui. Mohon cek ulang';
+            
             if ($model->validate() && $model->save(false)) {
                 $model->addTracer('Diproses', 'Kelengkapan sudah diperbarui. Menunggu validasi petugas.', Yii::$app->params['staff-default']);
                 Yii::$app->session->setFlash('kelengkapanTersimpan', true);
-                return $this->refresh(); // tetap di halaman agar bisa tampil alert
+                $model->respon_status = 1;
+                $model->respon_pemohon = 'Kelengkapan sudah diperbahui. Mohon dicek Ulang';
+                if ($model->save(false)) {
+                    return $this->refresh();
+                }// tetap di halaman agar bisa tampil alert
             }
             
         }

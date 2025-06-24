@@ -6,15 +6,29 @@ use yii\helpers\Url;
 
 
 ?>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<?php 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<?php
+if ($model->respon_status == 1) {
+    $cekStatusUrl = Yii::$app->params['webpages'] . '/cek-status-permohonan';
+    $this->registerJs(<<<JS
+        Swal.fire({
+            icon: 'info',
+            title: 'Info!',
+            text: 'Dokumen sudah diperbarui , menunggu proses validasi Petugas !',
+            confirmButtonText: 'OK'
+        }).then(function() {
+            window.location.href = '$cekStatusUrl';
+        });
+    JS);
+}
+
 if (Yii::$app->session->hasFlash('kelengkapanTersimpan')) {
     $cekStatusUrl = Yii::$app->params['webpages'] . '/cek-status-permohonan';
     $this->registerJs(<<<JS
         Swal.fire({
             icon: 'success',
             title: 'Berhasil!',
-            text: 'Dokumen berhasil diperbarui. Terima kasih.',
+            text: 'Dokumen berhasil diperbarui. Petugas akan memvalidasi pada hari kerja max 24 jam .Terima kasih.',
             confirmButtonText: 'OK'
         }).then(function() {
             window.location.href = '$cekStatusUrl';

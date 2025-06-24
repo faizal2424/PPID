@@ -264,6 +264,13 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
 
                         <!-- Checklist Dokumen: PPID Staff -->
                         <?php if (PpidHelper::isPpidStaff()): ?>
+                            <?php if (!$isLengkap && $model->respon_status == 1 && !empty($model->respon_pemohon)): ?>
+                                <div class="callout callout-warning">
+                                        <h5><i class="fas fa-check-circle"></i> Perbaikan Dokumen </h5>
+                                        <p>Pemohon telah memperbaiki kelengkapan dokumen. Silakan validasi ulang.</p>
+                                </div>
+                            <?php endif; ?>
+
                             <h5><b>Checklist Kelengkapan Dokumen</b></h5>
                             <div id="checklist-staff">
                                 <table class="table table-bordered">
@@ -292,6 +299,8 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                                 <?= Html::submitButton('Ajukan Perbaikan ke Pemohon', [
                                     'class' => 'btn btn-primary mt-2', 'id' => 'btn-ajukan', 'name' => 'perbaikan-dokumen', 'value' => 1, 'style' => 'display:none']) ?>
                             </div>
+                            
+                            
                         <?php endif; ?>
 
                         <!-- Aksi jika lengkap -->
@@ -304,6 +313,8 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                                 <?= $form->field($model, 'batas_waktu')->textInput(['readonly' => true, 'value' => $model->getBatasWaktu()]) ?>
 
                                 <?php if (PpidHelper::isPpidDinas()): ?>
+                                    
+
                                     <?php 
                                         $jawabanOpd = JawabanPermohonan::find()
                                             ->where(['permohonan_id' => $model->id])
@@ -348,6 +359,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                                     <?= Html::a('<i class="fas fa-hand-point-right"></i> Lanjutkan jawaban permohonan',
                                         ['jawaban', 'uuid' => $model->uuid], ['class' => 'btn btn-primary btn-block']) ?>
                                     <?php endif; ?>
+                                    
                                 <?php endif; ?>
                             </div>
                         <?php elseif (PpidHelper::isPpidStaff()): ?>
@@ -452,7 +464,18 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                             <!-- cek semua jawaban apakah sudah  -->
                             <?= Html::submitButton('<i class="fas fa-check"></i> Simpan Jawaban Disetujui', [
                                 'class' => 'btn btn-primary','name' => 'selected-jawaban','value' => 1,'data-method' => 'post','data-confirm' => 'Yakin ingin simpan dan kirim jawaban ini untuk Finalisasi oleh PPID Utama?']) ?>
+                        <?php else: 
+                            $jawabanTanpaOpd = JawabanPermohonan::find()
+                                ->where(['permohonan_id' => $model->id])
+                                ->one();
+                            ?>       
+                            <?php if (!$jawabanTanpaOpd):?>
+                            <p><b>Jawab Langsung</b></p>
+                            <?= Html::a('<i class="fas fa-hand-point-right"></i> Lanjutkan jawaban permohonan',
+                                ['jawaban', 'uuid' => $model->uuid], ['class' => 'btn btn-primary btn-block']) ?>
+                            <?php endif; ?>    
                         <?php endif; ?>
+                        
 
                         <?php if (PpidHelper::isPpidStaff()): ?>
                             <?php
