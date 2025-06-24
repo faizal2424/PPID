@@ -141,6 +141,14 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
         ];
     }
 
+    public function scenarios()
+    {
+        $scenarios = parent::scenarios();
+        $scenarios['update-dokumen'] = ['ktp_pribadi'];
+        return $scenarios;
+    }
+
+
     public function validateTanggalPermohonan($attribute, $params)
     {
         if (strtotime($this->$attribute) > strtotime(date('Y-m-d'))) {
@@ -155,7 +163,6 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
 
         $tahun = (int) date('Y');
         $this->tahun = $tahun;
-        $this->pemohon_token = Yii::$app->security->generateRandomString(48);
         $db = Yii::$app->db;
 
         if ($this->isNewRecord) {
@@ -179,6 +186,8 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
                 $transaction->rollBack();
                 throw $e;
             }
+            $this->pemohon_token = Yii::$app->security->generateRandomString(48);
+
         }
 
         // Jika status berubah menjadi 'disetujui' dan nomor_pendaftaran belum ada

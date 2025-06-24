@@ -14,7 +14,8 @@ use yii\web\BadRequestHttpException;
 use yii\web\UploadedFile;
 use app\models\JawabanPermohonan;
 use app\components\PpidHelper;
-
+use app\components\EmailService;
+use yii\helpers\Url;
 /**
  * PermohonanInformasiController implements the CRUD actions for PermohonanInformasi model.
  */
@@ -28,11 +29,11 @@ class PermohonanInformasiController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index', 'view', 'create', 'update', 'delete','preview-file','jawaban','delete-lampiran','pilih-jawaban-opd'],
+                'only' => ['index', 'view', 'create', 'update', 'delete','preview-file','jawaban','delete-lampiran','pilih-jawaban-opd','lengkapi'],
                 'rules' => [
                     // Akses umum (selain delete): hanya yang punya permission 'manajemen-dok-ip'
                     [
-                        'actions' => ['index', 'view', 'create', 'update','preview-file','jawaban','delete-lampiran','pilih-jawaban-opd'],
+                        'actions' => ['index', 'view', 'create', 'update','jawaban','delete-lampiran','pilih-jawaban-opd'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -45,6 +46,11 @@ class PermohonanInformasiController extends Controller
                         'allow' => true,
                         'roles' => ['admin', 'ppid-utama'],
                     ],
+                    [
+                        'actions' => ['lengkapi','preview-file'],
+                        'allow' => true,
+                        'roles' => ['?'],
+                    ],
                 ],
             ],
             'verbs' => [
@@ -56,6 +62,34 @@ class PermohonanInformasiController extends Controller
             ],
         ];
     }
+
+    public function actionLengkapi($code)
+    {
+        $this->layout = 'guest'; // Gunakan layout ringan khusus publik
+
+        $model = PermohonanInformasi::find()->where(['pemohon_token' => $code])->one();
+        
+        if (!$model) {
+            throw new NotFoundHttpException('Kode akses tidak valid.');
+        }
+        $oldKtp = $model->ktp_pribadi;
+
+        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
+            $model->scenario = 'update-dokumen'; // gunakan skenario validasi jika perlu
+             // KTP Pribadi
+            $model->ktp_pribadi = PpidHelper::handleFileUpload($model, 'ktp_pribadi', $oldKtp);
+
+            if ($model->validate() && $model->save(false)) {
+                Yii::$app->session->setFlash('success', 'Dokumen berhasil diperbarui. Terima kasih.');
+                return $this->refresh();
+            }
+        }
+
+        return $this->render('_lengkapi-dokumen', [
+            'model' => $model,
+        ]);
+    }
+
 
     private function pilihJawabanOpd($uuid)
     {
@@ -377,6 +411,20 @@ class PermohonanInformasiController extends Controller
              }
              
             if(Yii::$app->request->post('perbaikan-dokumen') == 1) {
+                $nama = $model->nama_lengkap ?: ($model->nama_lembaga ?: $model->nama_kelompok);
+                EmailService::send(
+                    $model->email,
+                    'Perbaikan Dokumen Permohonan Anda ('. $model->kode_permohonan .')',
+                    'kelengkapan-tidak-lengkap',
+                    [
+                        'namaPemohon'   => $nama,
+                        'kodePermohonan'=> $model->kode_permohonan,
+                        'tautanUpdate'  => Url::to(['/permohonan-informasi/lengkapi', 'code' => $model->pemohon_token], true),
+                        'alasan'        => $model->catatan_pemohon, // atau kolom catatan dari validator
+                        'butuhKtp'      => $model->checklist_ktp === 'N',
+                        'butuhFormulir' => $model->checklist_formulir === 'N',
+                    ]
+                );
                 $model->addTracer('Menunggu', 'Menunggu proses perbaikan kelengkapan dokumen oleh pemohon. '. $model->catatan_pemohon, Yii::$app->user->id);
             }
 
