@@ -47,9 +47,9 @@ class PermohonanInformasiController extends Controller
                         'roles' => ['admin', 'ppid-utama'],
                     ],
                     [
-                        'actions' => ['lengkapi','preview-file'],
+                        'actions' => ['lengkapi', 'preview-file'],
                         'allow' => true,
-                        'roles' => ['?'],
+                        'roles' => ['@', '?'], // @ untuk user login, ? untuk tamu
                     ],
                 ],
             ],
@@ -78,11 +78,12 @@ class PermohonanInformasiController extends Controller
             $model->scenario = 'update-dokumen'; // gunakan skenario validasi jika perlu
              // KTP Pribadi
             $model->ktp_pribadi = PpidHelper::handleFileUpload($model, 'ktp_pribadi', $oldKtp);
-
             if ($model->validate() && $model->save(false)) {
-                Yii::$app->session->setFlash('success', 'Dokumen berhasil diperbarui. Terima kasih.');
-                return $this->refresh();
+                $model->addTracer('Diproses', 'Kelengkapan sudah diperbarui. Menunggu validasi petugas.', Yii::$app->params['staff-default']);
+                Yii::$app->session->setFlash('kelengkapanTersimpan', true);
+                return $this->refresh(); // tetap di halaman agar bisa tampil alert
             }
+            
         }
 
         return $this->render('_lengkapi-dokumen', [

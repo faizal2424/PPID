@@ -6,8 +6,26 @@ use yii\widgets\Breadcrumbs;
 use app\assets\AppAsset;
 
 AppAsset::register($this);
-
+\hail812\adminlte3\assets\PluginAsset::register($this)->add(['sweetalert2', 'toastr']);
+\hail812\adminlte3\assets\PluginAsset::register($this)->add(['fontawesome', 'icheck-bootstrap']);
 $this->beginPage();
+$flashScript = '';
+$session = Yii::$app->session;
+
+if ($session->hasFlash('success')) {
+    $message = $session->getFlash('success');
+    $flashScript = "Swal.fire('Berhasil !', '$message', 'success');";
+} elseif ($session->hasFlash('info')) {
+    $message = $session->getFlash('info');
+    $flashScript = "Swal.fire('Info !', '$message', 'info');";
+} elseif ($session->hasFlash('delete')) {
+    $message = $session->getFlash('delete');
+    $flashScript = "Swal.fire('Dihapus !', '$message', 'warning');";
+}
+
+if ($flashScript) {
+    $this->registerJs($flashScript);
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= Yii::$app->language ?>">

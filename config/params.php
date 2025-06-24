@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'webpages' =>   'https://webppid.semarangkab.go.id',
+    'staff-default' => 3,
     'adminEmail' => 'diskominfo.kabsmg@gmail.com',
     'adminEmailAuth'=> 'oopqcwhzkgppqcrh',
     'senderEmail' => 'noreply@semarangkab.go.id',

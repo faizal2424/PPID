@@ -2,8 +2,27 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use app\components\PpidHelper;
-?>
+use yii\helpers\Url;
 
+
+?>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<?php 
+if (Yii::$app->session->hasFlash('kelengkapanTersimpan')) {
+    $cekStatusUrl = Yii::$app->params['webpages'] . '/cek-status-permohonan';
+    $this->registerJs(<<<JS
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: 'Dokumen berhasil diperbarui. Terima kasih.',
+            confirmButtonText: 'OK'
+        }).then(function() {
+            window.location.href = '$cekStatusUrl';
+        });
+    JS);
+}
+
+?>
 <?php $form = ActiveForm::begin(['options' => ['enctype' => 'multipart/form-data']]); ?>
 
 <div class="card card-warning">
