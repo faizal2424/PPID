@@ -91,7 +91,8 @@ class PermohonanInformasi extends \yii\db\ActiveRecord
             ['email', 'email'],
             // [['jenis_kelamin'], 'default', 'value' => 'Other'],
 
-            ['telepon', 'match', 'pattern' => '/^08\d{8,10}$/', 'message' => 'Telepon harus diawali 08 dan maksimal 12 digit angka.'],
+            ['telepon', 'match', 'pattern' => '/^08\d{8,11}$/', 'message' => 'Telepon harus diawali 08 dan maksimal 13 digit angka.'],
+
             ['nik', 'match', 'pattern' => '/^\d{16}$/', 'message' => 'NIK harus terdiri dari 16 digit angka.'],
 
             [['ktp_pribadi','akta_notaris','surat_kuasa'], 'required', 'on' => self::SCENARIO_CREATE],
