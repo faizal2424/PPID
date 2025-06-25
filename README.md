@@ -13,11 +13,16 @@ Proyek ini merupakan backend resmi berbasis [Yii2 Framework](https://www.yiifram
 ## 🚀 Fitur Utama
 
 - 🗂 Manajemen Permohonan Informasi
-- 📨 Notifikasi Dinamis (Internal & Email)
-- 🔄 Alur Jawaban dan Disposisi
+- 📩 Sistem Notifikasi Dinamis (Inline & Email)
+- 🔄 Alur Jawaban dan Disposisi Permohonan
 - 🔍 Tracer Status Permohonan
-- 🛡 RBAC (Role-Based Access Control)
+- 🛡 Manajemen Role dan Hak Akses (RBAC)
 - 📊 Laporan & Rekap Permohonan Otomatis
+- 🏢 **Manajemen Daftar OPD**
+- 📋 **Manajemen Daftar Informasi Publik Instansi**
+- 🏛 **Manajemen Daftar Informasi Publik per OPD**
+- 📰 **Pengelolaan Berita Publik**
+- 🎞 **Pengelolaan Slider/Banner Beranda**
 
 ---
 
