@@ -58,15 +58,14 @@ cd backend-ppid-semarang
 composer install
 
 🧑‍💼 Kontributor
-
 Proyek ini dikembangkan oleh tim IT Kabupaten Semarang.
 Jika Anda ingin berkontribusi, silakan fork repo ini dan buat Pull Request.
-📜 Lisensi
 
+📜 Lisensi
 Proyek ini berada di bawah lisensi MIT.
 Lihat file LICENSE untuk detail lebih lanjut.
-📫 Kontak
 
+📫 Kontak
 Untuk pertanyaan dan informasi resmi:
 📧 ppid@semarangkab.go.id
 🌐 https://ppid.semarangkab.go.id
