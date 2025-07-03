@@ -468,8 +468,10 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
                             $jawabanTanpaOpd = JawabanPermohonan::find()
                                 ->where(['permohonan_id' => $model->id])
                                 ->one();
-                            ?>       
-                            <?php if (!$jawabanTanpaOpd):?>
+                            ?>   
+                                
+                            <?php if (!$jawabanTanpaOpd && PpidHelper::isPpidStaff()):?>
+                                <br>
                             <p><b>Jawab Langsung</b></p>
                             <?= Html::a('<i class="fas fa-hand-point-right"></i> Lanjutkan jawaban permohonan',
                                 ['jawaban', 'uuid' => $model->uuid], ['class' => 'btn btn-primary btn-block']) ?>
@@ -508,7 +510,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
 
                 </div>
             </div>
-           <?php if(!$isDisabled): ?>                      
+           <?php if(!$isDisabled || !PpidHelper::isPpidDinas()): ?>                      
             <div class="card-footer">
                 <div class="form-group">
                     <?= Html::submitButton('<i class="fas fa-save"></i> ' . Yii::t('app', 'Save'), ['class' => 'btn btn-success']) ?>
