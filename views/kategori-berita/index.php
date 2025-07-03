@@ -5,6 +5,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use kartik\grid\GridView;
 use yii\widgets\Pjax;
+use kartik\grid\ActionColumn;
 
 /** @var yii\web\View $this */
 /** @var app\models\search\KategoriBerita $searchModel */
@@ -80,12 +81,41 @@ $this->params['breadcrumbs'][] = $this->title;
             ],
             'nama',
             'slug',
-            
             [
-                'class' => 'kartik\grid\ActionColumn',
-                'urlCreator' => function ($action, KategoriBerita $model, $key, $index) {
+                'class' => ActionColumn::class,
+                'dropdown' => true,
+                'headerOptions' => ['style' => 'max-width:5%; text-align: center;'],
+                'contentOptions' => ['style' => 'text-align: center; vertical-align: middle;'],
+                'template' => '{view} {update} {delete}',
+                'buttons' => [
+                    'view' => function ($url, $model, $key) {
+                        return Html::a('<i class="fas fa-eye"></i> Detail', Url::to(['view', 'id' => $model->id]), [
+                            'class' => 'dropdown-item',
+                            // 'value' => Url::to(['view', 'id' => $model->id]),
+                            'data-title' => 'Detail data '.$this->title
+                        ]);
+                    },
+                    'update' => function ($url, $model, $key) {
+                        return Html::a('<i class="fas fa-edit"></i> Ubah', Url::to(['update', 'id' => $model->id]), [
+                            'class' => 'dropdown-item',
+                            // 'value' => Url::to(['update', 'id' => $model->id]),
+                            'data-title' => 'Ubah data '.$this->title
+                        ]);
+                    },
+                ],
+                'urlCreator' => function ($action, $model, $key, $index) {
                     return Url::to([$action, 'id' => $model->id]);
-                }
+                },
+                'deleteOptions' => [
+                    'title' => 'Hapus',
+                    'data-toggle' => 'tooltip',
+                    'data-confirm' => 'Yakin ingin menghapus item ini?',
+                    'data-method' => 'post',
+                ],
+                'dropdownButton' => [
+                    'class' => 'btn btn-info btn-sm dropdown-toggle',
+                    'label' => 'Actions',
+                ],
             ],
         ],
     ]); ?>
