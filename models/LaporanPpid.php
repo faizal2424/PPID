@@ -109,6 +109,8 @@ class LaporanPpid extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'category' => 'Kategori',
+            'pdf_file' => 'PDF ( Modul )',
+            'image_file' => 'Cover Image',
             'title' => 'Judul',
             'slug' => 'Slug',
             'year' => 'Year',
