@@ -23,15 +23,14 @@ class PermohonanStatHelper
 
         if (PpidHelper::isPpidDinas()) {
             $opdId = Yii::$app->user->identity->profile->opd_id;
+            
             if ($opdId !== null) {
-                // Cocokkan string ID dalam JSON array
-                $query->andWhere(new \yii\db\Expression("
-                    opd_id IS NOT NULL AND opd_id != '' AND JSON_CONTAINS(opd_id, :opdId)
-                "), [
+                $query->andWhere("opd_id IS NOT NULL AND opd_id != ''");
+                $query->andWhere(new \yii\db\Expression("JSON_CONTAINS(opd_id, :opdId)"), [
                     ':opdId' => json_encode((string)$opdId),
                 ]);
-
             }
+            
         }
 
         return $query->count();
@@ -49,6 +48,7 @@ class PermohonanStatHelper
             $opdIdSet = Yii::$app->user->identity->profile->opd_id;
             if ($opdIdSet !== null) {
                 // JSON_CONTAINS untuk JSON array string
+                $query->andWhere("opd_id IS NOT NULL AND opd_id != ''");
                 $query->andWhere(new \yii\db\Expression("JSON_CONTAINS(opd_id, :opdId)"), [
                     ':opdId' => json_encode((string)$opdIdSet),
                 ]);
