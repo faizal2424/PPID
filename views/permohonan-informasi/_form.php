@@ -112,7 +112,7 @@ $isDisabled = (PpidHelper::isPpidDinas() || PpidHelper::isPpidUtama()) &&
 
                        <?= $form->field($model, 'telepon')->textInput([
                             'maxlength' => 13,
-                            'pattern' => '^08\d{9,10}$', // harus diawali 08 dan total 10–12 digit
+                            'pattern' => '^08\d{8,11}$', // harus diawali 08 dan total 10–13 digit
                             'title' => 'Nomor telepon harus terdiri dari 10–13 digit dan diawali 08',
                             'inputmode' => 'numeric',
                             'placeholder' => 'Contoh: 081234567890',
