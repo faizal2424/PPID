@@ -72,8 +72,8 @@ class EventRegistry
                 $kode = $model->kode_permohonan;
                 // Ambil lampiran dari jawaban
                 $lampiranFiles = [];
-                if ($model->jawaban && $model->jawaban->lampiran) {
-                    $decoded = Json::decode($model->jawaban->lampiran);
+                if ($model->jawabanOpd && $model->jawabanOpd->lampiran) {
+                    $decoded = Json::decode($model->jawabanOpd->lampiran);
                     if (is_array($decoded)) {
                         foreach ($decoded as $file) {
                             $fullPath = Yii::getAlias("@app/web/uploads/jawaban/{$file}");
