@@ -92,13 +92,13 @@ class WebpagesPermohonanInformasiController extends Controller
 
                 \Yii::info("Mengirim email permohonan diterima ke: {$model->email} untuk kode {$model->kode_permohonan} via API", __METHOD__);
 
-                EmailService::send($model->email,'Permohonan Informasi Anda Telah Diterima','permohonan-terkirim', // view @app/mail/permohonan-terkirim.php
-            [
-                        'nama' => $nama,
-                        'kodePermohonan' => $model->kode_permohonan,
-                        'tanggalPermohonan' => PpidHelper::formatTanggalIndonesiaFull($model->tanggal_permohonan),
-                    ]
-                );
+            //     EmailService::send($model->email,'Permohonan Informasi Anda Telah Diterima','permohonan-terkirim', // view @app/mail/permohonan-terkirim.php
+            // [
+            //             'nama' => $nama,
+            //             'kodePermohonan' => $model->kode_permohonan,
+            //             'tanggalPermohonan' => PpidHelper::formatTanggalIndonesiaFull($model->tanggal_permohonan),
+            //         ]
+            //     );
                 // send notification via online
                 // $roles = ['ppid-utama', 'ppid-staff'];
                 Notification::add(
