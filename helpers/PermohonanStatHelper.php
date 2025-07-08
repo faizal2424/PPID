@@ -25,9 +25,12 @@ class PermohonanStatHelper
             $opdId = Yii::$app->user->identity->profile->opd_id;
             if ($opdId !== null) {
                 // Cocokkan string ID dalam JSON array
-                $query->andWhere(new \yii\db\Expression("JSON_CONTAINS(opd_id, :opdId)"), [
-                    ':opdId' => json_encode((string)$opdId), // jadi '"13"'
+                $query->andWhere(new \yii\db\Expression("
+                    opd_id IS NOT NULL AND opd_id != '' AND JSON_CONTAINS(opd_id, :opdId)
+                "), [
+                    ':opdId' => json_encode((string)$opdId),
                 ]);
+
             }
         }
 
