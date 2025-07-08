@@ -62,6 +62,23 @@ class EventRegistry
                     ],
                 );
             }
+
+            if ($model->status_verifikasi === 'Disetujui') {
+          
+                $nama = $model->nama_lengkap ?: ($model->nama_lembaga ?: $model->nama_kelompok);
+
+                \Yii::info("Mengirim email penolakan ke: {$model->email} untuk kode {$model->kode_permohonan}", __METHOD__);
+
+                EmailService::send(
+                    $model->email,
+                    'Permohonan Informasi Anda Disetujui',
+                    'permohonan-disetujui', // nama view di @app/mail/permohonan-ditolak.php
+                    [
+                        'nama' => $nama,
+                        'kodePermohonan' => $model->kode_permohonan,
+                    ],
+                );
+            }
         });
 
         // Tambahkan event lainnya jika dibutuhkan
