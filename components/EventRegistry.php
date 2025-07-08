@@ -70,19 +70,24 @@ class EventRegistry
                 
                 $nama = $model->nama_lengkap ?: ($model->nama_lembaga ?: $model->nama_kelompok);
                 $kode = $model->kode_permohonan;
-                // Ambil lampiran dari jawaban
+                // Kumpulkan semua lampiran dari jawabanOpd
                 $lampiranFiles = [];
-                if ($model->jawabanOpd && $model->jawabanOpd->lampiran) {
-                    $decoded = Json::decode($model->jawabanOpd->lampiran);
-                    if (is_array($decoded)) {
-                        foreach ($decoded as $file) {
-                            $fullPath = Yii::getAlias("@app/web/uploads/jawaban/{$file}");
-                            if (file_exists($fullPath)) {
-                                $lampiranFiles[] = $fullPath;
+                foreach ($model->jawabanOpd as $jawaban) {
+                    if ($jawaban->lampiran) {
+                        $decoded = Json::decode($jawaban->lampiran);
+                        if (is_array($decoded)) {
+                            foreach ($decoded as $file) {
+                                $fullPath = Yii::getAlias("@app/web/uploads/jawaban/{$file}");
+                                if (file_exists($fullPath)) {
+                                    $lampiranFiles[] = $fullPath;
+                                } else {
+                                    Yii::warning("File lampiran tidak ditemukan: $fullPath", __METHOD__);
+                                }
                             }
                         }
                     }
                 }
+
                 \Yii::info("Mengirim email penolakan ke: {$model->email} untuk kode {$model->kode_permohonan}", __METHOD__);
 
                // Kirim email + lampiran
