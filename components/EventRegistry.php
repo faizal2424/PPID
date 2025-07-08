@@ -10,6 +10,9 @@ use app\components\EmailService;
 use app\components\PpidHelper;
 use app\components\NotificationHelper;
 use yii\helpers\Url;
+use yii\helpers\Html;
+use yii\helpers\Json;
+use yii\mail\MessageInterface;
 class EventRegistry
 {
    public static function register()
@@ -64,19 +67,35 @@ class EventRegistry
             }
 
             if ($model->status_verifikasi === 'Disetujui') {
-          
+                
                 $nama = $model->nama_lengkap ?: ($model->nama_lembaga ?: $model->nama_kelompok);
-
+                $kode = $model->kode_permohonan;
+                // Ambil lampiran dari jawaban
+                $lampiranFiles = [];
+                if ($model->jawaban && $model->jawaban->lampiran) {
+                    $decoded = Json::decode($model->jawaban->lampiran);
+                    if (is_array($decoded)) {
+                        foreach ($decoded as $file) {
+                            $fullPath = Yii::getAlias("@app/web/uploads/jawaban/{$file}");
+                            if (file_exists($fullPath)) {
+                                $lampiranFiles[] = $fullPath;
+                            }
+                        }
+                    }
+                }
                 \Yii::info("Mengirim email penolakan ke: {$model->email} untuk kode {$model->kode_permohonan}", __METHOD__);
 
+               // Kirim email + lampiran
                 EmailService::send(
                     $model->email,
                     'Permohonan Informasi Anda Disetujui',
-                    'permohonan-disetujui', // nama view di @app/mail/permohonan-ditolak.php
+                    'permohonan-disetujui', // view di @app/mail/permohonan-disetujui.php
                     [
                         'nama' => $nama,
-                        'kodePermohonan' => $model->kode_permohonan,
+                        'kodePermohonan' => $kode,
                     ],
+                    [], // gunakan default from
+                    $lampiranFiles // <-- lampiran dikirim di sini
                 );
             }
         });

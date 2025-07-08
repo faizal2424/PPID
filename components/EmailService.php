@@ -6,24 +6,43 @@ use yii\helpers\Html;
 
 class EmailService
 {
-  public static function send($to, $subject, $view, $params = [], $from = [])
+    /**
+     * Kirim email dengan opsi tambahan attachment
+     *
+     * @param string|array $to
+     * @param string $subject
+     * @param string $view - nama file di views/mail (tanpa ekstensi .php)
+     * @param array $params - parameter yang dikirim ke template
+     * @param array $from - format: ['email@domain.com' => 'Nama']
+     * @param array $attachments - array path file penuh, ex: ['/full/path/to/file.pdf']
+     */
+    public static function send($to, $subject, $view, $params = [], $from = [], $attachments = [])
     {
         if (!Yii::$app->params['mailEnabled']) {
             Yii::info("📭 Pengiriman email dimatikan (mailEnabled = false)", __METHOD__);
             return false;
         }
 
-        // Gunakan default sender jika $from kosong
         if (empty($from)) {
             $from = [Yii::$app->params['senderEmail'] => Yii::$app->params['senderName']];
         }
 
         try {
-            $result = Yii::$app->mailer->compose($view, $params)
+            $mailer = Yii::$app->mailer->compose($view, $params)
                 ->setFrom($from)
                 ->setTo($to)
-                ->setSubject($subject)
-                ->send();
+                ->setSubject($subject);
+
+            // Tambahkan lampiran jika ada
+            foreach ($attachments as $filePath) {
+                if (file_exists($filePath)) {
+                    $mailer->attach($filePath);
+                } else {
+                    Yii::warning("⚠️ File lampiran tidak ditemukan: $filePath", __METHOD__);
+                }
+            }
+
+            $result = $mailer->send();
 
             if ($result) {
                 Yii::info("✅ Email berhasil dikirim ke: {$to} | Subjek: {$subject}", __METHOD__);
@@ -37,6 +56,4 @@ class EmailService
             return false;
         }
     }
-
-
 }
