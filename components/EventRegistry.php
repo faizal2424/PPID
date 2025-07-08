@@ -73,7 +73,7 @@ class EventRegistry
                 // Kumpulkan semua lampiran dari jawabanOpd
                 $lampiranFiles = [];
                 foreach ($model->jawabanOpd as $jawaban) {
-                    if ($jawaban->lampiran) {
+                    if ($jawaban->lampiran && $jawaban->status == 'Disetujui') {
                         $decoded = Json::decode($jawaban->lampiran);
                         if (is_array($decoded)) {
                             foreach ($decoded as $file) {
