@@ -188,8 +188,9 @@ class PermohonanStatHelper
     public static function addJsonOpdFilter($query, $opdId)
     {
         if ($opdId) {
-            $query->andWhere(new Expression('JSON_CONTAINS(opd_id, :opdId)'), [
-                ':opdId' => json_encode((string)$opdId)
+            $query->andWhere("opd_id IS NOT NULL AND opd_id != ''");
+            $query->andWhere(new \yii\db\Expression("JSON_CONTAINS(opd_id, :opdId)"), [
+                ':opdId' => json_encode((string)$opdId),
             ]);
         }
         return $query;
