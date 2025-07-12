@@ -8,6 +8,7 @@ use yii\helpers\ArrayHelper;
 use kartik\date\DatePicker;
 use app\models\DokumenInformasiPublik; // pastikan namespace sesuai dengan struktur proyek Anda
 use app\models\Opd; // pastikan namespace sesuai dengan struktur proyek Anda
+use kartik\datetime\DateTimePicker;
 
 /** @var yii\web\View $this */
 /** @var app\models\DokumenInformasiPublik $model */
@@ -20,10 +21,20 @@ use app\models\Opd; // pastikan namespace sesuai dengan struktur proyek Anda
             <div class="card-header">
                 <h3 class="card-title"><?= Yii::t('app', 'Form Input Dokumen Informasi Publik') ?></h3>
             </div>
-            
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
+                    <?php if (!$model->isNewRecord): ?>
+                        <!-- Tanggal Dibuat (hanya saat update) -->
+                        <?= $form->field($model, 'tanggal_dibuat')->widget(DateTimePicker::class, [
+                            'options' => ['placeholder' => 'Pilih tanggal & waktu'],
+                            'pluginOptions' => [
+                                'autoclose' => true,
+                                'format' => 'yyyy-mm-dd hh:ii:ss',
+                                'todayHighlight' => true,
+                            ],
+                        ]) ?>
+                    <?php endif; ?>
                        <!-- Kategori Utama -->
                        <?= $form->field($model, 'kategori_id')->widget(Select2::class, [
                             'data' => ArrayHelper::map(
