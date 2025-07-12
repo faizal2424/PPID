@@ -20,6 +20,7 @@ use app\models\Opd; // pastikan namespace sesuai dengan struktur proyek Anda
             <div class="card-header">
                 <h3 class="card-title"><?= Yii::t('app', 'Form Input Dokumen Informasi Publik') ?></h3>
             </div>
+            
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
