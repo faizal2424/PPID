@@ -7,15 +7,15 @@ use yii\helpers\Html;
 /** @var array $listKategori */
 /** @var app\models\Tag[] $listTag */
 
-$this->title = 'Ubah Berita: ' . $model->judul;
+$this->title = 'Ubah Beritanya: ' . $model->judul;
 $this->params['breadcrumbs'][] = ['label' => 'Berita', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->judul, 'url' => ['view', 'id' => $model->id]];
+$this->params['breadcrumbs'][] = ['label' => $model->uuid, 'url' => ['view', 'uuid' => $model->uuid]];
 $this->params['breadcrumbs'][] = 'Ubah';
 ?>
 
 <div class="berita-update">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+    <!-- <h1><?= Html::encode($this->title) ?></h1> -->
 
     <?= $this->render('_form', compact('model', 'listKategori', 'listTag')) ?>
 
