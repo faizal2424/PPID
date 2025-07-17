@@ -11,6 +11,7 @@ $this->title = 'Tambah Berita';
 $this->params['breadcrumbs'][] = ['label' => 'Berita', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
 <div class="berita-create">
 
     <h1><?= Html::encode($this->title) ?></h1>

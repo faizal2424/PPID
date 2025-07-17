@@ -12,6 +12,7 @@ $this->params['breadcrumbs'][] = ['label' => 'Berita', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->judul, 'url' => ['view', 'id' => $model->id]];
 $this->params['breadcrumbs'][] = 'Ubah';
 ?>
+
 <div class="berita-update">
 
     <h1><?= Html::encode($this->title) ?></h1>
