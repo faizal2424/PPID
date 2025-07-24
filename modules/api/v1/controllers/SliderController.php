@@ -4,6 +4,7 @@ namespace app\modules\api\v1\controllers;
 use yii\rest\ActiveController;
 use yii\data\ActiveDataProvider;
 use Yii;
+use yii\helpers\Url;
 use app\models\HeroSlider;
 use app\components\ApiHelper;
 class SliderController extends ActiveController
@@ -102,14 +103,23 @@ class SliderController extends ActiveController
         }
 
         // Format data
-        $data = array_map(fn($model) => [
+       /* $data = array_map(fn($model) => [
             'id' => $model->id,
             'title' => $model->judul,
             'image_source' => Yii::$app->request->hostInfo . Yii::getAlias('@web') .'/' .$model->image_path,
             'urutan' => $model->sort_order,
 
             
-        ], $models);
+        ], $models);*/
+
+$data = array_map(fn($model) => [
+    'id' => $model->id,
+    'title' => $model->judul,
+	'image_source' => str_replace('http://', 'https://', Yii::$app->request->hostInfo) . Yii::getAlias('@web') . '/' . $model->image_path,
+
+    //'image_source' => Url::to('@web/' . $model->image_path, true),
+    'urutan' => $model->sort_order,
+], $models);
     
         return [
             'value' => 1,

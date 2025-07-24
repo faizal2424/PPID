@@ -133,7 +133,8 @@ class BeritaController extends ActiveController
 
     public function fixImageSrc($content)
     {
-        $baseUrl = Yii::$app->request->hostInfo . Yii::getAlias('@web');
+//        $baseUrl = Yii::$app->request->hostInfo . Yii::getAlias('@web');
+	  $baseUrl = str_replace('http://', 'https://', Yii::$app->request->hostInfo) . Yii::getAlias('@web');
 
         return preg_replace_callback(
             '/<img[^>]+src="(\/uploads[^"]+)"/i',
