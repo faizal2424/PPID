@@ -86,8 +86,9 @@ $config = [
         // ],
         'request' => [
 		'secureProtocolHeaders' => [
-            'X-Forwarded-Proto' => ['https'],
-        ],
+		    'X-Forwarded-Proto' => ['https'],
+       		 ],
+		'hostInfo' => 'https://backppid.semarangkab.cloud',
 	//	'baseUrl' => '/ppidbackend',
             // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
             'cookieValidationKey' => 'UGCGepDaffz-Fa2mpkbfNIvkoeW3hBwt',
