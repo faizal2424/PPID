@@ -10,7 +10,7 @@ class ChatbotAnalyticsController extends Controller
     public function actionIndex()
     {
         $supabaseUrl = Yii::$app->params['supabaseUrl'] . '/rest/v1/n8n_chat_histories';
-        $supabaseKey = Yii::$app->params['supabaseKey'];
+        $supabaseKey = Yii::$app->params['supabaseServiceKey'];
 
         $headers = [
             "apikey: $supabaseKey",
