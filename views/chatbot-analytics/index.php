@@ -1,129 +1,121 @@
 <?php
-/** @var yii\web\View $this */
-/** @var array $stats */
-/** @var array $topQuestions */
-/** @var array $ratio */
-/** @var array $dailyTrend */
-
-use yii\helpers\Json;
-
-$this->title = 'Dashboard Monitoring Chatbot CERDAS';
+$this->title = 'Dashboard Analisis Chatbot CERDAS';
+use yii\helpers\Url;
 ?>
 
-<div class="container-fluid mt-4">
+<div class="container mt-4">
+    <h2 class="mb-3">🤖 Dashboard Analisis Chatbot CERDAS</h2>
 
-  <h2 class="mb-4 fw-bold">📊 Dashboard Monitoring Chatbot CERDAS</h2>
-
-  <div class="row g-4">
-
-    <!-- Total Pesan -->
-    <div class="col-md-3">
-      <div class="card shadow-sm text-center p-3 border-0">
-        <h6 class="text-muted">Total Pesan</h6>
-        <h2 class="fw-bold text-primary"><?= $stats['totalMessages'] ?></h2>
-      </div>
+    <div id="metrics" class="row g-3">
+        <div class="col-md-3"><div class="card p-3 text-center"><h6>Total Chat</h6><h2 id="totalChat">-</h2></div></div>
+        <div class="col-md-3"><div class="card p-3 text-center"><h6>Total Session</h6><h2 id="totalSession">-</h2></div></div>
+        <div class="col-md-3"><div class="card p-3 text-center"><h6>Pesan Human</h6><h2 id="humanCount">-</h2></div></div>
+        <div class="col-md-3"><div class="card p-3 text-center"><h6>Pesan AI</h6><h2 id="aiCount">-</h2></div></div>
     </div>
 
-    <!-- Pengguna Unik -->
-    <div class="col-md-3">
-      <div class="card shadow-sm text-center p-3 border-0">
-        <h6 class="text-muted">Pengguna Unik</h6>
-        <h2 class="fw-bold text-success"><?= $stats['uniqueUsers'] ?></h2>
-      </div>
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <h4>📊 Analisis Interaksi</h4>
+        <button id="refreshBtn" class="btn btn-primary btn-sm">🔄 Refresh</button>
     </div>
 
-    <!-- Rata-rata Pesan per User -->
-    <div class="col-md-3">
-      <div class="card shadow-sm text-center p-3 border-0">
-        <h6 class="text-muted">Rata-rata Pesan/User</h6>
-        <h2 class="fw-bold text-warning"><?= $stats['avgPerUser'] ?></h2>
-      </div>
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <canvas id="typeChart"></canvas>
+        </div>
+        <div class="col-md-6">
+            <canvas id="topQuestionsChart"></canvas>
+        </div>
     </div>
 
-    <!-- Rasio Human vs Bot -->
-    <div class="col-md-3">
-      <div class="card shadow-sm text-center p-3 border-0">
-        <h6 class="text-muted">Rasio Human vs Bot</h6>
-        <h2 class="fw-bold text-info"><?= $ratio['human'] ?> : <?= $ratio['bot'] ?></h2>
-      </div>
-    </div>
-  </div>
+    <hr class="mt-5">
 
-  <hr class="my-4">
-
-  <div class="row g-4">
-
-    <!-- Grafik Tren Harian -->
-    <div class="col-md-6">
-      <div class="card shadow-sm p-3 border-0">
-        <h5 class="mb-3">📅 Aktivitas Harian</h5>
-        <canvas id="dailyChart"></canvas>
-      </div>
-    </div>
-
-    <!-- Grafik Rasio -->
-    <div class="col-md-6">
-      <div class="card shadow-sm p-3 border-0">
-        <h5 class="mb-3">👥 Distribusi Pesan (Human vs Bot)</h5>
-        <canvas id="ratioChart"></canvas>
-      </div>
-    </div>
-
-    <!-- Grafik Pertanyaan Populer -->
-    <div class="col-md-12">
-      <div class="card shadow-sm p-3 border-0 mt-4">
-        <h5 class="mb-3">💬 Pertanyaan Terpopuler</h5>
-        <canvas id="topQuestionChart"></canvas>
-      </div>
-    </div>
-  </div>
+    <h4>📜 Riwayat Chat Terbaru</h4>
+    <table class="table table-striped mt-3" id="chatTable">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Session ID</th>
+                <th>Tipe</th>
+                <th>Pesan</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-// Data dari PHP
-const dailyTrend = <?= Json::encode($dailyTrend) ?>;
-const ratio = <?= Json::encode($ratio) ?>;
-const topQuestions = <?= Json::encode($topQuestions) ?>;
+const fetchData = async () => {
+    const res = await fetch('<?= Url::to(['chat/data']) ?>');
+    const data = await res.json();
 
-// === Grafik Aktivitas Harian ===
-const dailyLabels = dailyTrend.map(d => d.day);
-const dailyValues = dailyTrend.map(d => d.total);
-new Chart(document.getElementById('dailyChart'), {
-  type: 'line',
-  data: {
-    labels: dailyLabels,
-    datasets: [{
-      label: 'Jumlah Pesan',
-      data: dailyValues,
-      fill: true,
-      tension: 0.3
-    }]
-  }
-});
+    // Update metrics
+    document.getElementById('totalChat').innerText = data.totalChat;
+    document.getElementById('totalSession').innerText = data.totalSession;
+    document.getElementById('humanCount').innerText = data.typeCount.human;
+    document.getElementById('aiCount').innerText = data.typeCount.ai;
 
-// === Grafik Rasio Human vs Bot ===
-new Chart(document.getElementById('ratioChart'), {
-  type: 'doughnut',
-  data: {
-    labels: ['Human', 'Bot'],
-    datasets: [{
-      data: [ratio.human, ratio.bot],
-      backgroundColor: ['#4e73df','#36b9cc']
-    }]
-  }
-});
+    // Charts
+    updateTypeChart(data.typeCount);
+    updateQuestionsChart(data.topQuestions);
+    updateTable(data.data);
+};
 
-// === Grafik Top Pertanyaan ===
-new Chart(document.getElementById('topQuestionChart'), {
-  type: 'bar',
-  data: {
-    labels: topQuestions.map(q => q.question),
-    datasets: [{
-      label: 'Jumlah Ditanyakan',
-      data: topQuestions.map(q => q.total),
-      backgroundColor: '#1cc88a'
-    }]
-  }
-});
+let typeChart, questionsChart;
+
+function updateTypeChart(typeCount) {
+    const ctx = document.getElementById('typeChart').getContext('2d');
+    if (typeChart) typeChart.destroy();
+    typeChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['Human', 'AI'],
+            datasets: [{
+                data: [typeCount.human, typeCount.ai],
+                backgroundColor: ['#4e73df', '#1cc88a']
+            }]
+        },
+        options: { plugins: { legend: { position: 'bottom' } } }
+    });
+}
+
+function updateQuestionsChart(topQuestions) {
+    const ctx = document.getElementById('topQuestionsChart').getContext('2d');
+    if (questionsChart) questionsChart.destroy();
+    questionsChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(topQuestions),
+            datasets: [{
+                label: 'Frekuensi Pertanyaan',
+                data: Object.values(topQuestions),
+                backgroundColor: '#36b9cc'
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true } },
+            plugins: { legend: { display: false } }
+        }
+    });
+}
+
+function updateTable(data) {
+    const tbody = document.querySelector('#chatTable tbody');
+    tbody.innerHTML = '';
+    data.slice(-10).reverse().forEach((row, i) => {
+        const msg = row.message;
+        const type = msg.type || '-';
+        const content = msg.content || '-';
+        const tr = `<tr>
+            <td>${i + 1}</td>
+            <td>${row.session_id}</td>
+            <td>${type}</td>
+            <td>${content}</td>
+        </tr>`;
+        tbody.insertAdjacentHTML('beforeend', tr);
+    });
+}
+
+document.getElementById('refreshBtn').addEventListener('click', fetchData);
+fetchData(); // initial load
 </script>

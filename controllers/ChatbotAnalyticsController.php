@@ -18,48 +18,54 @@ class ChatbotAnalyticsController extends Controller
             "Content-Type: application/json"
         ];
 
-        // Ambil semua data (contoh, bisa pakai RPC di Supabase nanti)
-        $ch = curl_init($url . '?select=session_id,message');
-        curl_setopt_array($ch, [
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_RETURNTRANSFER => true
+      
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL => $url . '/n8n_chat_histories?select=*',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'apikey: ' . $key,
+                'Authorization: Bearer ' . $key,
+                'Content-Type: application/json',
+            ],
         ]);
-        $response = curl_exec($ch);
-        curl_close($ch);
 
-        $data = json_decode($response, true);
-        echo "<pre>";
-        print_r($data); exit;
-        $totalMessages = count($data);
-        $uniqueUsers = count(array_unique(array_column($data, 'session_id')));
+        $response = curl_exec($curl);
+        curl_close($curl);
 
-        $ratio = ['human' => 0, 'bot' => 0];
+        $data = Json::decode($response);
+        if (!is_array($data)) $data = [];
+
+        $totalChat = count($data);
+        $totalSession = count(array_unique(array_column($data, 'session_id')));
+
+        $typeCount = ['human' => 0, 'ai' => 0];
         $questions = [];
+
         foreach ($data as $row) {
-            $msg = json_decode($row['message'], true);
-            if ($msg['type'] === 'human') {
-                $ratio['human']++;
-                $questions[$msg['content']] = ($questions[$msg['content']] ?? 0) + 1;
-            } else {
-                $ratio['bot']++;
+            $msg = $row['message'];
+            if (!is_array($msg)) $msg = Json::decode($msg, true);
+            $type = $msg['type'] ?? 'unknown';
+            $typeCount[$type] = ($typeCount[$type] ?? 0) + 1;
+
+            if ($type === 'human') {
+                $content = strtolower(trim($msg['content'] ?? ''));
+                if ($content !== '') {
+                    $questions[$content] = ($questions[$content] ?? 0) + 1;
+                }
             }
         }
 
         arsort($questions);
-        $topQuestions = [];
-        foreach (array_slice($questions, 0, 10) as $q => $n) {
-            $topQuestions[] = ['question' => $q, 'total' => $n];
-        }
+        $topQuestions = array_slice($questions, 0, 5, true);
 
-        $stats = [
-            'totalMessages' => $totalMessages,
-            'uniqueUsers' => $uniqueUsers,
-            'avgPerUser' => $uniqueUsers ? round($totalMessages / $uniqueUsers, 2) : 0,
+        return [
+            'totalChat' => $totalChat,
+            'totalSession' => $totalSession,
+            'typeCount' => $typeCount,
+            'topQuestions' => $topQuestions,
+            'data' => $data,
         ];
-
-        $dailyTrend = []; // nanti bisa isi dari kolom created_at kalau sudah ada
-
-        return $this->render('index', compact('stats', 'ratio', 'topQuestions', 'dailyTrend'));
     }
 }
 
