@@ -28,6 +28,8 @@ class ChatbotAnalyticsController extends Controller
         curl_close($ch);
 
         $data = json_decode($response, true);
+        echo "<pre>";
+        print_r($data); exit;
         $totalMessages = count($data);
         $uniqueUsers = count(array_unique(array_column($data, 'session_id')));
 
