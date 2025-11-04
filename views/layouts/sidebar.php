@@ -151,6 +151,13 @@ use yii\helpers\Url;
                         'active' => Yii::$app->controller->id == 'chatbot-analytics',
                         'visible' => Yii::$app->user->can("laporan-ppid"),
                     ],
+                     [
+                        'label' => 'Upload FAQ Cerdas', 
+                        'icon' => 'fas fa-chart-bar', // laporan rekap
+                         'url' => ['/chatbot-analytics'],
+                        'active' => Yii::$app->controller->id == 'upload-faq-cerdas',
+                        'visible' => Yii::$app->user->can("laporan-ppid"),
+                    ],
                     // [
                     //     'label' => 'Rekapitulasi Petugas', 
                     //     'icon' => 'fas fa-user-check', // laporan petugas
