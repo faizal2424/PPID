@@ -15,37 +15,37 @@ use yii\helpers\Url;
     </div>
     <div class="card-body">
 
-            <?php $form = ActiveForm::begin([
-                'options' => ['enctype' => 'multipart/form-data'],
-            ]); ?>
+        <?php $form = ActiveForm::begin([
+            'options' => ['enctype' => 'multipart/form-data'],
+        ]); ?>
 
-            <div class="row mb-3">
-                <div class="col-md-4">
-                    <?= $form->field($model, 'judul')->textInput([
-                        'class' => 'form-control',
-                        'placeholder' => 'Judul slider, misal: SIAPP NDAN',
-                    ])->label('Judul Slider') ?>
-                </div>
-                <div class="col-md-4">
-                    <?= $form->field($model, 'status')->dropDownList([
-                        'aktif' => 'Aktif',
-                        'arsip' => 'Arsip',
-                    ], [
-                        'class' => 'form-select',
-                        'prompt' => 'Pilih Status Slider',
-                    ])->label('Status') ?>
-                </div>
-                <div class="col-md-4">
-                    <?= $form->field($model, 'sort_order')->input('number', [
-                        'class' => 'form-control',
-                        'placeholder' => 'Urutan tampil slider',
-                    ])->label('Urutan Tampil') ?>
-                </div>
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <?= $form->field($model, 'judul')->textInput([
+                    'class' => 'form-control',
+                    'placeholder' => 'Judul slider, misal: SIAPP NDAN',
+                ])->label('Judul Slider') ?>
             </div>
+            <div class="col-md-4">
+                <?= $form->field($model, 'status')->dropDownList([
+                    'aktif' => 'Aktif',
+                    'arsip' => 'Arsip',
+                ], [
+                    'class' => 'form-select',
+                    'prompt' => 'Pilih Status Slider',
+                ])->label('Status') ?>
+            </div>
+            <div class="col-md-4">
+                <?= $form->field($model, 'sort_order')->input('number', [
+                    'class' => 'form-control',
+                    'placeholder' => 'Urutan tampil slider',
+                ])->label('Urutan Tampil') ?>
+            </div>
+        </div>
 
-            <div class="row mb-3">
-                <div class="col-12">
-                   <?= $form->field($model, 'imageFile')->widget(FileInput::classname(), [
+        <div class="row mb-3">
+            <div class="col-12">
+                <?= $form->field($model, 'imageFile')->widget(FileInput::classname(), [
                     'options' => ['accept' => 'image/*'],
                     'pluginOptions' => [
                         'initialPreview' => !$model->isNewRecord && $model->image_path ? [
@@ -59,23 +59,23 @@ use yii\helpers\Url;
                         'maxFileSize' => 2048,
                     ],
                 ])->label('Upload Gambar (Ukuran tepat 1904x405 piksel, Max 2MB)') ?>
-                </div>
-            </div>
-    </div>
-
-        <div class="card-footer bg-light border-top">
-            <div class="d-flex justify-content-between">
-                 <?= Html::submitButton('<i class="bi bi-save me-1"></i> Simpan', [
-                    'class' => 'btn btn-success',
-                ]) ?>
-                <?= Html::a('<i class="bi bi-arrow-left-circle me-1"></i> Kembali', ['index'], [
-                    'class' => 'btn btn-secondary',
-                ]) ?>
-                
-               
             </div>
         </div>
+    </div>
+
+    <div class="card-footer bg-light border-top">
+        <div class="d-flex justify-content-between">
+            <?= Html::submitButton('<i class="bi bi-save me-1"></i> Simpan', [
+                'class' => 'btn btn-success',
+            ]) ?>
+            <?= Html::a('<i class="bi bi-arrow-left-circle me-1"></i> Kembali', ['index'], [
+                'class' => 'btn btn-secondary',
+            ]) ?>
 
 
-        <?php ActiveForm::end(); ?>
+        </div>
+    </div>
+
+
+    <?php ActiveForm::end(); ?>
 </div>

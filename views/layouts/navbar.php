@@ -11,14 +11,19 @@ $latest = NotificationHelper::getLatest();
 ?>
 <style>
     .dropdown-menu-notif {
-        max-width: 500px; /* batas maksimum agar tidak terlalu lebar */
-        min-width: 300px; /* batas minimum */
-        width: auto !important; /* agar tidak mengikuti default bootstrap */
-        white-space: normal; /* biar teks panjang bisa turun ke bawah */
+        max-width: 500px;
+        /* batas maksimum agar tidak terlalu lebar */
+        min-width: 300px;
+        /* batas minimum */
+        width: auto !important;
+        /* agar tidak mengikuti default bootstrap */
+        white-space: normal;
+        /* biar teks panjang bisa turun ke bawah */
     }
 
     .dropdown-menu-notif .dropdown-item {
-        white-space: normal; /* biar teks tidak terpotong satu baris */
+        white-space: normal;
+        /* biar teks tidak terpotong satu baris */
     }
 </style>
 <!-- Navbar -->
@@ -49,7 +54,7 @@ $latest = NotificationHelper::getLatest();
 
     <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
-        
+
         <!-- Notifications Dropdown Menu -->
         <li class="nav-item dropdown">
             <a class="nav-link" data-toggle="dropdown" href="#">
@@ -64,7 +69,8 @@ $latest = NotificationHelper::getLatest();
                         <i class="fas fa-info-circle mr-2"></i> Tidak ada notifikasi
                     </a>
                     <div class="dropdown-divider"></div>
-                    <a href="<?= \yii\helpers\Url::to(['/notification/index']) ?>" class="dropdown-item dropdown-footer">Lihat Semua Notifikasi</a>
+                    <a href="<?= \yii\helpers\Url::to(['/notification/index']) ?>"
+                        class="dropdown-item dropdown-footer">Lihat Semua Notifikasi</a>
                     <div class="dropdown-divider"></div>
                     <?= Html::a('Tandai Semua Dibaca', ['read-all'], [
                         'class' => "dropdown-item dropdown-footer",
@@ -91,5 +97,3 @@ $latest = NotificationHelper::getLatest();
     </ul>
 </nav>
 <!-- /.navbar -->
-
-

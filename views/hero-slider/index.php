@@ -14,12 +14,12 @@ $this->title = 'Hero Slider';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="hero-slider-index">
- <?php Pjax::begin(
-    [
-    'id' => 'hero-slider-pjax',
-    'enablePushState' => false,
-    'enableReplaceState' => false,
-    ]
+    <?php Pjax::begin(
+        [
+            'id' => 'hero-slider-pjax',
+            'enablePushState' => false,
+            'enableReplaceState' => false,
+        ]
     ); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
@@ -40,16 +40,16 @@ $this->params['breadcrumbs'][] = $this->title;
             '{toggleData}',
         ],
         'export' => [
-        'fontAwesome' => true,
-        'target' => GridView::TARGET_BLANK,
-        'label' => '<i class="far fa-file-alt"></i> Export',
-        'menuOptions' => ['class' => 'dropdown-menu dropdown-menu-right'],
-        'filename' => $this->title.'_'. date('Y-m-d'),
-        'showConfirmAlert' => false,
+            'fontAwesome' => true,
+            'target' => GridView::TARGET_BLANK,
+            'label' => '<i class="far fa-file-alt"></i> Export',
+            'menuOptions' => ['class' => 'dropdown-menu dropdown-menu-right'],
+            'filename' => $this->title . '_' . date('Y-m-d'),
+            'showConfirmAlert' => false,
         ],
         'exportConfig' => [
             GridView::PDF => [
-                'filename' => $this->title.'_' . date('Y-m-d'),
+                'filename' => $this->title . '_' . date('Y-m-d'),
                 'config' => [
                     'methods' => [
                         'SetHeader' => [''], // kosongkan header
@@ -58,18 +58,21 @@ $this->params['breadcrumbs'][] = $this->title;
                 ],
             ],
             GridView::EXCEL => [
-                'filename' => $this->title.'_' . date('Y-m-d'),
+                'filename' => $this->title . '_' . date('Y-m-d'),
             ],
         ],
         'panel' => [
             'type' => 'danger',
-            'heading' => '<i class="fas fa-folder-open"></i> '.$this->title,
-            'before' => Html::a('<i class="fas fa-plus"></i> Tambah Slider', Url::to(['create']),
-             [
-                // 'value' => Url::to(['create']),
-                'class' => 'btn btn-success',
-                'data-title' => 'Tambah '.$this->title,
-            ]),
+            'heading' => '<i class="fas fa-folder-open"></i> ' . $this->title,
+            'before' => Html::a(
+                '<i class="fas fa-plus"></i> Tambah Slider',
+                Url::to(['create']),
+                [
+                    // 'value' => Url::to(['create']),
+                    'class' => 'btn btn-success',
+                    'data-title' => 'Tambah ' . $this->title,
+                ]
+            ),
             'after' => false,
         ],
         'columns' => [
@@ -96,14 +99,14 @@ $this->params['breadcrumbs'][] = $this->title;
                 'label' => 'Preview',
                 'format' => 'html',
                 'value' => function ($model) {
-                    return 
-                    Html::img(Yii::getAlias('@web/' . $model->image_path), [
-                        'style' => 'max-height: 80px; max-width: 100%; border-radius: 4px;',
-                        'alt' => 'Gambar Slider'
-                    ]);
+                    return
+                        Html::img(Yii::getAlias('@web/' . $model->image_path), [
+                            'style' => 'max-height: 80px; max-width: 100%; border-radius: 4px;',
+                            'alt' => 'Gambar Slider'
+                        ]);
                 }
             ],
-           [
+            [
                 'class' => ActionColumn::class,
                 'dropdown' => true,
                 'headerOptions' => ['style' => 'max-width:5%; text-align: center;'],
@@ -114,14 +117,14 @@ $this->params['breadcrumbs'][] = $this->title;
                         return Html::a('<i class="fas fa-eye"></i> Detail', Url::to(['view', 'id' => $model->id]), [
                             'class' => 'dropdown-item',
                             // 'value' => Url::to(['view', 'id' => $model->id]),
-                            'data-title' => 'Detail data '.$this->title
+                            'data-title' => 'Detail data ' . $this->title
                         ]);
                     },
                     'update' => function ($url, $model, $key) {
                         return Html::a('<i class="fas fa-edit"></i> Ubah', Url::to(['update', 'id' => $model->id]), [
                             'class' => 'dropdown-item',
                             // 'value' => Url::to(['update', 'id' => $model->id]),
-                            'data-title' => 'Ubah data '.$this->title
+                            'data-title' => 'Ubah data ' . $this->title
                         ]);
                     },
                 ],
