@@ -46,6 +46,13 @@ class InformasiPublik extends InformasiPublikModel
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'sort' => [
+                'defaultOrder' => [
+                    'kategori_enum' => SORT_ASC,
+                    'parent_id' => SORT_ASC,
+                    'id' => SORT_ASC, // Menampilkan data terbaru di bawah dalam satu grup
+                ]
+            ],
         ]);
 
         $this->load($params);
