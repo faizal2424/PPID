@@ -12,6 +12,7 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use yii\helpers\Url;
 /**
  * InfomasiPublikController implements the CRUD actions for InformasiPublik model.
  */
@@ -61,6 +62,8 @@ class InformasiPublikController extends Controller
      */
     public function actionIndex()
     {
+        Url::remember('', 'informasi-publik-index');
+
         $searchModel = new InformasiPublikSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
@@ -129,7 +132,7 @@ class InformasiPublikController extends Controller
                     }
 
                     Yii::$app->session->setFlash('success', 'Informasi berhasil disimpan.');
-                    return $this->redirect(['view', 'id' => $model->id]);
+                    return $this->redirect(Url::previous('informasi-publik-index') ?: ['index']);
                 }
             }
         }
@@ -185,7 +188,7 @@ class InformasiPublikController extends Controller
                     }
 
                     Yii::$app->session->setFlash('success', 'Informasi berhasil diperbarui.');
-                    return $this->redirect(['view', 'id' => $model->id]);
+                    return $this->redirect(Url::previous('informasi-publik-index') ?: ['index']);
                 }
             }
         }

@@ -7,13 +7,16 @@ $config = [
     'id' => 'PPID Kabupaten Semarang',
     'name' => 'PPID Kabupaten Semarang',
     'basePath' => dirname(__DIR__),
-    'bootstrap' => ['log', function () {
-        \app\components\EventRegistry::register();
-    }],
+    'bootstrap' => [
+        'log',
+        function () {
+            \app\components\EventRegistry::register();
+        }
+    ],
     'language' => 'id',
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
-        '@npm'   => '@vendor/npm-asset',
+        '@npm' => '@vendor/npm-asset',
         '@organisasiPerangkatDaerah' => '/opd', // Alias for the OpdController
     ],
     'modules' => [
@@ -23,13 +26,13 @@ $config = [
             'uploadUrl' => '@web/uploads/redactor',
             'imageAllowExtensions' => ['jpg', 'png', 'gif', 'jpeg'],
         ],
-        'gridview' =>  [
-                'class' => '\kartik\grid\Module'
-                // enter optional module parameters below - only if you need to  
-                // use your own export download action or custom translation 
-                // message source
-                // 'downloadAction' => 'gridview/export/download',
-                // 'i18n' => []
+        'gridview' => [
+            'class' => '\kartik\grid\Module'
+            // enter optional module parameters below - only if you need to  
+            // use your own export download action or custom translation 
+            // message source
+            // 'downloadAction' => 'gridview/export/download',
+            // 'i18n' => []
         ],
         'user' => [
             'class' => Da\User\Module::class,
@@ -51,7 +54,7 @@ $config = [
             'class' => 'app\modules\api\Module',
         ],
     ],
-        
+
     'components' => [
         'formatter' => [
             'class' => 'yii\i18n\Formatter',
@@ -85,18 +88,18 @@ $config = [
         //     ],
         // ],
         'request' => [
-		'secureProtocolHeaders' => [
-		    'X-Forwarded-Proto' => ['https'],
-       		 ],
-		'hostInfo' => 'https://backppid.semarangkab.cloud',
-	//	'baseUrl' => '/ppidbackend',
+            // 'secureProtocolHeaders' => [
+            //     'X-Forwarded-Proto' => ['https'],
+            // ],
+            // 'hostInfo' => 'https://backppid.semarangkab.cloud',
+            //	'baseUrl' => '/ppidbackend',
             // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
             'cookieValidationKey' => 'UGCGepDaffz-Fa2mpkbfNIvkoeW3hBwt',
             'parsers' => [
                 'application/json' => 'yii\web\JsonParser',
             ]
         ],
-  
+
         'cache' => [
             'class' => 'yii\caching\FileCache',
         ],
@@ -132,194 +135,192 @@ $config = [
                 [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning', 'info'],
-                    // 'logFile' => '@runtime/logs/error.log',
-                    'categories' => ['yii\swiftmailer\Mailer'], // untuk mail
-                    'logFile' => '@runtime/logs/mailer.log',
+                    'logFile' => '@runtime/logs/app.log',
                 ],
             ],
         ],
         'db' => $db,
-        
+
         'urlManager' => [
-	     'baseUrl' => '',
+            'baseUrl' => '',
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
-                    'organisasi-perangkat-daerah' => 'opd/index', // Custom rule for the URL
-                    // Dynamic rule for all dip-dop actions
-                    'daftar-informasi-publik-opd' => 'dip-opd/index', // Maps to index action
-                    'daftar-informasi-publik-opd/<action:\w+>' => 'dip-opd/<action>', // Maps to any action
-                    'daftar-informasi-publik-opd/<action:\w+>/<uuid:\w+>' => 'dip-opd/<action>', // Maps actions with UUID
-                    // Dynamic rule for all dip-instansi actions
-                    'daftar-informasi-publik-instansi' => 'dip-instansi/index', // Maps to index action
-                    'daftar-informasi-publik-instansi/<action:\w+>' => 'dip-instansi/<action>', // Maps to any action
-                    'daftar-informasi-publik-instansi/<action:\w+>/<uuid:\w+>' => 'dip-instansi/<action>', // Maps actions with UUID
-                    // Dynamic rule for all dip-instansi actions
-                    'dokumen-informasi-publik' => 'dokumen-ip/index', // Maps to index action
-                    'dokumen-informasi-publik/<action:\w+>' => 'dokumen-ip/<action>', // Maps to any action
-                    'dokumen-informasi-publik/<action:\w+>/<uuid:\w+>' => 'dokumen-ip/<action>', // Maps actions with UUID
-                    // Routing universal untuk download
-                    // Dynamic rule for all permohonan-informasi actions
-                    'permohonan-informasi' => 'permohonan-informasi/index', // Maps to index action
-                    'permohonan-informasi/<action:\w+>' => 'permohonan-informasi/<action>', // Maps to any action
-                    'permohonan-informasi/<action:\w+>/<uuid:\w+>' => 'permohonan-informasi/<action>', // Maps actions with UUID
-                    'download/<controller>/<uuid>' => '<controller>/download',
+                'organisasi-perangkat-daerah' => 'opd/index', // Custom rule for the URL
+                // Dynamic rule for all dip-dop actions
+                'daftar-informasi-publik-opd' => 'dip-opd/index', // Maps to index action
+                'daftar-informasi-publik-opd/<action:\w+>' => 'dip-opd/<action>', // Maps to any action
+                'daftar-informasi-publik-opd/<action:\w+>/<uuid:\w+>' => 'dip-opd/<action>', // Maps actions with UUID
+                // Dynamic rule for all dip-instansi actions
+                'daftar-informasi-publik-instansi' => 'dip-instansi/index', // Maps to index action
+                'daftar-informasi-publik-instansi/<action:\w+>' => 'dip-instansi/<action>', // Maps to any action
+                'daftar-informasi-publik-instansi/<action:\w+>/<uuid:\w+>' => 'dip-instansi/<action>', // Maps actions with UUID
+                // Dynamic rule for all dip-instansi actions
+                'dokumen-informasi-publik' => 'dokumen-ip/index', // Maps to index action
+                'dokumen-informasi-publik/<action:\w+>' => 'dokumen-ip/<action>', // Maps to any action
+                'dokumen-informasi-publik/<action:\w+>/<uuid:\w+>' => 'dokumen-ip/<action>', // Maps actions with UUID
+                // Routing universal untuk download
+                // Dynamic rule for all permohonan-informasi actions
+                'permohonan-informasi' => 'permohonan-informasi/index', // Maps to index action
+                'permohonan-informasi/<action:\w+>' => 'permohonan-informasi/<action>', // Maps to any action
+                'permohonan-informasi/<action:\w+>/<uuid:\w+>' => 'permohonan-informasi/<action>', // Maps actions with UUID
+                'download/<controller>/<uuid>' => '<controller>/download',
 
-                    // Dynamic rule for all berita actions
-                    'berita' => 'berita/index', // Maps to index action
-                    'berita/<action:\w+>' => 'berita/<action>', // Maps to any action
-                    'berita/<action:\w+>/<uuid:\w+>' => 'berita/<action>', // Maps actions with UUID
+                // Dynamic rule for all berita actions
+                'berita' => 'berita/index', // Maps to index action
+                'berita/<action:\w+>' => 'berita/<action>', // Maps to any action
+                'berita/<action:\w+>/<uuid:\w+>' => 'berita/<action>', // Maps actions with UUID
 
-                    // Routing universal untuk view, pakai slug atau UUID
-                    'view/<controller>/<uuid>' => '<controller>/view',
-                    // Routing universal untuk delete, pakai slug atau UUID
-                    'update/<controller>/<uuid>' => '<controller>/update',
-                    // Routing universal untuk delete, pakai slug atau UUID
-                    'delete/<controller>/<uuid>' => '<controller>/update',
-                    // handle api
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/opd'], // Sesuaikan dengan struktur tanpa "v1" di URL
-                        'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:\\w+>',
-                        ],
-                    ],
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/daftar-informasi-publik-instansi'],
-                        'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:\\w+>',
-                        ],
-                    ],
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/daftar-informasi-publik-opd'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/dokumen-informasi-publik'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-                    // Aliaskan controller v1 ke /api/berita
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/berita'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-
-                    // Aliaskan controller v1 ke /api/slider
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/slider'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-                    // Aliaskan controller v1 ke /api/laporan-ppid
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/laporan-ppid'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-                    // Aliaskan controller v1 ke /api/laporan-ppid
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/informasi-publik'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/aplikasi-opd'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/search-webpages'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-
-                     [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/visitor-stats'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/webpages-statsistik'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/webpages-permohonan-informasi'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/agenda-kegiatan'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
-                    ],
-                    [
-                        'class' => 'yii\rest\UrlRule',
-                        'controller' => ['api/notification'],
-                        'pluralize' => false,
-                        // 'prefix' => 'api',
-                        'tokens' => [
-                            '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
-                        ],
+                // Routing universal untuk view, pakai slug atau UUID
+                'view/<controller>/<uuid>' => '<controller>/view',
+                // Routing universal untuk delete, pakai slug atau UUID
+                'update/<controller>/<uuid>' => '<controller>/update',
+                // Routing universal untuk delete, pakai slug atau UUID
+                'delete/<controller>/<uuid>' => '<controller>/update',
+                // handle api
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/opd'], // Sesuaikan dengan struktur tanpa "v1" di URL
+                    'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:\\w+>',
                     ],
                 ],
-        ],  
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/daftar-informasi-publik-instansi'],
+                    'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:\\w+>',
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/daftar-informasi-publik-opd'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/dokumen-informasi-publik'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+                // Aliaskan controller v1 ke /api/berita
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/berita'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+
+                // Aliaskan controller v1 ke /api/slider
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/slider'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+                // Aliaskan controller v1 ke /api/laporan-ppid
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/laporan-ppid'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+                // Aliaskan controller v1 ke /api/laporan-ppid
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/informasi-publik'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/aplikasi-opd'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/search-webpages'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/visitor-stats'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/webpages-statsistik'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/webpages-permohonan-informasi'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/agenda-kegiatan'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/notification'],
+                    'pluralize' => false,
+                    // 'prefix' => 'api',
+                    'tokens' => [
+                        '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
+                    ],
+                ],
+            ],
+        ],
 
         'i18n' => [
             'translations' => [
@@ -340,10 +341,10 @@ $config = [
                         'yii' => 'yii.php',
                     ],
                 ],
-                
+
             ],
         ],
-        
+
     ],
     'params' => $params,
 ];
@@ -354,7 +355,7 @@ if (YII_ENV_DEV) {
     $config['modules']['debug'] = [
         'class' => 'yii\debug\Module',
         // uncomment the following to add your IP if you are not connecting from localhost.
-        // 'allowedIPs' => ['*'],
+        'allowedIPs' => ['*'],
     ];
 
     $config['bootstrap'][] = 'gii';
@@ -370,7 +371,8 @@ if (YII_ENV_DEV) {
         ],
         // uncomment the following to add your IP if you are not connecting from localhost.
         'allowedIPs' => ['*
-        '],
+        '
+        ],
     ];
 }
 

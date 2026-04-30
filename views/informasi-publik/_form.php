@@ -94,7 +94,7 @@ $isChild = !empty($model->parent_id);
 
     <div class="form-group mt-4">
         <?= Html::submitButton('<i class="bi bi-save"></i> Simpan', ['class' => 'btn btn-success']) ?>
-         <?= Html::a('<i class="bi bi-arrow-left"></i> Kembali', ['index'], [
+         <?= Html::a('<i class="bi bi-arrow-left"></i> Kembali', Url::previous('informasi-publik-index') ?: ['index'], [
             'class' => 'btn btn-secondary ml-2'
         ]) ?>
     </div>

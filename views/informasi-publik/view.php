@@ -21,7 +21,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div class="col-md-12">
                      <p>
                         <?= Html::a('<i class="fas fa-edit"></i> Update', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-                        <?= Html::a('<i class="fas fa-arrow-left"></i> Kembali', ['index'], [
+                        <?= Html::a('<i class="fas fa-arrow-left"></i> Kembali', \yii\helpers\Url::previous('informasi-publik-index') ?: ['index'], [
                             'class' => 'btn btn-secondary ml-2'
                         ]) ?>
                     </p>  
