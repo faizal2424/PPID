@@ -104,6 +104,13 @@ use yii\helpers\Url;
 
                     ],
                     [
+                        'label' => 'Regulasi PPID',
+                        'icon' => 'fas fa-file-pdf', 
+                        'url' => ['/sop-ppid'],
+                        'active' => Yii::$app->controller->id == 'sop-ppid',
+                        'visible' => Yii::$app->user->can("layanan-ppid"),
+                    ],
+                    [
                         'label' => 'Kategori Berita',
                         'icon' => 'fas fa-tags', // ikon untuk kategori/tag
                         'url' => ['/kategori-berita'],

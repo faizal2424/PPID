@@ -222,6 +222,14 @@ $config = [
                         '{id}' => '<id:[a-f0-9\-]+>', // UUID pattern
                     ],
                 ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/sop-ppid'],
+                    'pluralize' => false,
+                    'tokens' => [
+                        '{id}' => '<id:\d+>', 
+                    ],
+                ],
 
                 // Aliaskan controller v1 ke /api/slider
                 [
